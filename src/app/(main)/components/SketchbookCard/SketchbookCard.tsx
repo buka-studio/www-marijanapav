@@ -12,7 +12,7 @@ import RestingBook from './RestingBook';
 
 import './SketchbookCard.css';
 
-const SketchbookAtRest = dynamic(() => import('./Sketchbook').then((m) => m.SketchbookAtRest));
+const SketchbookAtRest = dynamic(() => import('./SketchbookAtRest'));
 const SketchbookDialog = dynamic(() => import('./SketchbookDialog'), { ssr: false });
 
 function useDialogOnceNearViewport(ref: RefObject<HTMLElement | null>) {
@@ -59,7 +59,7 @@ export default function SketchbookCard() {
     <Card id="sketchbook" containerClassName="sketchbook-card">
       <div
         ref={sceneRef}
-        className="sketchbook-scene relative grid h-full min-h-[300px] w-full place-items-center overflow-clip"
+        className="sketchbook-card-scene relative grid h-full min-h-[300px] w-full place-items-center overflow-clip"
       >
         <GridBackground className="absolute top-0 left-0 h-full w-full" n={300} />
         <SketchbookAtRest ref={rest.bind} onOpen={rest.press} bookmark={defaultBookmark} />

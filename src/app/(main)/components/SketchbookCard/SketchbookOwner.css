@@ -1,4 +1,4 @@
-.sketchbook-owner {
+.sketchbook-card-owner {
   --rule: max(1px, 0.14cqw) solid color-mix(in oklab, var(--book-ink) 70%, transparent);
   --row: 6.4cqw;
 
@@ -9,17 +9,17 @@
   line-height: 1;
 }
 
-.sketchbook-owner-line {
+.sketchbook-card-owner-line {
   border-bottom: var(--rule);
 }
 
-p.sketchbook-owner-line {
+p.sketchbook-card-owner-line {
   display: flex;
   align-items: flex-end;
   height: var(--row);
 }
 
-.sketchbook-owner-line > span {
+.sketchbook-card-owner-line > span {
   padding-left: 1.5cqw;
   color: #2c3a8c;
   font-size: 5.4cqw;
@@ -28,13 +28,13 @@ p.sketchbook-owner-line {
   transform-origin: 0 100%;
 }
 
-.sketchbook-owner-reward {
+.sketchbook-card-owner-reward {
   display: flex;
   align-items: flex-end;
   gap: 2.5cqw;
   height: var(--row);
 }
 
-.sketchbook-owner-reward > .sketchbook-owner-line {
+.sketchbook-card-owner-reward > .sketchbook-card-owner-line {
   flex: 1;
 }

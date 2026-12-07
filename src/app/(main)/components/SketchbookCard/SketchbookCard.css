@@ -1,4 +1,4 @@
-.sketchbook-backdrop {
+.sketchbook-card-backdrop {
   position: fixed;
   inset: 0;
   background: rgb(0 0 0 / 0.7);
@@ -14,11 +14,11 @@
   animation-play-state: paused !important;
 }
 
-.theme-dark .sketchbook-backdrop {
+.theme-dark .sketchbook-card-backdrop {
   background: rgb(58 58 58 / 0.78);
 }
 
-.sketchbook-modal {
+.sketchbook-card-modal {
   position: fixed;
   inset: 0;
   display: grid;
@@ -36,25 +36,23 @@
   --ring: rgb(255 255 255 / 0.65);
 }
 
-.theme-dark .sketchbook-modal {
+.theme-dark .sketchbook-card-modal {
   --ring: rgb(255 255 255 / 0.45);
 }
 
-.sketchbook-modal:focus-visible {
+.sketchbook-card-modal:focus-visible {
   outline: none;
 }
 
-.sketchbook-close :focus-visible {
+.sketchbook-card-close :focus-visible {
   outline-color: var(--ring);
 }
 
-.sketchbook-slot,
-.sketchbook-flyer,
-.sketchbook-rest {
-  --columns: 2;
+.sketchbook-card-slot,
+.sketchbook-card-flyer,
+.sketchbook-card-rest {
   --aspect: 1.4;
   --overhang: 0.02;
-  --book-spine-radius: 0.005;
   --head: 3.75rem;
   --foot: 1.5rem;
   --tail: 0.15;
@@ -63,303 +61,152 @@
     (100svh - var(--head) * 2) / var(--aspect),
     (100svh - var(--foot) * 2) / (var(--aspect) + var(--tail) * 2)
   );
-  --book-width: min(100vw - 4rem, 1150px / (1 + var(--overhang)), var(--page-fits) * 2);
-  --page-width: calc(var(--book-width) / var(--columns));
+  --volume-width: min(100vw - 4rem, 1150px / (1 + var(--overhang)), var(--page-fits) * 2);
+  --page-width: calc(var(--volume-width) / 2);
   --peek: 0.1;
   --edge: 1.5rem;
 
-  --sketchbook-board: var(--book-cover-sheet, #d3d0cd);
+  /* a 3x phone hasn't the memory for more */
+  --book-canvas-max-density: 2;
   --sketchbook-ribbon: color-mix(in oklab, var(--theme-1) 80%, white);
-  --sketchbook-mark: var(--sketchbook-ribbon);
 }
 
-:is(.theme-red-light, .theme-green-light) :is(.sketchbook-flyer, .sketchbook-rest) {
+:is(.theme-red-light, .theme-green-light, .theme-dark)
+  :is(.sketchbook-card-slot, .sketchbook-card-flyer, .sketchbook-card-rest) {
   --sketchbook-ribbon: var(--theme-1);
 }
 
-.theme-dark :is(.sketchbook-flyer, .sketchbook-rest) {
-  --sketchbook-board: var(--book-cover-sheet, #2f2d2b);
-  --sketchbook-ribbon: var(--theme-1);
-  --sketchbook-mark: var(--theme-2);
+/* the book is as the card sizes it */
+.sketchbook-card-volume {
+  --book-page-aspect: var(--aspect);
+  --book-cover-overhang: var(--overhang);
 }
 
-/* the sheet is the whole board, out over its overhang */
-.sketchbook-cover {
-  --book-cover-bled: 1;
-  --bleed: calc(var(--book-cover-overhang) * 100cqw);
-}
-
-.sketchbook-cover-sheet {
-  position: absolute;
-  top: calc(-1 * var(--bleed));
-  left: 0;
-  display: block;
-  width: calc(100% + var(--bleed));
-  height: calc(100% + 2 * var(--bleed));
-  /* the curl pictures the page alone and stretches that back over the board */
-  transform-origin: 0 50%;
-  scale: calc(1 / (1 + var(--book-cover-overhang)))
-    calc(1 / (1 + 2 * var(--book-cover-overhang) / var(--aspect)));
-}
-
-.sketchbook-cover-back > .sketchbook-cover-sheet {
-  left: calc(-1 * var(--bleed));
-  transform-origin: 100% 50%;
-}
-
-/* folding pages: laid at its full size, under the hinge the book shades onto its covers */
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas'])) .sketchbook-cover {
-  --round: var(--hinged) var(--rounded) var(--rounded) var(--hinged);
-  --rounded: calc(var(--book-page-radius) * 100cqw + var(--bleed));
-  --hinged: calc(var(--book-spine-radius) * 100cqw);
-
-  overflow: visible;
-}
-
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas'])) .sketchbook-cover-back {
-  --round: var(--rounded) var(--hinged) var(--hinged) var(--rounded);
-}
-
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas']))
-  .sketchbook-cover
-  > [data-slot='book-page-finish'] {
-  inset-block: calc(-1 * var(--bleed));
-}
-
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas'])) .sketchbook-cover-sheet {
-  z-index: -2;
-  border-radius: var(--round);
-  scale: none;
-}
-
-/* a swinging cover darkens out to the board's edge, as its sheet reaches */
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas']))
-  [data-turning='hard']
-  .sketchbook-cover
-  > [data-slot='book-page-shade'] {
-  top: calc(-1 * var(--bleed));
-  width: calc(100cqw + var(--bleed));
-  height: calc(100cqh + 2 * var(--bleed));
-  border-radius: var(--round);
-}
-
-[data-slot='book-pages']:not(:has(> [data-slot='book-canvas']))
-  [data-turning='hard']
-  .sketchbook-cover-back
-  > [data-slot='book-page-shade'] {
-  left: calc(-1 * var(--bleed));
-}
-
-/* the boards under the book wear the same sheets, laid at their full size */
-.sketchbook-body {
-  --book-board: var(--sketchbook-board);
-  --book-block: #ebe8dc;
-  --book-block-line: #d3cfc0;
-}
-
-.sketchbook-body [data-slot='book-board'] {
-  --bleed: calc(var(--book-cover-overhang) * var(--book-page-width));
-  --rounded: calc((var(--book-page-radius) + var(--book-cover-overhang)) * var(--book-page-width));
-  --hinged: calc(var(--book-spine-radius) * var(--book-page-width));
-}
-
-.sketchbook-body [data-slot='book-board'] > .sketchbook-cover-sheet {
-  border-radius: var(--hinged) var(--rounded) var(--rounded) var(--hinged);
-  scale: none;
-}
-
-.sketchbook-body [data-side='right'] > [data-slot='book-board'] > .sketchbook-cover-sheet {
-  left: calc(-1 * var(--bleed));
-  border-radius: var(--rounded) var(--hinged) var(--hinged) var(--rounded);
-}
-
-.sketchbook-ribbon {
-  color: var(--sketchbook-ribbon);
-}
-
-.sketchbook-ribbon:focus-visible {
-  outline: none;
-  color: color-mix(in oklab, var(--sketchbook-ribbon) 72%, white);
-}
-
-.sketchbook-ribbon-mark {
-  color: var(--sketchbook-mark);
-}
-
-.sketchbook-flyer {
-  width: var(--book-width);
+.sketchbook-card-flyer {
+  width: var(--volume-width);
   opacity: 0;
   will-change: transform;
 }
 
 @media (width < 576px) {
-  .sketchbook-slot,
-  .sketchbook-flyer,
-  .sketchbook-rest {
-    --book-width: calc(min((100vw - var(--edge)) / (1 + var(--peek)), var(--page-fits)) * 2);
+  .sketchbook-card-slot,
+  .sketchbook-card-flyer,
+  .sketchbook-card-rest {
+    --volume-width: calc(min((100vw - var(--edge)) / (1 + var(--peek)), var(--page-fits)) * 2);
   }
 }
 
-.sketchbook-scroller {
+.sketchbook-card-scroller {
   position: absolute;
   inset: 0;
   align-items: center;
 }
 
-.sketchbook-slot {
+.sketchbook-card-slot {
   box-sizing: content-box;
-  width: var(--book-width);
+  width: var(--volume-width);
   margin-inline: auto;
   padding-inline: 0;
   contain: layout;
 }
 
 @media (width < 576px) {
-  .sketchbook-slot {
+  .sketchbook-card-slot {
     padding-inline: var(--edge);
   }
 }
 
-:is(.sketchbook-flyer, .sketchbook-rest) :is([data-slot='book-stage'], [data-slot='book-pages']) {
-  --book-columns: var(--columns);
-}
-
-@property --sketchbook-bleed-inline {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0.6;
-}
-
-@property --sketchbook-bleed-block {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0.5;
-}
-
-@property --sketchbook-page {
+@property --sketchbook-card-page {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --sketchbook-room-inline {
+@property --sketchbook-card-room-inline {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-@property --sketchbook-room-block {
+@property --sketchbook-card-room-block {
   syntax: '<length>';
   inherits: false;
   initial-value: 0px;
 }
 
-.sketchbook-slot {
-  --sketchbook-page: var(--page-width);
-  --sketchbook-room-inline: calc((100vw - var(--book-width)) / 2 + var(--page-width) / 2);
-  --sketchbook-room-block: calc((100lvh - var(--page-width) * var(--aspect)) / 2);
+/* the room around the open book, for its canvas to bleed into */
+.sketchbook-card-slot {
+  --book-bleed-inline: 0.6;
+  --sketchbook-card-page: var(--page-width);
+  --sketchbook-card-room-inline: calc((100vw - var(--volume-width)) / 2 + var(--page-width) / 2);
+  --sketchbook-card-room-block: calc((100lvh - var(--page-width) * var(--aspect)) / 2);
 }
 
 @media (width < 576px) {
-  .sketchbook-slot {
-    --sketchbook-room-inline: calc((100vw - var(--page-width)) / 2);
+  .sketchbook-card-slot {
+    --sketchbook-card-room-inline: calc((100vw - var(--page-width)) / 2);
   }
 }
 
-.sketchbook-flyer [data-slot='book-canvas'] {
-  --book-bleed-inline: var(--sketchbook-bleed-inline);
-  --book-bleed-block: var(--sketchbook-bleed-block);
-}
-
-.sketchbook-scene {
+.sketchbook-card-scene {
   container-type: size;
 }
 
-.sketchbook-rest {
+.sketchbook-card-rest {
   --cover-height: min(66cqh, 15rem);
   --cover: calc(var(--cover-height) / var(--aspect));
-  --sketchbook-page: var(--page-width);
+  --sketchbook-card-page: var(--page-width);
   /* at its own size until it is measured against the dialog's */
   --rest-scale: 1;
-  --sketchbook-canvas-scale: min(1, var(--rest-scale) * 2);
+  --sketchbook-scale: var(--rest-scale);
+
+  /* its covers until the theme is read */
+  --sketchbook-board: var(--board-light);
+  --sketchbook-unwashed: var(--unwashed-light);
 
   position: relative;
   height: min(66%, 15rem);
   aspect-ratio: 1 / var(--aspect);
 }
 
-@property --sketchbook-canvas-scale {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
+.theme-dark .sketchbook-card-rest {
+  --sketchbook-board: var(--board-dark);
+  --sketchbook-unwashed: var(--unwashed-dark);
 }
 
-/* a 3x phone hasn't the memory for more */
-:is(.sketchbook-flyer, .sketchbook-rest)
-  :is([data-slot='book-canvas'], [data-slot='book-strip'] > canvas) {
-  --book-canvas-max-density: 2;
-}
-
-.sketchbook-rest [data-slot='book-canvas'] {
-  --book-canvas-scale: var(--sketchbook-canvas-scale);
-  --book-bleed-block: 0.25;
-  --book-leaves-ahead: 0;
-}
-
-.sketchbook-rest [data-slot='book-strip'] > canvas {
-  --book-canvas-scale: var(--sketchbook-canvas-scale);
-}
-
-/* until its sheet is painted it is the tone the wash starts from */
-@media (prefers-reduced-motion: no-preference) {
-  .sketchbook-rest .sketchbook-cover {
-    background: #d7d7d7;
-  }
-
-  .theme-dark .sketchbook-rest .sketchbook-cover {
-    background: #4b4b4b;
-  }
-}
-
-.sketchbook-rest[data-away] .sketchbook-rest-book {
+.sketchbook-card-rest[data-away] .sketchbook-card-rest-book {
   visibility: hidden;
 }
 
-@property --sketchbook-ajar {
+@property --sketchbook-card-ajar {
   syntax: '<angle>';
   inherits: true;
   initial-value: 0deg;
 }
 
-.sketchbook-rest {
-  transition: --sketchbook-ajar 250ms ease-out;
+.sketchbook-card-rest {
+  transition: --sketchbook-card-ajar 250ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-input='pointer']) .sketchbook-rest:has(:focus-visible):not([data-away]),
-  .sketchbook-rest:hover:not([data-away]) {
-    --sketchbook-ajar: -16deg;
+  :root:not([data-input='pointer']) .sketchbook-card-rest:has(:focus-visible):not([data-away]),
+  .sketchbook-card-rest:hover:not([data-away]) {
+    --sketchbook-card-ajar: -16deg;
   }
 }
 
-/* turned as the flyer turns, so it can take over mid-pose */
-.sketchbook-rest .sketchbook-body {
-  --book-turn: var(--sketchbook-ajar);
-  --book-pivot: 0.5;
-}
-
 /* laid out as large as the dialog's book and scaled back, so the two are drawn alike */
-.sketchbook-rest-book {
+.sketchbook-card-rest-book {
   position: absolute;
   top: 0;
-  left: calc(-100% * (var(--columns) - 1));
-  width: calc(var(--cover) * var(--columns) / var(--rest-scale));
+  left: -100%;
+  width: calc(var(--cover) * 2 / var(--rest-scale));
   transform: scale(var(--rest-scale));
   transform-origin: 0 0;
 }
 
 /* stays flat as the book turns under the pointer */
-.sketchbook-rest-button {
+.sketchbook-card-rest-button {
   --rim: calc(var(--cover) * var(--overhang));
 
   position: absolute;
@@ -367,99 +214,23 @@
   cursor: pointer;
 }
 
-.sketchbook-rest-button:focus-visible {
+.sketchbook-card-rest-button:focus-visible {
   outline: none;
 }
 
-/* its focus ring, around the cover and the ribbon's tail, turned with them */
-.sketchbook-rest-ring {
-  --gap: calc(0.25rem / var(--rest-scale));
-  --line: calc(1px / var(--rest-scale));
-  --past: calc(-2 * var(--line));
-  --bend: calc(0.125rem / var(--rest-scale));
-  --rim: calc(var(--book-cover-overhang) * var(--book-page-width));
-  --round: calc((var(--book-page-radius) + var(--book-cover-overhang)) * var(--book-page-width));
-  --tail-across: calc(
-    (var(--book-ribbon-inset) + var(--book-ribbon-width)) * var(--book-page-width) + 2 * var(--gap)
-  );
-  --tail-down: calc(
-    (var(--book-ribbon-tail) + var(--book-ribbon-slant)) * var(--book-page-width) - var(--rim)
-  );
-
-  position: absolute;
-  inset: calc(-1 * (var(--rim) + var(--gap)));
-  left: calc(100% - var(--book-page-width) - var(--gap));
+.sketchbook-card-rest:has(> .sketchbook-card-rest-button:focus-visible):not([data-away]) {
+  --sketchbook-ring: var(--theme-1);
 }
 
-.sketchbook-rest-ring::before,
-.sketchbook-rest-ring::after {
-  position: absolute;
-  outline: var(--line) solid var(--ring, transparent);
-  transition: outline-color 150ms ease;
-  content: '';
-}
-
-.sketchbook-rest-ring::before {
-  --round-out: calc(var(--round) + var(--gap));
-
-  inset: 0;
-  border-radius: 0 var(--round-out) var(--round-out) 0;
-  clip-path: polygon(
-    var(--past) var(--past),
-    calc(100% - var(--past)) var(--past),
-    calc(100% - var(--past)) calc(100% - var(--past)),
-    calc(var(--tail-across) + var(--bend)) calc(100% - var(--past)),
-    calc(var(--tail-across) + var(--bend)) 50%,
-    0 50%,
-    0 calc(100% - var(--past)),
-    var(--past) calc(100% - var(--past))
-  );
-}
-
-.sketchbook-rest-ring::after {
-  top: calc(100% - var(--gap));
-  left: 0;
-  width: var(--tail-across);
-  height: calc(var(--tail-down) + var(--gap));
-  border-radius: 0 0 var(--bend) var(--bend);
-  clip-path: polygon(
-    var(--past) var(--gap),
-    50% var(--gap),
-    50% calc(var(--gap) + var(--bend)),
-    calc(100% - var(--past)) calc(var(--gap) + var(--bend)),
-    calc(100% - var(--past)) calc(100% - var(--past)),
-    var(--past) calc(100% - var(--past))
-  );
-}
-
-/* the turn from under the cover down the ribbon's side */
-.sketchbook-rest-ring-bend {
-  position: absolute;
-  top: 100%;
-  left: var(--tail-across);
-  box-sizing: border-box;
-  width: calc(var(--bend) + var(--line));
-  height: calc(var(--bend) + var(--line));
-  border: solid var(--ring, transparent);
-  border-width: var(--line) 0 0 var(--line);
-  border-top-left-radius: var(--bend);
-  transition: border-color 150ms ease;
-}
-
-.sketchbook-rest:has(> .sketchbook-rest-button:focus-visible):not([data-away])
-  .sketchbook-rest-ring {
-  --ring: var(--theme-1);
-}
-
-.sketchbook-flyer[data-flying] {
+.sketchbook-card-flyer[data-flying] {
   pointer-events: none;
 }
 
-.sketchbook-flyer [data-slot='book-pages']:focus-visible {
+.sketchbook-card-flyer .sketchbook-pages:focus-visible {
   outline: none;
 }
 
-.sketchbook-close {
+.sketchbook-card-close {
   position: fixed;
   top: max(1rem, env(safe-area-inset-top));
   right: max(1rem, env(safe-area-inset-right));

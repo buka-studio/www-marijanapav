@@ -12,7 +12,7 @@ import {
   BookRibbonMark,
   BookStage,
   type BookProps,
-} from '~/src/components/page-turner';
+} from '~/src/components/Book';
 
 type Props = Pick<
   BookProps,
@@ -31,13 +31,13 @@ export default function RibbonBook({ leaves, colour, closeness, ...book }: Props
       <div className="ribbon-texture-window" style={{ '--closeness': closeness } as CSSProperties}>
         <BookStage className="ribbon-texture-stage">
           <BookPages>
-            <BookPage hard className="ribbon-texture-board" />
+            <BookPage hard />
             {pages.map((number) => (
               <BookPage key={number} className="ribbon-texture-page">
                 <span>{number}</span>
               </BookPage>
             ))}
-            <BookPage hard className="ribbon-texture-board" />
+            <BookPage hard />
           </BookPages>
           <BookRibbon key={colour} style={{ color: colour }} />
           <BookRibbonMark style={{ color: colour }} />

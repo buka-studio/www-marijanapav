@@ -12,28 +12,29 @@ import {
 } from '@ui-sdk/react/dialog';
 import { useEffect, useState } from 'react';
 
-import { BookScroller, createBookController } from '~/src/components/page-turner';
+import { createSketchbookController, SketchbookScroller } from '~/src/components/Sketchbook';
 import Button from '~/src/components/ui/Button';
 import useInputSource from '~/src/hooks/useInputSource';
 
 import { clamp } from './easing';
 import Flight from './Flight';
 import type RestingBook from './RestingBook';
-import Sketchbook from './Sketchbook';
+import SketchbookVolume from './SketchbookVolume';
 
+// the canvas bleeds as far past the pages as there is room around them
 function measureCanvasBleed(slot: HTMLDivElement) {
   const measure = () => {
     const style = getComputedStyle(slot);
     const px = (name: string) => parseFloat(style.getPropertyValue(name));
-    const page = px('--sketchbook-page');
+    const page = px('--sketchbook-card-page');
     if (!(page > 0)) {
       return;
     }
 
-    const inline = clamp(px('--sketchbook-room-inline') / page, 0.06, 0.6);
-    const block = clamp(px('--sketchbook-room-block') / page, 0.2, 1.6);
-    slot.style.setProperty('--sketchbook-bleed-inline', String(inline));
-    slot.style.setProperty('--sketchbook-bleed-block', String(block));
+    const inline = clamp(px('--sketchbook-card-room-inline') / page, 0.06, 0.6);
+    const block = clamp(px('--sketchbook-card-room-block') / page, 0.2, 1.6);
+    slot.style.setProperty('--book-bleed-inline', String(inline));
+    slot.style.setProperty('--book-bleed-block', String(block));
   };
 
   measure();
@@ -49,7 +50,7 @@ type Props = {
 };
 
 export default function SketchbookDialog({ bookmark, rest, controller: dialog }: Props) {
-  const [controller] = useState(() => createBookController());
+  const [controller] = useState(() => createSketchbookController());
   useInputSource();
   useEffect(() => rest.opens(() => void dialog.open()), [rest, dialog]);
 
@@ -68,6 +69,8 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
           onto === 'back' ? controller.last({ within }) : controller.first({ within }),
         front: () => controller.first({ instant: true }),
         lies: (live) => controller.getLie(live) ?? 0,
+        turning: () => controller.isTurning() ?? false,
+        pose: (pose) => controller.setPose(pose),
         columns: () => controller.getColumns() ?? 2,
         away: (away) => (away ? rest.leave() : rest.land()),
       }),
@@ -86,10 +89,10 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
         flight.back();
       }}
     >
-      <DialogBackdrop ref={flight.fade} className="sketchbook-backdrop" />
+      <DialogBackdrop ref={flight.fade} className="sketchbook-card-backdrop" />
       <DialogContent
-        className="sketchbook-modal"
-        initialFocus='[data-slot="book-pages"]'
+        className="sketchbook-card-modal"
+        initialFocus={() => controller.getElement()}
         finalFocus={() => rest.button}
       >
         <DialogTitle className="sr-only">Sketchbook</DialogTitle>
@@ -97,23 +100,28 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
           A sketchbook. Drag a page or press the arrow keys to turn it.
         </DialogDescription>
 
-        <BookScroller
-          className="sketchbook-scroller"
+        <SketchbookScroller
+          className="sketchbook-card-scroller"
           onClick={(event) => {
-            const besideTheBook = !(event.target as Element).closest('.sketchbook-flyer');
+            const besideTheBook = !(event.target as Element).closest('.sketchbook-card-flyer');
             if (besideTheBook) {
-              dialog.close();
+              dialog.close({ reason: 'outside-press', event: event.nativeEvent });
             }
           }}
         >
-          <div ref={measureCanvasBleed} className="sketchbook-slot">
-            <div ref={flight.bind} className="sketchbook-flyer">
-              <Sketchbook controller={controller} bookmark={bookmark} onPageChange={flight.wake} />
+          <div ref={measureCanvasBleed} className="sketchbook-card-slot">
+            <div ref={flight.bind} className="sketchbook-card-flyer">
+              <SketchbookVolume
+                dry
+                controller={controller}
+                bookmark={bookmark}
+                onPageChange={flight.wake}
+              />
             </div>
           </div>
-        </BookScroller>
+        </SketchbookScroller>
 
-        <div ref={flight.fade} className="sketchbook-close">
+        <div ref={flight.fade} className="sketchbook-card-close">
           <DialogClose
             render={
               <Button

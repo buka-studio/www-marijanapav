@@ -1,13 +1,19 @@
 import type { DialConfig } from 'dialkit';
 
-import {
-  hides,
-  pulp,
-  revealDefaults,
-  tintDefaults,
-  type HideName,
-  type Material,
-} from '~/src/components/book-cover';
+import { cloth, hides, leather, type HideName } from '~/src/components/Sketchbook/cover/grained';
+import { pulp, pulpMaterial } from '~/src/components/Sketchbook/cover/pulp';
+import { revealDefaults } from '~/src/components/Sketchbook/cover/reveal';
+import { tintDefaults } from '~/src/components/Sketchbook/cover/tint';
+
+export const materials = { leather, cloth, pulp: pulpMaterial };
+
+export type MaterialName = keyof typeof materials;
+
+export const materialLabels: Record<MaterialName, string> = {
+  leather: 'Leather',
+  cloth: 'Canvas',
+  pulp: 'Pulp paper',
+};
 
 const colour = (value: string) => ({ type: 'color' as const, default: value });
 
@@ -24,7 +30,7 @@ const stamped: DialConfig = {
   ink: [0.15, 0, 1, 0.01],
 };
 
-export function coverDials(material: Material, hide: HideName): DialConfig {
+export function coverDials(material: MaterialName, hide: HideName): DialConfig {
   if (material === 'leather') {
     return {
       ...dyed(hide),

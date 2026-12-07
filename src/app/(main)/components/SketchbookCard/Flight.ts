@@ -23,6 +23,9 @@ export interface FlightOptions {
   // 0 shut on its front, 1 open, 2 shut on its back. live, a cover in the air counts as far as it leans
   lies(live?: boolean): number;
   columns(): 1 | 2;
+  turning(): boolean;
+  // held turned in the air, a share of a page from its gutter: null once it lies flat
+  pose(pose: { turn: number; pivot: number } | null): void;
   away?(away: boolean): void;
 }
 
@@ -47,7 +50,6 @@ export default class Flight {
   private options: FlightOptions;
 
   private flyer?: HTMLElement;
-  private body?: HTMLElement;
   private scroller?: HTMLElement;
   private faders = new Set<HTMLElement>();
 
@@ -104,8 +106,7 @@ export default class Flight {
   public bind = (el: HTMLElement | null) => {
     if (!el) return undefined;
     this.flyer = el;
-    this.body = el.querySelector<HTMLElement>('[data-slot="book-body"]') ?? undefined;
-    this.scroller = el.closest<HTMLElement>('[data-slot="book-scroller"]') ?? undefined;
+    this.scroller = el.closest<HTMLElement>('.sketchbook-card-scroller') ?? undefined;
     this.scroller?.addEventListener('scroll', this.wake, { passive: true });
     this.at = 0;
     this.framesLain = 0;
@@ -125,7 +126,7 @@ export default class Flight {
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.hold = undefined;
-      this.flyer = this.body = this.scroller = undefined;
+      this.flyer = this.scroller = undefined;
       this.say(false);
     };
   };
@@ -148,10 +149,6 @@ export default class Flight {
   // the angle it leaves from: a hovered book has already begun its turn
   private rested() {
     return 360 + (prefersStill() ? 0 : (this.options.ajar?.() ?? 0));
-  }
-
-  private isTurning() {
-    return this.flyer?.querySelector('[data-slot="book"]')?.hasAttribute('data-turning') === true;
   }
 
   private progress() {
@@ -217,7 +214,7 @@ export default class Flight {
   }
 
   private draw() {
-    const { flyer, body, geometry: g, lying } = this;
+    const { flyer, options, geometry: g, lying } = this;
     if (!flyer || !g) return;
     const progress = this.progress();
     const gone = inOutCubic(progress);
@@ -235,24 +232,17 @@ export default class Flight {
     const placed = moved
       ? `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
       : '';
-    const turn = flying ? `${this.angle().toFixed(2)}deg` : '';
-    const pivot = g.width > g.page ? (1 - lying) / 2 : 0.5;
+    const turn = flying ? this.angle().toFixed(2) : '';
+    const pivot = (g.width > g.page ? (1 - lying) / 2 : 0.5).toFixed(4);
     const dim = inOutSine(clamp((this.at - DIMS.after) / DIMS.over)).toFixed(3);
 
-    const drawn = `${placed} ${turn} ${pivot.toFixed(4)} ${dim}`;
+    const drawn = `${placed} ${turn} ${pivot} ${dim}`;
     if (drawn === this.drawn) return;
     this.drawn = drawn;
     flyer.style.transform = placed;
     flyer.style.opacity = '1';
     flyer.toggleAttribute('data-flying', flying);
-    body?.toggleAttribute('data-aloft', flying);
-    if (flying) {
-      body?.style.setProperty('--book-turn', turn);
-      body?.style.setProperty('--book-pivot', pivot.toFixed(4));
-    } else {
-      body?.style.removeProperty('--book-turn');
-      body?.style.removeProperty('--book-pivot');
-    }
+    options.pose(flying ? { turn: Number(turn), pivot: Number(pivot) } : null);
     for (const el of this.faders) el.style.opacity = dim;
   }
 
@@ -301,7 +291,7 @@ export default class Flight {
     this.draw();
     if (leaving) this.say(true);
 
-    const turning = this.isTurning();
+    const turning = options.turning();
     const flying = leaving ? this.at < FLIGHT : this.at > 0 || turning;
     if (flying || turning || slid < 1) {
       this.frame = requestAnimationFrame(this.tick);

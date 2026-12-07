@@ -57,10 +57,6 @@
   translate: -50% 0;
 }
 
-.ribbon-texture-board {
-  background: var(--book-board);
-}
-
 .ribbon-texture-page > span {
   position: absolute;
   bottom: 4cqw;

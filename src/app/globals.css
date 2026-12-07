@@ -1,5 +1,7 @@
-/* page-turner sits below components and utilities, so tailwind classes on its parts win */
-@layer theme, base, page-turner, components, utilities;
+@import '@ui-sdk/core/layer.css';
+
+/* the book sits below components and utilities, so tailwind classes on its parts win */
+@layer theme, base, book, components, utilities;
 
 @import 'tailwindcss';
 @import 'tw-animate-css';

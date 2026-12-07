@@ -1,0 +1,133 @@
+/* its covers until they are painted: set on the sketchbook or on anything around it.
+   once it has a look they are that look's own */
+@property --sketchbook-board {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d8cfc5;
+}
+
+@property --sketchbook-unwashed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d7d7d7;
+}
+
+/* --sketchbook-scale: the scale a transform around it shows it at. its canvas is drawn with
+   as few pixels as that needs, and its outline as much thicker */
+.sketchbook {
+  --book-canvas-scale: min(1, var(--sketchbook-scale, 1) * 2);
+  --book-page-curve: 1;
+  --book-page-radius: 0.032;
+  --book-spine-radius: 0.005;
+  --book-paper: #f3f1e8;
+  --book-paper-grain-image: none;
+  --book-thread: #ebe5d4;
+}
+
+/* never turned: its canvas need not reach far past it */
+.sketchbook[data-shut] {
+  --book-bleed-block: 0.25;
+}
+
+.sketchbook-cover {
+  background: var(--sketchbook-board);
+}
+
+/* until its sheet is painted a cover is the tone its wash starts from */
+@media (prefers-reduced-motion: no-preference) {
+  .sketchbook:not([data-dry]) .sketchbook-cover {
+    background: var(--sketchbook-unwashed);
+  }
+}
+
+.sketchbook-body {
+  --book-board: var(--sketchbook-board);
+  --book-block: #ebe8dc;
+  --book-block-line: #d3cfc0;
+}
+
+/* the colour of the text around it, unless it is given its own */
+.sketchbook-ribbon {
+  color: var(--sketchbook-ribbon, currentColor);
+}
+
+.sketchbook-ribbon:focus-visible {
+  outline: none;
+  color: color-mix(in oklab, var(--sketchbook-ribbon, currentColor) 72%, white);
+}
+
+/* a shut sketchbook's outline, around its cover and its ribbon's tail and turned with them:
+   unseen until it is given a colour */
+.sketchbook-ring {
+  --gap: calc(0.25rem / var(--sketchbook-scale, 1));
+  --line: calc(1px / var(--sketchbook-scale, 1));
+  --past: calc(-2 * var(--line));
+  --bend: calc(0.125rem / var(--sketchbook-scale, 1));
+  --rim: calc(var(--book-cover-overhang) * var(--book-page-width));
+  --round: calc((var(--book-page-radius) + var(--book-cover-overhang)) * var(--book-page-width));
+  --tail-across: calc(
+    (var(--book-ribbon-inset) + var(--book-ribbon-width)) * var(--book-page-width) + 2 * var(--gap)
+  );
+  --tail-down: calc(
+    (var(--book-ribbon-tail) + var(--book-ribbon-slant)) * var(--book-page-width) - var(--rim)
+  );
+
+  position: absolute;
+  inset: calc(-1 * (var(--rim) + var(--gap)));
+  left: calc(100% - var(--book-page-width) - var(--gap));
+}
+
+.sketchbook-ring::before,
+.sketchbook-ring::after {
+  position: absolute;
+  outline: var(--line) solid var(--sketchbook-ring, transparent);
+  transition: outline-color 150ms ease;
+  content: '';
+}
+
+.sketchbook-ring::before {
+  --round-out: calc(var(--round) + var(--gap));
+
+  inset: 0;
+  border-radius: 0 var(--round-out) var(--round-out) 0;
+  clip-path: polygon(
+    var(--past) var(--past),
+    calc(100% - var(--past)) var(--past),
+    calc(100% - var(--past)) calc(100% - var(--past)),
+    calc(var(--tail-across) + var(--bend)) calc(100% - var(--past)),
+    calc(var(--tail-across) + var(--bend)) 50%,
+    0 50%,
+    0 calc(100% - var(--past)),
+    var(--past) calc(100% - var(--past))
+  );
+}
+
+.sketchbook-ring::after {
+  top: calc(100% - var(--gap));
+  left: 0;
+  width: var(--tail-across);
+  height: calc(var(--tail-down) + var(--gap));
+  border-radius: 0 0 var(--bend) var(--bend);
+  clip-path: polygon(
+    var(--past) var(--gap),
+    50% var(--gap),
+    50% calc(var(--gap) + var(--bend)),
+    calc(100% - var(--past)) calc(var(--gap) + var(--bend)),
+    calc(100% - var(--past)) calc(100% - var(--past)),
+    var(--past) calc(100% - var(--past))
+  );
+}
+
+/* the turn from under the cover down the ribbon's side */
+.sketchbook-ring-bend {
+  position: absolute;
+  top: 100%;
+  left: var(--tail-across);
+  box-sizing: border-box;
+  width: calc(var(--bend) + var(--line));
+  height: calc(var(--bend) + var(--line));
+  border: solid var(--sketchbook-ring, transparent);
+  border-width: var(--line) 0 0 var(--line);
+  border-top-left-radius: var(--bend);
+  transition: border-color 150ms ease;
+}

@@ -26,11 +26,5 @@ export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) =
 ]);
 
 const pagesBefore = ['cover', 'endpaper', 'owner'].length;
-const pagesAfter = ['blank', 'pocket', 'cover'].length;
-
-export const pageCount = pagesBefore + sketches.length + pagesAfter;
 
 export const defaultBookmark = pagesBefore + 3;
-
-export const isPage = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= pageCount;

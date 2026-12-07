@@ -1,4 +1,4 @@
-.sketchbook-pocket {
+.sketchbook-card-pocket {
   --pocket-card: #ddd6c6;
   --pocket-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
   --pocket-round: calc(var(--book-page-radius) * 100cqw);
@@ -7,31 +7,31 @@
   inset: 0 0 0 17cqw;
 }
 
-.sketchbook-pocket-inside,
-.sketchbook-pocket-front,
-.sketchbook-pocket-front > div {
+.sketchbook-card-pocket-inside,
+.sketchbook-card-pocket-front,
+.sketchbook-card-pocket-front > div {
   position: absolute;
   inset: 0;
 }
 
 /* safari doesn't clip these to the page's rounded corners */
-.sketchbook-pocket-inside,
-.sketchbook-pocket-front > div {
+.sketchbook-card-pocket-inside,
+.sketchbook-card-pocket-front > div {
   border-radius: 0 var(--pocket-round) var(--pocket-round) 0;
 }
 
-.sketchbook-pocket-inside {
+.sketchbook-card-pocket-inside {
   background: linear-gradient(90deg, #6f6959, #8a8372 5cqw, #a39c8a 14cqw);
   opacity: 0;
   transition: opacity 160ms ease;
 }
 
-.sketchbook-pocket-front {
+.sketchbook-card-pocket-front {
   filter: drop-shadow(-0.3cqw 0.2cqw 0.5cqw rgb(40 34 20 / 0.18));
   transition: filter 180ms var(--pocket-ease);
 }
 
-.sketchbook-pocket-front > div {
+.sketchbook-card-pocket-front > div {
   background:
     linear-gradient(90deg, rgb(255 255 255 / 0.5), transparent 0.5cqw),
     linear-gradient(90deg, rgb(60 50 30 / 0.07), transparent 9cqw), var(--pocket-card);
@@ -52,7 +52,7 @@
   transition: clip-path 180ms var(--pocket-ease);
 }
 
-.sketchbook-pocket-slip {
+.sketchbook-card-pocket-slip {
   position: absolute;
   height: auto;
   max-width: none;
@@ -60,45 +60,45 @@
   transition: transform 160ms var(--pocket-ease);
 }
 
-.sketchbook-pocket-ticket {
+.sketchbook-card-pocket-ticket {
   --lies: -4deg;
   top: 12cqw;
   left: -5cqw;
   width: 40cqw;
 }
 
-.sketchbook-pocket-key {
+.sketchbook-card-pocket-key {
   --lies: 7deg;
   top: 52cqw;
   left: -3.5cqw;
   width: 24cqw;
 }
 
-.sketchbook-pocket-stamp {
+.sketchbook-card-pocket-stamp {
   --lies: -3deg;
   top: 74cqw;
   left: -4.5cqw;
   width: 30cqw;
 }
 
-.sketchbook-pocket-mark {
+.sketchbook-card-pocket-mark {
   --lies: 9deg;
   top: 111cqw;
   left: -3cqw;
   width: 19cqw;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-inside {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-inside {
   opacity: 1;
   transition-duration: 80ms;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-front {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-front {
   filter: drop-shadow(-0.9cqw 0.5cqw 1.4cqw rgb(40 34 20 / 0.26));
   transition-duration: 220ms;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-front > div {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-front > div {
   clip-path: polygon(
     0 0,
     1.2% 12.5%,
@@ -115,35 +115,35 @@
   transition-duration: 220ms;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-slip {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-slip {
   transition-duration: 260ms;
   transition-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-ticket {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-ticket {
   transform: translate(-11cqw, 1cqw) rotate(-9deg);
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-key {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-key {
   transform: translate(-13cqw, -1cqw) rotate(-6deg);
   transition-delay: 25ms;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-stamp {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-stamp {
   transform: translate(-12cqw, 1.5cqw) rotate(5deg);
   transition-delay: 50ms;
 }
 
-.sketchbook-pocket[data-open] .sketchbook-pocket-mark {
+.sketchbook-card-pocket[data-open] .sketchbook-card-pocket-mark {
   transform: translate(-10cqw, 0.5cqw) rotate(-8deg);
   transition-delay: 75ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sketchbook-pocket-inside,
-  .sketchbook-pocket-front,
-  .sketchbook-pocket-front > div,
-  .sketchbook-pocket-slip {
+  .sketchbook-card-pocket-inside,
+  .sketchbook-card-pocket-front,
+  .sketchbook-card-pocket-front > div,
+  .sketchbook-card-pocket-slip {
     transition: none;
   }
 }

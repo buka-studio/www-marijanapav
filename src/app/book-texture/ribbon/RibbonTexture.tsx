@@ -4,12 +4,12 @@ import { DialRoot, useDialKit } from 'dialkit';
 import Link from 'next/link';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { curl } from '~/src/components/page-turner/curl';
+import { curl } from '~/src/components/Book/curl';
 
 import RibbonBook from './RibbonBook';
 
-import '~/src/components/page-turner/styles.css';
-import '~/src/components/page-turner/controls.css';
+import '~/src/components/Book/styles.css';
+import '~/src/components/Book/controls.css';
 import './ribbon-texture.css';
 
 const never = () => () => {};

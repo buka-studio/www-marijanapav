@@ -1,4 +1,4 @@
-const AJAR = '--sketchbook-ajar';
+const AJAR = '--sketchbook-card-ajar';
 const OUT = 'data-sketchbook-out';
 
 export default class RestingBook {
@@ -19,7 +19,7 @@ export default class RestingBook {
   }
 
   public get button() {
-    return this.el?.querySelector<HTMLElement>('.sketchbook-rest-button') ?? null;
+    return this.el?.querySelector<HTMLElement>('.sketchbook-card-rest-button') ?? null;
   }
 
   // pressed before its dialog has loaded, it opens as soon as that is in

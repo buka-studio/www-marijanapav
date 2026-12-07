@@ -15,7 +15,7 @@ export default function SketchbookPocket() {
 
   return (
     <div
-      className="sketchbook-pocket"
+      className="sketchbook-card-pocket"
       aria-hidden="true"
       data-open={open ? '' : undefined}
       onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(true)}
@@ -25,7 +25,7 @@ export default function SketchbookPocket() {
       }}
       onClick={() => byFinger.current && setOpen((was) => !was)}
     >
-      <div className="sketchbook-pocket-inside" />
+      <div className="sketchbook-card-pocket-inside" />
       {stickers.map(({ name, ...image }) => (
         // eslint-disable-next-line @next/next/no-img-element -- an SVG, which next/image doesn't optimise
         <img
@@ -33,10 +33,10 @@ export default function SketchbookPocket() {
           {...image}
           alt=""
           draggable={false}
-          className={`sketchbook-pocket-slip sketchbook-pocket-${name}`}
+          className={`sketchbook-card-pocket-slip sketchbook-card-pocket-${name}`}
         />
       ))}
-      <div className="sketchbook-pocket-front">
+      <div className="sketchbook-card-pocket-front">
         <div />
       </div>
     </div>
