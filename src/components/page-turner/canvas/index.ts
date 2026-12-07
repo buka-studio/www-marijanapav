@@ -11,8 +11,20 @@ const curl: BookRenderer = {
   ready: canCurl,
   load: () => {},
   watch: () => () => {},
-  create: ({ canvas, page, faces, hard, board, columns, blanks, drawn, failed }) =>
-    createCanvasRenderer({ canvas, page, faces, hard, board, columns, blanks, drawn, failed }),
+  create: ({ canvas, paper, page, faces, hard, borne, board, columns, blanks, drawn, failed }) =>
+    createCanvasRenderer({
+      canvas,
+      paper,
+      page,
+      faces,
+      hard,
+      borne,
+      board,
+      columns,
+      blanks,
+      drawn,
+      failed,
+    }),
 };
 
 export { curl };

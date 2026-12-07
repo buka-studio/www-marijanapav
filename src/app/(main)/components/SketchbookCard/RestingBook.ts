@@ -1,5 +1,10 @@
+const AJAR = '--sketchbook-ajar';
+const OUT = 'data-sketchbook-out';
+
 export default class RestingBook {
   private el: HTMLElement | null = null;
+  private open?: () => void;
+  private pressed = false;
 
   public bind = (el: HTMLElement | null) => {
     this.el = el;
@@ -17,32 +22,48 @@ export default class RestingBook {
     return this.el?.querySelector<HTMLElement>('.sketchbook-rest-button') ?? null;
   }
 
-  public get isAway() {
-    return this.el?.hasAttribute('data-away') === true;
+  // pressed before its dialog has loaded, it opens as soon as that is in
+  public press = () => {
+    this.hold();
+    if (this.open) this.open();
+    else this.pressed = true;
+  };
+
+  public opens(open: () => void) {
+    this.open = open;
+    if (this.pressed) open();
+    this.pressed = false;
+
+    return () => {
+      this.open = undefined;
+    };
   }
 
-  public get isRising() {
-    const book = this.el?.querySelector('.sketchbook-rest-book');
-    const rises = (animation: Animation) =>
-      animation instanceof CSSTransition && animation.transitionProperty === 'translate';
+  // how far hovering has turned it, in degrees
+  public get ajar() {
+    if (!this.el) return 0;
 
-    return book?.getAnimations().some(rises) === true;
+    return Number.parseFloat(getComputedStyle(this.el).getPropertyValue(AJAR)) || 0;
   }
 
-  public raise() {
-    this.el?.setAttribute('data-raised', '');
+  // the dialog takes the hover away: it keeps its pose until the flyer has it
+  public hold() {
+    this.el?.style.setProperty(AJAR, `${this.ajar}deg`);
   }
 
-  public lower() {
-    this.el?.removeAttribute('data-raised');
+  public settle() {
+    this.el?.style.removeProperty(AJAR);
   }
 
+  // the page hears of it on its root: a :has() up there would restyle everything at each turn
   public leave() {
     this.el?.setAttribute('data-away', '');
+    document.documentElement.setAttribute(OUT, '');
+    this.settle();
   }
 
   public land() {
     this.el?.removeAttribute('data-away');
-    this.lower();
+    document.documentElement.removeAttribute(OUT);
   }
 }

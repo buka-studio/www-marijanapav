@@ -16,13 +16,14 @@ const snapshot: BookRenderer = {
   ready: snapshotsReady,
   load: loadSnapshots,
   watch: watchSnapshots,
-  create: ({ canvas, pages, page, faces, hard, board, columns, blanks, drawn, failed }) =>
+  create: ({ canvas, pages, page, faces, hard, borne, board, columns, blanks, drawn, failed }) =>
     createSnapshotRenderer({
       canvas,
       stage: pages,
       page,
       faces,
       hard,
+      borne,
       board,
       columns,
       blanks,

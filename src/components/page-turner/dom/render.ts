@@ -1,16 +1,14 @@
 import {
   fold,
-  layOf,
   overRibbon,
-  PLACE,
   type Columns,
   type Fold,
-  type Laid,
   type Point,
   type Strip,
   type Turns,
 } from '../core';
 import { quieten } from '../takeover';
+import { createStripCanvas, type StripCanvas } from './strip';
 
 interface PageElements {
   slot: HTMLElement;
@@ -21,6 +19,13 @@ interface PageElements {
   shadow: HTMLElement;
 }
 
+interface Look {
+  colour: string;
+  finish: 'leather' | 'cloth' | undefined;
+  strength: number;
+  sheen: number;
+}
+
 interface RendererOptions {
   page: (index: number) => PageElements | undefined;
   faces: (leaf: number) => { front: number; back: number };
@@ -28,7 +33,8 @@ interface RendererOptions {
   verso?: () => number;
   blanks?: () => readonly PageElements[];
   hard?: (leaf: number) => boolean;
-  strip?: () => SVGSVGElement | undefined;
+  borne?: (leaf: number) => boolean;
+  strip?: () => HTMLElement | undefined;
 }
 
 const SHADE_STRETCH = 120;
@@ -45,6 +51,7 @@ function createRenderer(options: RendererOptions) {
     page.slot.removeAttribute('data-under');
     page.slot.removeAttribute('data-side');
     page.slot.removeAttribute('data-verso');
+    page.slot.removeAttribute('data-hinged');
     unboard(page);
     unswing(page);
     page.slot.style.zIndex = '';
@@ -58,10 +65,16 @@ function createRenderer(options: RendererOptions) {
     page.shadow.style.transform = '';
   }
 
-  function rest(page: PageElements, side: 'left' | 'right', verso?: 'paper' | 'board') {
+  function rest(
+    page: PageElements,
+    side: 'left' | 'right',
+    hinged: boolean,
+    verso?: 'paper' | 'board',
+  ) {
     page.slot.removeAttribute('data-turning');
     page.slot.setAttribute('data-under', '');
     page.slot.setAttribute('data-side', side);
+    page.slot.toggleAttribute('data-hinged', hinged);
     if (verso) page.slot.setAttribute('data-verso', verso);
     else page.slot.removeAttribute('data-verso');
     unswing(page);
@@ -72,7 +85,25 @@ function createRenderer(options: RendererOptions) {
     page.cast.style.opacity = '';
   }
 
-  const boards = new Map<PageElements, string>();
+  const boards = new Set<PageElements>();
+  const looks = new Map<PageElements, Look>();
+
+  function lookOf(page: PageElements) {
+    const known = looks.get(page);
+    if (known) return known;
+    const style = getComputedStyle(page.content);
+    const strength = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
+    const leather = strength('--book-cover-leather');
+    const cloth = strength('--book-cover-cloth');
+    const look: Look = {
+      colour: style.backgroundColor,
+      finish: leather > 0 || cloth > 0 ? (leather >= cloth ? 'leather' : 'cloth') : undefined,
+      strength: Math.max(leather, cloth),
+      sheen: strength('--book-cover-sheen'),
+    };
+    looks.set(page, look);
+    return look;
+  }
 
   function board(page: PageElements, cover: PageElements | undefined, side = false) {
     if (!cover) {
@@ -81,19 +112,15 @@ function createRenderer(options: RendererOptions) {
     }
     if (boards.has(page)) return;
     const face = side && page.content.hasAttribute('data-hard');
-    const style = getComputedStyle((face ? page : cover).content);
-    const colour = style.backgroundColor;
-    boards.set(page, colour);
-    page.slot.style.setProperty('--book-board', colour);
+    const look = lookOf(face ? page : cover);
+    boards.add(page);
+    page.slot.style.setProperty('--book-board', look.colour);
     page.slot.setAttribute('data-board', face ? 'face' : '');
-    const strength = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
-    const leather = strength('--book-cover-leather');
-    const cloth = strength('--book-cover-cloth');
-    if (leather > 0 || cloth > 0) {
-      page.slot.setAttribute('data-finish', leather >= cloth ? 'leather' : 'cloth');
-      page.slot.style.setProperty('--book-board-finish', String(Math.max(leather, cloth)));
+    if (look.finish) {
+      page.slot.setAttribute('data-finish', look.finish);
+      page.slot.style.setProperty('--book-board-finish', String(look.strength));
     }
-    page.slot.style.setProperty('--book-board-sheen', String(strength('--book-cover-sheen')));
+    page.slot.style.setProperty('--book-board-sheen', String(look.sheen));
   }
 
   function unboard(page: PageElements) {
@@ -119,6 +146,7 @@ function createRenderer(options: RendererOptions) {
     page.slot.removeAttribute('data-under');
     page.slot.removeAttribute('data-side');
     page.slot.removeAttribute('data-verso');
+    page.slot.removeAttribute('data-hinged');
     if (mode === '') {
       unboard(page);
       unswing(page);
@@ -126,63 +154,39 @@ function createRenderer(options: RendererOptions) {
     page.slot.style.zIndex = String(z * 2);
   }
 
-  const shown = new Map<
-    SVGSVGElement,
-    {
-      paths: Record<string, string>;
-      box: string;
-      opacity: string;
-      z: string;
-      colour: string;
-      covered: boolean;
-    }
-  >();
-  const lain: Laid = { places: new Float64Array(0), runs: [], width: 0 };
-  const crossed: number[] = [];
+  const shown = new Map<HTMLElement, { cloth: StripCanvas; z: string; covered: boolean }>();
 
-  function lay(strip: Strip, h: number, z: number, covered: boolean) {
-    const svg = options.strip?.();
-    if (!svg) return undefined;
+  function lay(strip: Strip, h: number, lone: boolean, z: number, covered: boolean) {
+    const el = options.strip?.();
+    const canvas = el?.querySelector('canvas');
+    if (!el || !canvas) return undefined;
     if (strip.opacity <= 0 || strip.count < 2) return undefined;
-    let written = shown.get(svg);
+    let written = shown.get(el);
     if (!written) {
-      written = { paths: {}, box: '', opacity: '', z: '', colour: '', covered: false };
-      shown.set(svg, written);
-      svg.setAttribute('data-shown', '');
+      const cloth = createStripCanvas(canvas);
+      if (!cloth) return undefined;
+      written = { cloth, z: '', covered: false };
+      shown.set(el, written);
+      el.setAttribute('data-shown', '');
     }
-    const box = `0 0 100 ${(h * 100).toFixed(3)}`;
-    if (box !== written.box) {
-      svg.setAttribute('viewBox', box);
-      written.box = box;
-    }
-    layOf(strip, { slant: SLANT }, lain);
-    crossingsOf(lain, crossed);
-    for (const part of svg.querySelectorAll<SVGPathElement>('path')) {
-      const kind = part.getAttribute('data-part') ?? '';
-      const path = outline(lain, kind, crossed);
-      if (path === written.paths[kind]) continue;
-      part.setAttribute('d', path);
-      written.paths[kind] = path;
-    }
-    const opacity = strip.opacity.toFixed(3);
-    if (opacity !== written.opacity) svg.style.opacity = written.opacity = opacity;
+    written.cloth.lay(strip, h, lone);
     const level = String(z);
-    if (level !== written.z) svg.style.zIndex = written.z = level;
-    if (strip.colour !== written.colour) svg.style.color = written.colour = strip.colour;
+    if (level !== written.z) el.style.zIndex = written.z = level;
     if (covered !== written.covered) {
-      svg.toggleAttribute('data-covered', covered);
+      el.toggleAttribute('data-covered', covered);
       written.covered = covered;
     }
-    return svg;
+    return el;
   }
 
-  function unlay(kept: Set<SVGSVGElement>) {
-    for (const svg of shown.keys()) {
-      if (kept.has(svg)) continue;
-      svg.removeAttribute('data-shown');
-      svg.removeAttribute('data-covered');
-      svg.style.opacity = svg.style.zIndex = svg.style.color = '';
-      shown.delete(svg);
+  function unlay(kept?: HTMLElement) {
+    for (const [el, { cloth }] of shown) {
+      if (el === kept) continue;
+      cloth.release();
+      el.removeAttribute('data-shown');
+      el.removeAttribute('data-covered');
+      el.style.zIndex = '';
+      shown.delete(el);
     }
   }
 
@@ -310,12 +314,8 @@ function createRenderer(options: RendererOptions) {
     const folds = active.map((leaf) =>
       options.hard?.(leaf.index) ? undefined : fold(leaf.point, leaf.corner, h, leaf.from),
     );
-
-    for (const [leaf, spare] of standIns) {
-      if (active.some((item) => item.index === leaf)) continue;
-      show(spare);
-      standIns.delete(leaf);
-    }
+    const borne = active.map((leaf) => options.borne?.(leaf.index) === true);
+    const hinged = folds.some((f, index) => !f && !borne[index]);
 
     const last = turns.leafCount - 1;
     const frontCover =
@@ -323,9 +323,20 @@ function createRenderer(options: RendererOptions) {
     const end = last >= 0 ? options.faces(last) : undefined;
     const backCover =
       end && options.hard?.(last) ? options.page(end.back >= 0 ? end.back : end.front) : undefined;
+    // read while nothing of this frame is written yet: after, it would restyle every page
+    looks.clear();
+    if (frontCover) lookOf(frontCover);
+    if (backCover) lookOf(backCover);
+
+    for (const [leaf, spare] of standIns) {
+      if (active.some((item) => item.index === leaf)) continue;
+      show(spare);
+      standIns.delete(leaf);
+    }
 
     for (let index = 0; index < active.length; index++) {
       const leaf = active[index]!;
+      if (borne[index]) continue;
       const f = folds[index];
       const faces = options.faces(leaf.index);
       const front = options.page(faces.front);
@@ -385,7 +396,12 @@ function createRenderer(options: RendererOptions) {
     const rightPage =
       under.right < turns.leafCount ? options.page(options.faces(under.right).front) : undefined;
     if (leftPage) {
-      rest(leftPage, 'left', lone ? (options.hard?.(under.left) ? 'board' : 'paper') : undefined);
+      rest(
+        leftPage,
+        'left',
+        hinged,
+        lone ? (options.hard?.(under.left) ? 'board' : 'paper') : undefined,
+      );
       board(
         leftPage,
         frontCover ?? (under.left === last ? backCover : undefined),
@@ -396,7 +412,7 @@ function createRenderer(options: RendererOptions) {
       next.add(leftPage);
     }
     if (rightPage) {
-      rest(rightPage, 'right');
+      rest(rightPage, 'right', hinged);
       board(
         rightPage,
         backCover ?? (under.right === 0 ? frontCover : undefined),
@@ -417,8 +433,7 @@ function createRenderer(options: RendererOptions) {
         ? !rightPage && under.left === last && !!backCover
         : !!rightPage && (under.right === 0 ? !!frontCover : rightPage === backCover);
     const aloft = Number.isFinite(over);
-    const svg = ribbon ? lay(ribbon, h, aloft ? over * 2 - 1 : 8000, shut && !aloft) : undefined;
-    unlay(new Set(svg ? [svg] : []));
+    unlay(ribbon ? lay(ribbon, h, lone, aloft ? over * 2 - 1 : 8000, shut && !aloft) : undefined);
   }
 
   function clear() {
@@ -426,7 +441,7 @@ function createRenderer(options: RendererOptions) {
     drawn = new Set();
     for (const spare of standIns.values()) show(spare);
     standIns.clear();
-    unlay(new Set());
+    unlay();
   }
 
   return { draw, clear };
@@ -434,220 +449,6 @@ function createRenderer(options: RendererOptions) {
 
 function curl(progress: number) {
   return Math.sqrt(Math.max(0, Math.sin(Math.PI * progress)));
-}
-
-const SLANT = 0.45;
-const SHADOW = { shift: [0.002, 0.003] as const, spread: 0.002, thrown: 5 };
-const SHEEN = 0.3;
-const CORNERS = { turn: 0.02, run: 0.12 };
-const CROSSING = { clear: 0.09, over: 1.6, shift: [0.004, 0.0055] as const, spread: 0.002 };
-
-function crossingsOf(laid: Laid, out: number[]) {
-  out.length = 0;
-  const { places, runs } = laid;
-  const x = (place: number) => places[place * PLACE + 4]!;
-  const y = (place: number) => places[place * PLACE + 5]!;
-  const along = (place: number) => places[place * PLACE + 6]!;
-  for (let over = 0; over * 2 < runs.length; over++) {
-    for (let b = runs[over * 2]!; b + 2 <= runs[over * 2 + 1]!; b += 2) {
-      const bx = x(b);
-      const by = y(b);
-      const vx = x(b + 2) - bx;
-      const vy = y(b + 2) - by;
-      for (let under = 0; under <= over; under++) {
-        for (let a = runs[under * 2]!; a + 2 <= runs[under * 2 + 1]!; a += 2) {
-          if (along(b) - along(a) < CROSSING.clear) break;
-          const ax = x(a);
-          const ay = y(a);
-          const ux = x(a + 2) - ax;
-          const uy = y(a + 2) - ay;
-          const cross = ux * vy - uy * vx;
-          if (Math.abs(cross) < 1e-18) continue;
-          const s = ((bx - ax) * vy - (by - ay) * vx) / cross;
-          const t = ((bx - ax) * uy - (by - ay) * ux) / cross;
-          if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
-          out.push(a + 1, b + 1);
-        }
-      }
-    }
-  }
-  return out;
-}
-
-function runOf(laid: Laid, place: number): [number, number] {
-  const { runs } = laid;
-  for (let run = 0; run * 2 < runs.length; run++) {
-    if (place >= runs[run * 2]! && place <= runs[run * 2 + 1]!)
-      return [runs[run * 2]!, runs[run * 2 + 1]!];
-  }
-  return [place, place];
-}
-
-const at = (x: number, y: number) => `${(x * 100).toFixed(2)} ${(y * 100).toFixed(2)}`;
-
-function stretch(
-  laid: Laid,
-  first: number,
-  last: number,
-  kind: 'cloth' | 'sheen' | 'shadow',
-  all = false,
-) {
-  const { places } = laid;
-  let left = '';
-  let right = '';
-  let kept = first;
-  for (let place = first; place <= last; place++) {
-    const here = place * PLACE;
-    if (!all && place > first && place < last) {
-      const before = kept * PLACE;
-      const after = here + PLACE;
-      const ax = places[here + 4]! - places[before + 4]!;
-      const ay = places[here + 5]! - places[before + 5]!;
-      const bx = places[after + 4]! - places[here + 4]!;
-      const by = places[after + 5]! - places[here + 5]!;
-      const turn = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
-      const same =
-        Math.abs(places[here + 7]! - places[before + 7]!) < 0.05 &&
-        Math.abs(places[here + 8]! - places[before + 8]!) < 0.05;
-      if (turn < CORNERS.turn && same && places[here + 6]! - places[before + 6]! < CORNERS.run)
-        continue;
-    }
-    kept = place;
-    let lx = places[here]!;
-    let ly = places[here + 1]!;
-    let rx = places[here + 2]!;
-    let ry = places[here + 3]!;
-    const cx = places[here + 4]!;
-    const cy = places[here + 5]!;
-    if (kind === 'sheen') {
-      lx = cx + (lx - cx) * SHEEN;
-      ly = cy + (ly - cy) * SHEEN;
-      rx = cx + (rx - cx) * SHEEN;
-      ry = cy + (ry - cy) * SHEEN;
-    } else if (kind === 'shadow') {
-      const lift = places[here + 8]!;
-      const wider = 1 + (SHADOW.spread * (1 + lift)) / (laid.width / 2);
-      const sx = SHADOW.shift[0] * (1 + SHADOW.thrown * lift);
-      const sy = SHADOW.shift[1] * (1 + SHADOW.thrown * lift);
-      lx = cx + (lx - cx) * wider + sx;
-      ly = cy + (ly - cy) * wider + sy;
-      rx = cx + (rx - cx) * wider + sx;
-      ry = cy + (ry - cy) * wider + sy;
-    }
-    left += `${left ? 'L' : 'M'}${at(lx, ly)}`;
-    right = `L${at(rx, ry)}${right}`;
-  }
-  return `${left}${right}Z`;
-}
-
-function shade(laid: Laid, under: number, over: number, width: number) {
-  const { places } = laid;
-  const reach = Math.max(
-    2,
-    Math.round((CROSSING.over * width) / Math.max(1e-6, spacing(laid, over))),
-  );
-  const corners = (place: number, spread: number, shift: readonly [number, number]) => {
-    const [first, last] = runOf(laid, place);
-    const from = Math.max(first, place - reach) * PLACE;
-    const to = Math.min(last, place + reach) * PLACE;
-    const shape: number[] = [];
-    for (const [here, side] of [
-      [from, 0],
-      [to, 0],
-      [to, 2],
-      [from, 2],
-    ] as const) {
-      const other = side === 0 ? 2 : 0;
-      const wide =
-        Math.hypot(
-          places[here + side]! - places[here + other]!,
-          places[here + side + 1]! - places[here + other + 1]!,
-        ) || 1;
-      shape.push(
-        places[here + side]! +
-          ((places[here + side]! - places[here + other]!) * spread) / wide +
-          shift[0],
-        places[here + side + 1]! +
-          ((places[here + side + 1]! - places[here + other + 1]!) * spread) / wide +
-          shift[1],
-      );
-    }
-    return shape;
-  };
-  let shadow = corners(over, CROSSING.spread, CROSSING.shift);
-  const cloth = corners(under, 0, [0, 0]);
-  let area = 0;
-  for (let index = 0; index < 4; index++) {
-    const next = (index + 1) % 4;
-    area += cloth[index * 2]! * cloth[next * 2 + 1]! - cloth[next * 2]! * cloth[index * 2 + 1]!;
-  }
-  const way = area < 0 ? -1 : 1;
-  for (let edge = 0; edge < 4 && shadow.length >= 6; edge++) {
-    const ax = cloth[edge * 2]!;
-    const ay = cloth[edge * 2 + 1]!;
-    const ex = cloth[((edge + 1) % 4) * 2]! - ax;
-    const ey = cloth[((edge + 1) % 4) * 2 + 1]! - ay;
-    const side = (x: number, y: number) => (ex * (y - ay) - ey * (x - ax)) * way;
-    const kept: number[] = [];
-    for (let index = 0; index < shadow.length; index += 2) {
-      const next = (index + 2) % shadow.length;
-      const x = shadow[index]!;
-      const y = shadow[index + 1]!;
-      const nx = shadow[next]!;
-      const ny = shadow[next + 1]!;
-      const here = side(x, y);
-      const there = side(nx, ny);
-      if (here >= 0) kept.push(x, y);
-      if (here >= 0 !== there >= 0) {
-        const share = here / (here - there);
-        kept.push(x + (nx - x) * share, y + (ny - y) * share);
-      }
-    }
-    shadow = kept;
-  }
-  if (shadow.length < 6) return '';
-  let path = '';
-  for (let index = 0; index < shadow.length; index += 2)
-    path += `${index ? 'L' : 'M'}${at(shadow[index]!, shadow[index + 1]!)}`;
-  return `${path}Z`;
-}
-
-function spacing(laid: Laid, place: number) {
-  const [first, last] = runOf(laid, place);
-  const { places } = laid;
-  const a = Math.max(first, place - 1) * PLACE;
-  const b = Math.min(last, place + 1) * PLACE;
-  return Math.abs(places[b + 6]! - places[a + 6]!) / Math.max(1, (b - a) / PLACE);
-}
-
-function outline(laid: Laid, kind: string, crossed: readonly number[]) {
-  const { runs } = laid;
-  let path = '';
-  if (kind === 'cloth' || kind === 'shadow' || kind === 'sheen') {
-    for (let run = 0; run * 2 < runs.length; run++) {
-      if (runs[run * 2 + 1]! > runs[run * 2]!)
-        path += stretch(laid, runs[run * 2]!, runs[run * 2 + 1]!, kind);
-    }
-    return path;
-  }
-  const width = laid.width;
-  for (let index = 0; index < crossed.length; index += 2) {
-    const under = crossed[index]!;
-    const over = crossed[index + 1]!;
-    if (kind === 'under') {
-      path += shade(laid, under, over, width);
-      continue;
-    }
-    const [first, last] = runOf(laid, over);
-    const reach = Math.max(
-      2,
-      Math.round((CROSSING.over * width) / Math.max(1e-6, spacing(laid, over))),
-    );
-    const from = Math.max(first, over - reach);
-    const to = Math.min(last, over + reach);
-    if (to > from) path += stretch(laid, from, to, kind === 'over-sheen' ? 'sheen' : 'cloth', true);
-  }
-  return path;
 }
 
 function cqw(value: number) {

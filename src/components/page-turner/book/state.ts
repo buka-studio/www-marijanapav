@@ -1,6 +1,7 @@
 import type { ChangeDetails, PrimitiveOptions } from '@ui-sdk/core';
 
 import { leafCount, turnedFor, turnLimit, type Columns, type TurnBack } from '../core';
+import type { BookPaper } from '../paper';
 import type { BookRenderer } from '../renderer';
 
 type BookReason =
@@ -18,6 +19,7 @@ type StepDetails = {
   reason?: BookReason;
   event?: Event;
   instant?: boolean;
+  within?: number;
 };
 type MarkDetails = { reason?: BookmarkReason; event?: Event };
 
@@ -46,6 +48,7 @@ type BookOptions = PrimitiveOptions & {
   turnBack?: TurnBack;
   renderer?: BookRenderer;
   fallback?: BookRenderer;
+  paper?: BookPaper;
   labels?: Partial<BookLabels>;
   bookmark?: number | null;
   defaultBookmark?: number | null;
@@ -61,6 +64,7 @@ type BookState = {
   drag: boolean;
   renderer: BookRenderer | undefined;
   fallback: BookRenderer | undefined;
+  paper: BookPaper | undefined;
   labels: BookLabels;
   bookmark: number | null;
   turning: boolean;
@@ -119,6 +123,8 @@ type BookController = BookActions & {
   getPageCount: () => number | null;
   getColumns: () => Columns;
   getBookmark: () => number | null;
+  // 0 shut on its front, 1 open, 2 shut on its back. live, a cover in the air counts as far as it leans
+  getLie: (live?: boolean) => number;
   canGoPrevious: () => boolean;
   canGoNext: () => boolean;
   subscribe: (listener: () => void) => () => void;

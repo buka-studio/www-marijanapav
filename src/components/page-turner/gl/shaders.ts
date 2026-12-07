@@ -22,7 +22,8 @@ void main() {
 }
 `;
 
-const FACE_FRAGMENT = `#version 300 es
+const faceFragment = (paper = '') => `#version 300 es
+${paper && '#define SHEET'}
 precision highp float;
 
 in vec2 vPaper;
@@ -45,6 +46,9 @@ uniform float uHeight;
 uniform float uGrain;
 uniform float uTooth;
 uniform float uSeed;
+#ifdef SHEET
+uniform vec3 uSheetAt;
+#endif
 
 out vec4 colour;
 
@@ -86,11 +90,14 @@ float stitch(float from, float along, out float end) {
   end = smoothstep(half_ - THREAD, half_ + THREAD, off);
   return length(vec2(from, max(off - half_, 0.0) + abs(along - STITCH_INSET - run))) - THREAD;
 }
-
+${paper}
 void main() {
   float across = mix(vPaper.x, 1.0 - vPaper.x, uMirror);
   vec4 ink = texture(uPage, vec2(across, vPaper.y) * uFit);
   ink.rgb = mix(ink.rgb, uPaper, uVeil);
+#ifdef SHEET
+  ink.rgb = paperOver(ink.rgb, vec2(across, vPaper.y * uHeight) * uSheetAt.z + uSheetAt.xy);
+#endif
   float from = uGutter.z > 0.0 ? 1.0 - across : across;
   float along = vPaper.y * uHeight;
   float end = 0.0;
@@ -104,12 +111,14 @@ void main() {
     ink.rgb = mix(ink.rgb, uShade, cast_);
   }
 
+#ifndef SHEET
   if (uGrain > 0.0) {
     vec2 p = vec2(vPaper.x, vPaper.y * uHeight) * uTooth;
     float fine = max(fwidth(p.x), fwidth(p.y));
     float show = uGrain * (1.0 - smoothstep(0.7, 1.6, fine));
     ink.rgb *= 1.0 + 0.05 * show * grain(p + uSeed);
   }
+#endif
 
   if (uThread.a > 0.0) {
     float soft = max(fwidth(from), 1e-5);
@@ -131,6 +140,8 @@ void main() {
   colour = vec4(ink.rgb * ink.a * light * (1.0 - uDim), ink.a);
 }
 `;
+
+const FACE_FRAGMENT = faceFragment();
 
 const COVER_FRAGMENT = `#version 300 es
 precision highp float;
@@ -156,12 +167,14 @@ uniform float uLeather;
 uniform float uSheen;
 uniform float uFoil;
 uniform float uDeboss;
+uniform float uBled;
 uniform float uThreads;
 uniform int uShape;
 uniform float uReach;
 uniform float uDeep;
 uniform float uStack;
 uniform float uRound;
+uniform float uSpine;
 
 out vec4 colour;
 
@@ -182,7 +195,9 @@ float hash(float n) {
 }
 
 vec3 inkAt(vec2 board) {
-  vec2 at = vec2(mix(board.x, 1.0 - board.x, uMirror), board.y) * uFit;
+  vec2 whole = vec2(board.x / (1.0 + uReach), (board.y * uHeight + uReach) / (uHeight + 2.0 * uReach));
+  vec2 on = mix(board, whole, uBled);
+  vec2 at = vec2(mix(on.x, 1.0 - on.x, uMirror), on.y) * uFit;
   vec4 ink = texture(uPage, clamp(at, uTexel, uFit - 1.5 * uTexel));
   return mix(uTint, ink.rgb, ink.a);
 }
@@ -306,6 +321,12 @@ void main() {
     if (corner > 0.0) {
       float soft = max(fwidth(inside), 1e-6);
       alpha *= 1.0 - smoothstep(-soft, soft, -inside);
+    }
+    vec2 hinged = vec2(uSpine - at.x, abs(at.y - middle) - (middle + uReach - uSpine));
+    if (hinged.x > 0.0 && hinged.y > 0.0) {
+      float beyond = length(hinged) - uSpine;
+      float soft = max(fwidth(beyond), 1e-6);
+      alpha *= 1.0 - smoothstep(-soft, soft, beyond);
     }
     lean += uDeep * BEVEL * ramp(inside / EDGE) * toward;
     if (uShape == 1) {
@@ -472,6 +493,7 @@ uniform vec2 uCentre;
 uniform float uEye;
 uniform vec3 uShade;
 uniform float uStrength;
+uniform float uNear;
 
 out vec4 colour;
 
@@ -491,13 +513,13 @@ float shadeOf(vec2 ground, float along, float gap) {
   return 1.0 - smoothstep(-0.35 * soft, soft, outsideOf(ground, along));
 }
 
-float castOn(vec2 here, float at, float from, float radius, bool onRoll) {
-  float lean = dot(uLean, uAcross);
+float castOn(vec2 here, float at, float from, float radius, bool onRoll, vec2 leans) {
+  float lean = dot(leans, uAcross);
   float dark = 0.0;
 
   float rise = 2.0 * radius - from;
   float over = at + lean * rise;
-  if (over <= 0.0) dark = shadeOf(here + uLean * rise, PI * radius - over, rise);
+  if (over <= 0.0) dark = shadeOf(here + leans * rise, PI * radius - over, rise);
 
   float a = lean * lean + 1.0;
   float b = at * lean + from - radius;
@@ -508,7 +530,7 @@ float castOn(vec2 here, float at, float from, float radius, bool onRoll) {
     float gap = -2.0 * b / a;
     float across = at + lean * gap;
     if (gap <= 0.0 || across < 0.0) return dark;
-    return max(dark, shadeOf(here + uLean * gap, radius * atan(across, radius - from - gap), gap));
+    return max(dark, shadeOf(here + leans * gap, radius * atan(across, radius - from - gap), gap));
   }
   float least = 1e-4;
   if (inside >= 0.0) {
@@ -518,7 +540,7 @@ float castOn(vec2 here, float at, float from, float radius, bool onRoll) {
       float across = at + lean * gap;
       if (gap < least || across < 0.0) continue;
       float angle = atan(across, radius - from - gap);
-      dark = max(dark, shadeOf(here + uLean * gap, radius * angle, gap));
+      dark = max(dark, shadeOf(here + leans * gap, radius * angle, gap));
     }
   } else {
     float gap = -b / a;
@@ -527,7 +549,7 @@ float castOn(vec2 here, float at, float from, float radius, bool onRoll) {
       float miss = sqrt(radius * radius - inside / a) - radius;
       float angle = atan(across, radius - from - gap);
       float soft = 0.008 + 0.3 * gap;
-      dark = max(dark, (1.0 - smoothstep(0.0, soft, miss)) * shadeOf(here + uLean * gap, radius * angle, gap));
+      dark = max(dark, (1.0 - smoothstep(0.0, soft, miss)) * shadeOf(here + leans * gap, radius * angle, gap));
     }
   }
   return dark;
@@ -537,7 +559,9 @@ void main() {
   float radius = max(uRadius, 1e-5);
   float at = dot(vBook - uLine, uAcross);
 
-  float dark = castOn(vBook, at, 0.0, radius, false);
+  float dark = castOn(vBook, at, 0.0, radius, false, uLean);
+  // close around it a little is dark whichever way the light leans: one page is told from the next
+  float near = castOn(vBook, at, 0.0, radius, false, vec2(0.0));
   if (at >= radius) {
     float reach = 0.02 + radius * (0.7 + 2.2 * max(0.0, -dot(uLean, uAcross)));
     float beside = 1.0 - smoothstep(0.0, reach, at - radius);
@@ -561,11 +585,14 @@ void main() {
     if (on > 0.0 && lift < radius) {
       vec2 where = uCentre + (vBook - uCentre) * (uEye - lift) / uEye;
       float there = 1.0 - smoothstep(-0.004, 0.004, outsideOf(where, radius * atan(on, radius - lift)));
-      if (there > 0.0) dark = mix(dark, castOn(where, on, lift, radius, true), there);
+      if (there > 0.0) {
+        dark = mix(dark, castOn(where, on, lift, radius, true, uLean), there);
+        near = mix(near, castOn(where, on, lift, radius, true, vec2(0.0)), there);
+      }
     }
   }
 
-  dark *= uStrength;
+  dark = max(dark * uStrength, near * uNear);
   colour = vec4(uShade * dark, dark);
 }
 `;
@@ -618,6 +645,7 @@ export {
   COVER_FRAGMENT,
   FACE_FRAGMENT,
   FACE_VERTEX,
+  faceFragment,
   SHADOW_FRAGMENT,
   SHADOW_VERTEX,
   STRIP_FRAGMENT,

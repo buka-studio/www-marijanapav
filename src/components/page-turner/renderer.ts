@@ -1,4 +1,5 @@
 import type { Columns, Strip, Turns } from './core';
+import type { BookPaper } from './paper';
 
 interface BookRenderer {
   readonly name: string;
@@ -18,9 +19,11 @@ interface BookDrawer {
 interface BookRendererHost {
   canvas: HTMLCanvasElement;
   pages: HTMLElement;
+  paper?: BookPaper;
   page(index: number): HTMLElement | undefined;
   faces(leaf: number): { front: number; back: number };
   hard(leaf: number): boolean;
+  borne(leaf: number): boolean;
   board(index: number): boolean;
   columns(): Columns;
   blanks(): HTMLElement[];

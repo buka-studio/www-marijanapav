@@ -1,149 +1,173 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, type Ref, type RefObject } from 'react';
+import Image from 'next/image';
+import {
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
 
+import { BookCover, useThemedPulp } from '~/src/components/book-cover';
+import { bookPaper } from '~/src/components/book-paper';
 import {
   Book,
+  BookBody,
+  BookOverlay,
   BookPage,
   BookPages,
   BookRibbon,
-  BookRibbonMark,
   BookStage,
   type BookProps,
 } from '~/src/components/page-turner';
 import { curl } from '~/src/components/page-turner/curl';
-import { snapshot } from '~/src/components/page-turner/snapshot';
 import useThemeKey from '~/src/hooks/useThemeKey';
 
-import { sketchPages } from './pages';
+import { sketches } from './pages';
+import SketchbookOwner from './SketchbookOwner';
 import SketchbookPocket from './SketchbookPocket';
 
 import '~/src/components/page-turner/styles.css';
 import '~/src/components/page-turner/controls.css';
 
-const coverClassName =
-  'grid place-items-center bg-(--sketchbook-board) font-libertinus text-[9cqw] text-(--sketchbook-board-ink) [--book-cover-deboss:1] [--book-cover-leather:var(--sketchbook-leather)] [--book-cover-sheen:var(--sketchbook-sheen)]';
+const coverClassName = 'sketchbook-cover bg-(--sketchbook-board)';
+const sheetClassName = 'sketchbook-cover-sheet';
+const frontClassName = `${sheetClassName} font-libertinus tracking-[0.18em] uppercase`;
+const backClassName = `${sheetClassName} font-sans font-medium tracking-[0.02em]`;
+const frontLabel = { text: 'Sketchbook', size: 0.045, height: 0.5 };
+const backLabel = { text: 'basenotes', size: 0.036, height: 0.95, across: 0.088, climbs: true };
+
+const spineEdge = { left: 'object-right', right: 'object-left' };
+
+const paper = bookPaper('natural');
+
+const never = () => () => {};
+
+// ?curl=false: plain folding pages, for testing
+function useCurls() {
+  return useSyncExternalStore(
+    never,
+    () => new URLSearchParams(window.location.search).get('curl') !== 'false',
+    () => true,
+  );
+}
 
 type SketchbookProps = Omit<BookProps, 'children' | 'className'> & {
   blank?: boolean;
+  aloft?: boolean;
+  overlay?: ReactNode;
 };
 
-export default function Sketchbook({ blank, ...props }: SketchbookProps) {
+export default function Sketchbook({ blank, aloft, overlay, ...props }: SketchbookProps) {
   const themeKey = useThemeKey();
-  // ?curl=false: plain folding pages, for testing
-  const curls = useSearchParams().get('curl') !== 'false';
+  const pulp = useThemedPulp();
+  // the full book only arrives in the resting one's place: no wash-in
+  const dry = !blank;
+  const curls = useCurls();
 
   return (
     <Book
       aria-label="Sketchbook"
       renderer={curls ? curl : undefined}
-      fallback={curls ? snapshot : undefined}
-      className="[--book-page-curve:1] [--book-page-radius:0.032] [--book-paper-grain:1] [--book-paper:#f3f1e8] [--book-thread:#ebe5d4]"
+      paper={paper}
+      className="[--book-page-curve:1] [--book-page-radius:0.032] [--book-paper-grain-image:none] [--book-paper:#f3f1e8] [--book-thread:#ebe5d4]"
       {...props}
     >
       <BookStage>
-        <BookPages>
-          <BookPage hard className={coverClassName} data-theme={themeKey}>
-            <span>Sketchbook</span>
-          </BookPage>
-          <BookPage />
-          {sketchPages.map((page) => (
-            <BookPage key={page} className="flex items-end justify-center p-[7cqw]">
-              {!blank && (
-                <span className="font-mono text-[3.4cqw] tracking-widest opacity-50">
-                  {String(page).padStart(2, '0')}
-                </span>
-              )}
+        <BookBody
+          className="sketchbook-body"
+          data-aloft={aloft ? '' : undefined}
+          // the one on the card never shows its back
+          front={
+            !blank && (
+              <BookCover look={pulp.look} late label={frontLabel} className={frontClassName} />
+            )
+          }
+          back={
+            !blank && (
+              <BookCover look={pulp.look} late label={backLabel} className={backClassName} />
+            )
+          }
+        >
+          <BookPages>
+            <BookPage hard className={coverClassName} data-theme={themeKey}>
+              <BookCover
+                look={pulp.look}
+                wash={pulp.wash}
+                dry={dry}
+                label={frontLabel}
+                className={frontClassName}
+              />
             </BookPage>
-          ))}
-          <BookPage markable={false}>{!blank && <SketchbookPocket />}</BookPage>
-          <BookPage hard className={coverClassName} data-theme={themeKey}>
-            <span className="self-end pb-[8cqw] font-sans text-[3cqw] font-medium tracking-[0.2em] uppercase">
-              Moleskine
-            </span>
-          </BookPage>
-        </BookPages>
+            <BookPage />
+            <BookPage>{!blank && <SketchbookOwner />}</BookPage>
+            {sketches.map((sketch) => (
+              <BookPage key={sketch.image.src}>
+                {!blank && (
+                  <Image
+                    src={sketch.image}
+                    alt={sketch.alt}
+                    fill
+                    unoptimized
+                    loading="eager"
+                    draggable={false}
+                    className={`pointer-events-none object-cover select-none ${spineEdge[sketch.side]}`}
+                  />
+                )}
+              </BookPage>
+            ))}
+            <BookPage />
+            <BookPage markable={false}>{!blank && <SketchbookPocket />}</BookPage>
+            <BookPage
+              hard
+              className={`${coverClassName} sketchbook-cover-back`}
+              data-theme={themeKey}
+            >
+              <BookCover
+                look={pulp.look}
+                wash={pulp.wash}
+                dry={dry}
+                late={blank}
+                label={backLabel}
+                className={backClassName}
+              />
+            </BookPage>
+          </BookPages>
+          {overlay && <BookOverlay>{overlay}</BookOverlay>}
+        </BookBody>
         <BookRibbon key={themeKey} className="sketchbook-ribbon" />
-        <BookRibbonMark className="sketchbook-ribbon-mark" />
       </BookStage>
     </Book>
   );
 }
 
-function useCoverLightWhileMoving() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const moving = ref.current;
-    if (!moving) {
-      return;
-    }
-
-    const root = document.documentElement;
-    let pointer: PointerEventInit | undefined;
-    let frame = 0;
-
-    const onPointerMove = ({ isTrusted, clientX, clientY, pointerType }: PointerEvent) => {
-      if (isTrusted) {
-        pointer = pointerType === 'touch' ? undefined : { clientX, clientY, pointerType };
-      }
-    };
-    const onPointerGone = () => {
-      pointer = undefined;
-    };
-
-    const replayPointer = () => {
-      frame = moving.getAnimations().length > 0 ? requestAnimationFrame(replayPointer) : 0;
-      if (pointer) {
-        root.dispatchEvent(new PointerEvent('pointermove', pointer));
-      }
-    };
-    const onTransitionRun = (event: TransitionEvent) => {
-      if (event.target === moving && frame === 0) {
-        frame = requestAnimationFrame(replayPointer);
-      }
-    };
-
-    root.addEventListener('pointermove', onPointerMove, { passive: true });
-    root.addEventListener('pointerleave', onPointerGone);
-    moving.addEventListener('transitionrun', onTransitionRun);
-
-    return () => {
-      root.removeEventListener('pointermove', onPointerMove);
-      root.removeEventListener('pointerleave', onPointerGone);
-      moving.removeEventListener('transitionrun', onTransitionRun);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return ref;
-}
-
 // measured in js: safari 26 miscomputes tan(atan2()) of two lengths
 function useRestScale(bookRef: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
-    const book = bookRef.current;
-    const rest = book?.parentElement;
-    if (!book || !rest) {
+    const rest = bookRef.current?.closest<HTMLElement>('.sketchbook-rest');
+    if (!rest) {
       return;
     }
 
-    const widths = new Map<Element, number>();
-    const observer = new ResizeObserver((entries) => {
-      entries.forEach((entry) => widths.set(entry.target, entry.borderBoxSize[0].inlineSize));
-      const coverWidth = widths.get(rest);
-      const spreadWidth = widths.get(book);
-      if (coverWidth && spreadWidth) {
-        const pageWidth = spreadWidth / 2;
+    const measure = () => {
+      const style = getComputedStyle(rest);
+      const coverWidth = parseFloat(style.width);
+      const pageWidth = parseFloat(style.getPropertyValue('--sketchbook-page'));
+      if (coverWidth > 0 && pageWidth > 0) {
         rest.style.setProperty('--rest-scale', String(coverWidth / pageWidth));
       }
-    });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(rest);
-    observer.observe(book);
+    window.addEventListener('resize', measure);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', measure);
       rest.style.removeProperty('--rest-scale');
     };
   }, [bookRef]);
@@ -156,13 +180,23 @@ type SketchbookAtRestProps = {
 };
 
 export function SketchbookAtRest({ ref, onOpen, bookmark }: SketchbookAtRestProps) {
-  const bookRef = useCoverLightWhileMoving();
+  const bookRef = useRef<HTMLDivElement>(null);
   useRestScale(bookRef);
 
   return (
     <div ref={ref} className="sketchbook-rest">
       <div ref={bookRef} className="sketchbook-rest-book" inert aria-hidden="true">
-        <Sketchbook blank drag={false} bookmark={bookmark} />
+        <Sketchbook
+          blank
+          aloft
+          drag={false}
+          bookmark={bookmark}
+          overlay={
+            <span className="sketchbook-rest-ring">
+              <span className="sketchbook-rest-ring-bend" />
+            </span>
+          }
+        />
       </div>
       <button
         type="button"

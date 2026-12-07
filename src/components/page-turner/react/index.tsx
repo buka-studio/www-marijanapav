@@ -22,6 +22,7 @@ import {
   useRef,
   useSyncExternalStore,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 
@@ -74,6 +75,7 @@ function Book({
   turnBack,
   renderer,
   fallback,
+  paper,
   labels,
   bookmark,
   defaultBookmark,
@@ -95,6 +97,7 @@ function Book({
     turnBack,
     renderer,
     fallback,
+    paper,
     labels,
     bookmark,
     defaultBookmark,
@@ -280,14 +283,9 @@ function BookPages({ children, ...props }: BookPagesProps) {
       ) : (
         <>
           {content}
-          <svg data-slot="book-strip" aria-hidden="true" focusable="false">
-            <path data-part="shadow" />
-            <path data-part="cloth" />
-            <path data-part="sheen" />
-            <path data-part="under" />
-            <path data-part="over" />
-            <path data-part="over-sheen" />
-          </svg>
+          <div data-slot="book-strip" aria-hidden="true">
+            <canvas />
+          </div>
           {drawing && (
             <>
               <BookCanvas renderer={drawing} />
@@ -362,6 +360,61 @@ const parts = createParts(book, {
 type BookStageProps = PartProps<'div'>;
 
 const BookStage: (props: BookStageProps) => ReactNode = parts.Stage;
+
+const WALLS = ['edge', 'head', 'tail', 'spine'] as const;
+const BENDS = 5;
+
+function BookHalf({ side, children }: { side: 'left' | 'right'; children?: ReactNode }) {
+  return (
+    <div data-slot="book-half" data-side={side} aria-hidden="true">
+      <div data-slot="book-board">{children}</div>
+      {WALLS.map((at) => (
+        <div key={at} data-slot="book-wall" data-at={at} />
+      ))}
+      {[-1, 1].flatMap((end) =>
+        Array.from({ length: BENDS }, (_, bend) => (
+          <div
+            key={`${end}/${bend}`}
+            data-slot="book-wall"
+            data-at="bend"
+            style={{ '--end': end, '--bend': bend, '--bends': BENDS } as CSSProperties}
+          />
+        )),
+      )}
+    </div>
+  );
+}
+
+type BookBodyProps = Omit<PartProps<'div'>, 'children'> & {
+  front?: ReactNode;
+  back?: ReactNode;
+  children?: ReactNode;
+};
+
+function BookBody({ front, back, children, ...props }: BookBodyProps) {
+  return usePart(
+    useHandle('<BookBody>'),
+    'body',
+    {},
+    {
+      ...props,
+      children: (
+        <>
+          <BookHalf side="left">{front}</BookHalf>
+          <BookHalf side="right">{back}</BookHalf>
+          {children}
+        </>
+      ),
+    },
+    'div',
+  );
+}
+
+type BookOverlayProps = ComponentProps<'div'>;
+
+function BookOverlay(props: BookOverlayProps): ReactNode {
+  return <div data-slot="book-overlay" aria-hidden="true" {...props} />;
+}
 
 type BookScrollerProps = ComponentProps<'div'>;
 
@@ -529,8 +582,10 @@ function BookAddress({ param = 'page' }: BookAddressProps) {
 export {
   Book,
   BookAddress,
+  BookBody,
   BookIndicator,
   BookNext,
+  BookOverlay,
   BookPage,
   BookPages,
   BookPrevious,
@@ -546,7 +601,9 @@ export {
 };
 export type {
   BookAddressProps,
+  BookBodyProps,
   BookIndicatorProps,
+  BookOverlayProps,
   BookPageProps,
   BookPagesProps,
   BookProps,

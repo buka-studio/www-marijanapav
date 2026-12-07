@@ -88,57 +88,55 @@
   width: 19cqw;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .sketchbook-pocket:hover .sketchbook-pocket-inside {
-    opacity: 1;
-    transition-duration: 80ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-inside {
+  opacity: 1;
+  transition-duration: 80ms;
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-front {
-    filter: drop-shadow(-0.9cqw 0.5cqw 1.4cqw rgb(40 34 20 / 0.26));
-    transition-duration: 220ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-front {
+  filter: drop-shadow(-0.9cqw 0.5cqw 1.4cqw rgb(40 34 20 / 0.26));
+  transition-duration: 220ms;
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-front > div {
-    clip-path: polygon(
-      0 0,
-      1.2% 12.5%,
-      2.2% 25%,
-      2.9% 37.5%,
-      3.1% 50%,
-      2.9% 62.5%,
-      2.2% 75%,
-      1.2% 87.5%,
-      0 100%,
-      100% 100%,
-      100% 0
-    );
-    transition-duration: 220ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-front > div {
+  clip-path: polygon(
+    0 0,
+    1.2% 12.5%,
+    2.2% 25%,
+    2.9% 37.5%,
+    3.1% 50%,
+    2.9% 62.5%,
+    2.2% 75%,
+    1.2% 87.5%,
+    0 100%,
+    100% 100%,
+    100% 0
+  );
+  transition-duration: 220ms;
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-slip {
-    transition-duration: 260ms;
-    transition-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-slip {
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-ticket {
-    transform: translate(-11cqw, 1cqw) rotate(-9deg);
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-ticket {
+  transform: translate(-11cqw, 1cqw) rotate(-9deg);
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-key {
-    transform: translate(-13cqw, -1cqw) rotate(-6deg);
-    transition-delay: 25ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-key {
+  transform: translate(-13cqw, -1cqw) rotate(-6deg);
+  transition-delay: 25ms;
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-stamp {
-    transform: translate(-12cqw, 1.5cqw) rotate(5deg);
-    transition-delay: 50ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-stamp {
+  transform: translate(-12cqw, 1.5cqw) rotate(5deg);
+  transition-delay: 50ms;
+}
 
-  .sketchbook-pocket:hover .sketchbook-pocket-mark {
-    transform: translate(-10cqw, 0.5cqw) rotate(-8deg);
-    transition-delay: 75ms;
-  }
+.sketchbook-pocket[data-open] .sketchbook-pocket-mark {
+  transform: translate(-10cqw, 0.5cqw) rotate(-8deg);
+  transition-delay: 75ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

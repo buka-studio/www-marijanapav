@@ -1,16 +1,6 @@
-import {
-  curl,
-  EYE,
-  layOf,
-  overRibbon,
-  PLACE,
-  type Columns,
-  type Curl,
-  type Laid,
-  type Strip,
-  type Turns,
-} from '../core';
-import { bands, cloth, createMesh, panel, sheet, slab, STRIDE, swing, type Vec3 } from '../gl/mesh';
+import { curl, EYE, overRibbon, type Columns, type Curl, type Strip, type Turns } from '../core';
+import { bands, createMesh, panel, sheet, slab, STRIDE, swing, type Vec3 } from '../gl/mesh';
+import { colourOf, LIGHT, link } from '../gl/program';
 import { releaseWhenGone } from '../gl/release';
 import {
   BOARD_SHADOW_FRAGMENT,
@@ -19,9 +9,8 @@ import {
   FACE_VERTEX,
   SHADOW_FRAGMENT,
   SHADOW_VERTEX,
-  STRIP_FRAGMENT,
-  STRIP_VERTEX,
 } from '../gl/shaders';
+import { createStripPainter } from '../gl/strip';
 import { createFocusRing } from './focus';
 import { createPictureSource, type Snap } from './pictures';
 
@@ -33,6 +22,7 @@ interface SnapshotRendererOptions {
   faces: (leaf: number) => { front: number; back: number };
   blanks?: () => readonly HTMLElement[];
   hard?: (leaf: number) => boolean;
+  borne?: (leaf: number) => boolean;
   board?: (index: number) => boolean;
   columns: () => Columns;
   drawn?: () => void;
@@ -61,8 +51,8 @@ interface Look {
   round: number;
 }
 
-const LIGHT = unit(-0.32, -0.42, 1);
 const SHADOW = 0.24;
+const NEAR = { shade: 0.07, comes: 0.2 };
 const DARK = 0.56;
 const BRIGHT = 1.15;
 const LAMP = 0.7;
@@ -79,16 +69,6 @@ const GUTTER = { shade: 0.22, width: 0.07 };
 const CURVE = { shade: 0.3, width: 0.16, lit: 0.6 };
 const VERSO = "[data-face='back'], [data-blank]";
 const PAPER: Vec3 = [0.99, 0.99, 0.98];
-const STRIP_SHADOW = {
-  shift: [0.0035, 0.005] as const,
-  soft: 0.0045,
-  strength: 0.28,
-  thrown: 3.2,
-  softer: 3.5,
-  clear: 0.09,
-};
-const STRIP_RISE = 0.06;
-const SLANT = 0.45;
 
 const AHEAD = 3;
 const KEPT = 16;
@@ -136,8 +116,7 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
   const cover = createCoverProgram(gl);
   const shadow = createShadowProgram(gl);
   const boardShadow = createBoardShadowProgram(gl);
-  const strip = createStripProgram(gl);
-  const lain: Laid = { places: new Float64Array(0), runs: [], width: 0 };
+  const strip = createStripPainter(gl);
   const buffer = gl.createBuffer();
 
   const resize = new ResizeObserver(([entry]) => {
@@ -475,8 +454,9 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
 
-    const cast = (c: Curl, strength: number) => {
-      if (strength <= 0) return;
+    const cast = (c: Curl) => {
+      const lifted = Math.max(0, Math.sin(Math.PI * c.fold.progress));
+      if (lifted <= 0) return;
       gl.useProgram(shadow.program);
       gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.uniform2fv(shadow.origin, view.origin);
@@ -490,7 +470,8 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
       gl.uniform2f(shadow.centre, 0, h / 2);
       gl.uniform1f(shadow.eye, EYE);
       gl.uniform3fv(shadow.shade, shade_);
-      gl.uniform1f(shadow.strength, strength);
+      gl.uniform1f(shadow.strength, SHADOW * Math.sqrt(lifted));
+      gl.uniform1f(shadow.near, NEAR.shade * Math.min(1, lifted / NEAR.comes));
       everywhere();
     };
 
@@ -531,72 +512,7 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const lay = (cloth_: Strip) => {
-      if (cloth_.opacity <= 0 || cloth_.count < 2) return;
-      layOf(cloth_, { slant: SLANT }, lain);
-      const runs = lain.runs.length / 2;
-      if (runs === 0) return;
-      const { shift, soft, strength, thrown, softer, clear } = STRIP_SHADOW;
-      const place = (index: number) => lain.places[lain.runs[index]! * PLACE + 6]!;
-      const length = Math.max(1e-6, place(lain.runs.length - 1));
-      const deep = 0.9 / length;
-      gl.useProgram(strip.program);
-      gl.uniform2fv(strip.origin, view.origin);
-      gl.uniform2fv(strip.unit, view.unit);
-      gl.uniform2f(strip.centre, 0, h / 2);
-      gl.uniform1f(strip.eye, EYE);
-      gl.uniform1f(strip.width, cloth_.width);
-      gl.uniform3fv(strip.light, LIGHT);
-      gl.uniform2f(strip.soft, soft, softer);
-
-      const shadows = () => {
-        gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-        gl.uniform1i(strip.kind, 2);
-        gl.uniform3fv(strip.colour, shade_);
-        gl.uniform1f(strip.opacity, strength * cloth_.opacity);
-        for (let run = 0; run < runs; run++) {
-          cloth(mesh, lain, run, { shift, soft, thrown, softer });
-          gl.uniform2f(strip.run, place(run * 2), place(run * 2 + 1));
-          triangles();
-        }
-      };
-
-      gl.uniform2f(strip.deep, 0.05, deep);
-      gl.uniform1i(strip.once, 1);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.clearDepth(1);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.LESS);
-      gl.colorMask(false, false, false, false);
-      shadows();
-      gl.colorMask(true, true, true, true);
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(false);
-      gl.uniform1i(strip.once, 2);
-      shadows();
-      gl.uniform1i(strip.once, 0);
-
-      gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.ALWAYS);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1i(strip.kind, 0);
-      gl.uniform3fv(strip.colour, colourOf(cloth_.colour) ?? GREY);
-      gl.uniform1f(strip.opacity, cloth_.opacity);
-      for (let run = 0; run < runs; run++) {
-        cloth(mesh, lain, run, { rise: STRIP_RISE });
-        triangles();
-      }
-
-      gl.depthFunc(gl.GREATER);
-      gl.depthMask(false);
-      gl.uniform2f(strip.deep, 0.05 - clear * deep, deep);
-      shadows();
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    };
+    const lay = (cloth_: Strip) => strip.paint(cloth_, view, shade_);
 
     const looks = new Map<number, Look>();
     const lookOf = (leaf: number): Look => {
@@ -702,6 +618,11 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
     active.forEach((leaf, index) => {
       const sides = options.faces(leaf.index);
       const front = page(sides.front);
+      if (options.borne?.(leaf.index)) {
+        // kept at hand for when it lands
+        for (const el of [front, page(sides.back)]) if (el) take(el);
+        return;
+      }
       const far = lone && sides.back < 0 && !options.hard?.(leaf.index) ? front : undefined;
       const back = sides.back >= 0 ? page(sides.back) : far ? undefined : standIn(leaf.index);
 
@@ -792,7 +713,7 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
         leaf: leaf.index,
         lies: fromRight ? -1 : 1,
         run: () => {
-          cast(c, SHADOW * Math.sqrt(Math.max(0, Math.sin(Math.PI * c.fold.progress))));
+          cast(c);
           if (!upper) return;
           bands(mesh, c, h, 'over');
           paint(
@@ -939,7 +860,7 @@ function createSnapshotRenderer(options: SnapshotRendererOptions) {
     gl.deleteProgram(cover.program);
     gl.deleteProgram(shadow.program);
     gl.deleteProgram(boardShadow.program);
-    gl.deleteProgram(strip.program);
+    strip.release();
     gl.deleteBuffer(buffer);
     scene = undefined;
     releaseWhenGone(canvas, gl);
@@ -1013,27 +934,6 @@ function createCoverProgram(gl: WebGL2RenderingContext) {
   };
 }
 
-function createStripProgram(gl: WebGL2RenderingContext) {
-  const program = link(gl, STRIP_VERTEX, STRIP_FRAGMENT, ['aPlace', 'aPaper', 'aAlong']);
-  const at = (name: string) => gl.getUniformLocation(program, name);
-  return {
-    program,
-    origin: at('uOrigin'),
-    unit: at('uUnit'),
-    centre: at('uCentre'),
-    eye: at('uEye'),
-    kind: at('uKind'),
-    colour: at('uColour'),
-    opacity: at('uOpacity'),
-    width: at('uWidth'),
-    light: at('uLight'),
-    soft: at('uSoft'),
-    run: at('uRun'),
-    deep: at('uDeep'),
-    once: at('uOnce'),
-  };
-}
-
 function createBoardShadowProgram(gl: WebGL2RenderingContext) {
   const program = link(gl, SHADOW_VERTEX, BOARD_SHADOW_FRAGMENT, ['aCorner']);
   const at = (name: string) => gl.getUniformLocation(program, name);
@@ -1070,32 +970,8 @@ function createShadowProgram(gl: WebGL2RenderingContext) {
     eye: at('uEye'),
     shade: at('uShade'),
     strength: at('uStrength'),
+    near: at('uNear'),
   };
-}
-
-function link(gl: WebGL2RenderingContext, vertex: string, fragment: string, attributes: string[]) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error(`page-turner: a shader didn't compile. ${gl.getShaderInfoLog(shader) ?? ''}`);
-    }
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  attributes.forEach((name, index) => gl.bindAttribLocation(program, index, name));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-    throw new Error(
-      `page-turner: a shader program didn't link. ${gl.getProgramInfoLog(program) ?? ''}`,
-    );
-  }
-  return program;
 }
 
 const TURNS = 6;
@@ -1167,39 +1043,6 @@ function readLook(el: HTMLElement | undefined, bleed: { x: number; y: number }):
     tint: colourOf(style.backgroundColor) ?? GREY,
     round: read('--book-page-radius', 0.25),
   };
-}
-
-const colours = new Map<string, Vec3 | undefined>();
-let scratch: CanvasRenderingContext2D | null | undefined;
-
-function colourOf(text: string): Vec3 | undefined {
-  if (colours.has(text)) return colours.get(text);
-  let colour: Vec3 | undefined;
-  const plain = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/.exec(
-    text,
-  );
-  if (plain) {
-    if (plain[4] === undefined || Number(plain[4]) > 0) {
-      colour = [Number(plain[1]) / 255, Number(plain[2]) / 255, Number(plain[3]) / 255];
-    }
-  } else {
-    scratch ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    if (scratch) {
-      scratch.clearRect(0, 0, 1, 1);
-      scratch.fillStyle = text;
-      scratch.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = scratch.getImageData(0, 0, 1, 1).data;
-      if (a! > 0) colour = [r! / 255, g! / 255, b! / 255];
-    }
-  }
-  if (colours.size > 64) colours.clear();
-  colours.set(text, colour);
-  return colour;
-}
-
-function unit(x: number, y: number, z: number): [number, number, number] {
-  const length = Math.hypot(x, y, z);
-  return [x / length, y / length, z / length];
 }
 
 function frameOf(el: HTMLElement) {

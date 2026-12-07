@@ -10,17 +10,16 @@ import {
   DialogTitle,
   type DialogController,
 } from '@ui-sdk/react/dialog';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { BookScroller, createBookController } from '~/src/components/page-turner';
-import { leafCount, turnedFor } from '~/src/components/page-turner/core';
 import Button from '~/src/components/ui/Button';
 import useInputSource from '~/src/hooks/useInputSource';
 
+import { clamp } from './easing';
 import Flight from './Flight';
 import type RestingBook from './RestingBook';
 import Sketchbook from './Sketchbook';
-import { clamp } from './ways';
 
 function measureCanvasBleed(slot: HTMLDivElement) {
   const measure = () => {
@@ -45,43 +44,31 @@ function measureCanvasBleed(slot: HTMLDivElement) {
 
 type Props = {
   bookmark: number;
-  onBookmarkChange: (page: number) => void;
   rest: RestingBook;
   controller: DialogController;
 };
 
-export default function SketchbookDialog({
-  bookmark,
-  onBookmarkChange,
-  rest,
-  controller: dialog,
-}: Props) {
+export default function SketchbookDialog({ bookmark, rest, controller: dialog }: Props) {
   const [controller] = useState(() => createBookController());
   useInputSource();
-
-  const columns = () => controller.getColumns() ?? 2;
-
-  const leaves = (shown = controller.getPage()) => ({
-    turned: turnedFor(shown, columns()),
-    count: leafCount(controller.getPageCount() ?? 0, columns()),
-  });
+  useEffect(() => rest.opens(() => void dialog.open()), [rest, dialog]);
 
   const [flight] = useState(
     () =>
       new Flight({
-        way: 'lifted',
         from: () => rest.element,
-        canLeave: () => !rest.isRising,
+        ajar: () => rest.ajar,
         open: () => controller.goToBookmark(),
-        shut: () => {
-          const { turned } = leaves();
-          controller.first();
+        read: () => {
+          const pages = controller.getPageCount() ?? 0;
 
-          return turned;
+          return pages > 1 ? (controller.getPage() - 1) / (pages - 1) : 0;
         },
-        last: () => controller.last(),
+        shut: (onto, within) =>
+          onto === 'back' ? controller.last({ within }) : controller.first({ within }),
         front: () => controller.first({ instant: true }),
-        columns,
+        lies: (live) => controller.getLie(live) ?? 0,
+        columns: () => controller.getColumns() ?? 2,
         away: (away) => (away ? rest.leave() : rest.land()),
       }),
   );
@@ -95,10 +82,7 @@ export default function SketchbookDialog({
           return;
         }
 
-        const closedBeforeLeaving = !rest.isAway;
-        if (closedBeforeLeaving) {
-          rest.lower();
-        }
+        rest.settle();
         flight.back();
       }}
     >
@@ -124,25 +108,7 @@ export default function SketchbookDialog({
         >
           <div ref={measureCanvasBleed} className="sketchbook-slot">
             <div ref={flight.bind} className="sketchbook-flyer">
-              <div data-flight="spinner" className="sketchbook-spinner">
-                <Sketchbook
-                  controller={controller}
-                  bookmark={bookmark}
-                  onBookmarkChange={onBookmarkChange}
-                  onPageChange={(next) => {
-                    const { turned, count } = leaves(next);
-                    flight.turnedTo(turned, count);
-                  }}
-                />
-
-                <div data-flight="solid" className="sketchbook-solid" aria-hidden="true">
-                  <div className="sketchbook-back" />
-                  <div className="sketchbook-spine" />
-                  <div className="sketchbook-edge" />
-                  <div className="sketchbook-head" />
-                  <div className="sketchbook-tail" />
-                </div>
-              </div>
+              <Sketchbook controller={controller} bookmark={bookmark} onPageChange={flight.wake} />
             </div>
           </div>
         </BookScroller>

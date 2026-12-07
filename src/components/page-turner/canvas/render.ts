@@ -1,34 +1,26 @@
-import {
-  curl,
-  EYE,
-  layOf,
-  overRibbon,
-  PLACE,
-  type Columns,
-  type Curl,
-  type Laid,
-  type Strip,
-  type Turns,
-} from '../core';
-import { bands, cloth, createMesh, panel, sheet, slab, STRIDE, swing, type Vec3 } from '../gl/mesh';
+import { curl, EYE, overRibbon, type Columns, type Curl, type Strip, type Turns } from '../core';
+import { bands, createMesh, panel, sheet, slab, STRIDE, swing, type Vec3 } from '../gl/mesh';
+import { colourOf, LIGHT, link } from '../gl/program';
 import { releaseWhenGone } from '../gl/release';
 import {
   BOARD_SHADOW_FRAGMENT,
   COVER_FRAGMENT,
-  FACE_FRAGMENT,
   FACE_VERTEX,
+  faceFragment,
   SHADOW_FRAGMENT,
   SHADOW_VERTEX,
-  STRIP_FRAGMENT,
-  STRIP_VERTEX,
 } from '../gl/shaders';
+import { createStripPainter } from '../gl/strip';
+import type { BookPaper } from '../paper';
 
 interface CanvasRendererOptions {
   canvas: HTMLCanvasElement;
+  paper?: BookPaper;
   page: (index: number) => HTMLElement | undefined;
   faces: (leaf: number) => { front: number; back: number };
   blanks?: () => readonly HTMLElement[];
   hard?: (leaf: number) => boolean;
+  borne?: (leaf: number) => boolean;
   board?: (index: number) => boolean;
   columns: () => Columns;
   drawn?: () => void;
@@ -75,12 +67,14 @@ interface Look {
   sheen: number;
   foil: number;
   deboss: number;
+  bled: number;
   tint: Vec3;
   round: number;
+  spine: number;
 }
 
-const LIGHT = unit(-0.32, -0.42, 1);
 const SHADOW = 0.24;
+const NEAR = { shade: 0.07, comes: 0.2 };
 const DARK = 0.56;
 const BRIGHT = 1.15;
 const LAMP = 0.7;
@@ -97,16 +91,6 @@ const GUTTER = { shade: 0.22, width: 0.07 };
 const CURVE = { shade: 0.3, width: 0.16, lit: 0.6 };
 const VERSO = "[data-face='back'], [data-blank]";
 const PAPER: Vec3 = [0.99, 0.99, 0.98];
-const STRIP_SHADOW = {
-  shift: [0.0035, 0.005] as const,
-  soft: 0.0045,
-  strength: 0.28,
-  thrown: 3.2,
-  softer: 3.5,
-  clear: 0.09,
-};
-const STRIP_RISE = 0.06;
-const SLANT = 0.45;
 
 function createCanvasRenderer(options: CanvasRendererOptions) {
   const canvas = options.canvas as DrawableCanvas;
@@ -144,12 +128,12 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   let gliding = 0;
   let glided = 0;
 
-  const face = createFaceProgram(gl);
+  const face = createFaceProgram(gl, options.paper?.shader);
+  const stock = options.paper?.press(gl, () => canvas.requestPaint());
   const cover = createCoverProgram(gl);
   const shadow = createShadowProgram(gl);
   const boardShadow = createBoardShadowProgram(gl);
-  const strip = createStripProgram(gl);
-  const lain: Laid = { places: new Float64Array(0), runs: [], width: 0 };
+  const strip = createStripPainter(gl);
   const buffer = gl.createBuffer();
 
   const resize = new ResizeObserver(([entry]) => {
@@ -246,8 +230,9 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     return el && canvas.contains(el) ? el : undefined;
   }
 
-  function render() {
-    if (!scene || lost || grid.width === 0 || grid.height === 0) return;
+  // whether every picture it needed was at hand: asked to draw wholly, it draws nothing when one is not
+  function render(wholly = false) {
+    if (!scene || lost || grid.width === 0 || grid.height === 0) return true;
     const { turns, h, ribbon } = scene;
     const { active, under } = turns;
     const columns = options.columns();
@@ -299,7 +284,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       recto: { shade: CURVE.shade * CURVE.lit * curve, width: CURVE.width * CURVE.lit },
     };
     const thread = colourOf(styled.getPropertyValue('--book-thread').trim());
-    shiny = false;
     const texels = { width: Math.ceil(size), height: Math.ceil(size * h) };
     const fit = [size / texels.width, (size * h) / texels.height] as const;
     const used = new Set<HTMLElement>();
@@ -310,12 +294,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (!held) missing = true;
       return held;
     };
-
-    gl.viewport(0, 0, grid.width, grid.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 
     const paint = (
       el: HTMLElement,
@@ -363,6 +341,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform1f(face.grain, grain);
       gl.uniform1f(face.tooth, width / TOOTH);
       gl.uniform1f(face.seed, seed);
+      gl.uniform3f(face.sheetAt, Math.round(seed * 7.3), Math.round(seed * 3.7), width);
       gl.bindTexture(gl.TEXTURE_2D, held.texture);
       triangles();
     };
@@ -398,12 +377,14 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform1f(cover.sheen, look.sheen);
       gl.uniform1f(cover.foil, held ? look.foil : 0);
       gl.uniform1f(cover.deboss, held ? look.deboss : 0);
+      gl.uniform1f(cover.bled, held ? look.bled : 0);
       gl.uniform1f(cover.threads, threads);
       gl.uniform1i(cover.shape, at.shape);
       gl.uniform1f(cover.reach, look.reach);
       gl.uniform1f(cover.deep, Math.min(1, look.depth / 0.02));
       gl.uniform1f(cover.stack, at.stack ?? 0);
       gl.uniform1f(cover.round, look.round);
+      gl.uniform1f(cover.spine, look.spine);
       if (held) gl.bindTexture(gl.TEXTURE_2D, held.texture);
       triangles();
     };
@@ -420,8 +401,9 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     };
 
-    const cast = (c: Curl, strength: number) => {
-      if (strength <= 0) return;
+    const cast = (c: Curl) => {
+      const lifted = Math.max(0, Math.sin(Math.PI * c.fold.progress));
+      if (lifted <= 0) return;
       gl.useProgram(shadow.program);
       gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.uniform2fv(shadow.origin, view.origin);
@@ -435,7 +417,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform2f(shadow.centre, 0, h / 2);
       gl.uniform1f(shadow.eye, EYE);
       gl.uniform3fv(shadow.shade, shade_);
-      gl.uniform1f(shadow.strength, strength);
+      gl.uniform1f(shadow.strength, SHADOW * Math.sqrt(lifted));
+      gl.uniform1f(shadow.near, NEAR.shade * Math.min(1, lifted / NEAR.comes));
       everywhere();
     };
 
@@ -476,72 +459,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const lay = (cloth_: Strip) => {
-      if (cloth_.opacity <= 0 || cloth_.count < 2) return;
-      layOf(cloth_, { slant: SLANT }, lain);
-      const runs = lain.runs.length / 2;
-      if (runs === 0) return;
-      const { shift, soft, strength, thrown, softer, clear } = STRIP_SHADOW;
-      const place = (index: number) => lain.places[lain.runs[index]! * PLACE + 6]!;
-      const length = Math.max(1e-6, place(lain.runs.length - 1));
-      const deep = 0.9 / length;
-      gl.useProgram(strip.program);
-      gl.uniform2fv(strip.origin, view.origin);
-      gl.uniform2fv(strip.unit, view.unit);
-      gl.uniform2f(strip.centre, 0, h / 2);
-      gl.uniform1f(strip.eye, EYE);
-      gl.uniform1f(strip.width, cloth_.width);
-      gl.uniform3fv(strip.light, LIGHT);
-      gl.uniform2f(strip.soft, soft, softer);
-
-      const shadows = () => {
-        gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-        gl.uniform1i(strip.kind, 2);
-        gl.uniform3fv(strip.colour, shade_);
-        gl.uniform1f(strip.opacity, strength * cloth_.opacity);
-        for (let run = 0; run < runs; run++) {
-          cloth(mesh, lain, run, { shift, soft, thrown, softer });
-          gl.uniform2f(strip.run, place(run * 2), place(run * 2 + 1));
-          triangles();
-        }
-      };
-
-      gl.uniform2f(strip.deep, 0.05, deep);
-      gl.uniform1i(strip.once, 1);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.clearDepth(1);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.LESS);
-      gl.colorMask(false, false, false, false);
-      shadows();
-      gl.colorMask(true, true, true, true);
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(false);
-      gl.uniform1i(strip.once, 2);
-      shadows();
-      gl.uniform1i(strip.once, 0);
-
-      gl.depthMask(true);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.ALWAYS);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1i(strip.kind, 0);
-      gl.uniform3fv(strip.colour, colourOf(cloth_.colour) ?? GREY);
-      gl.uniform1f(strip.opacity, cloth_.opacity);
-      for (let run = 0; run < runs; run++) {
-        cloth(mesh, lain, run, { rise: STRIP_RISE });
-        triangles();
-      }
-
-      gl.depthFunc(gl.GREATER);
-      gl.depthMask(false);
-      gl.uniform2f(strip.deep, 0.05 - clear * deep, deep);
-      shadows();
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    };
+    const lay = (cloth_: Strip) => strip.paint(cloth_, view, shade_);
 
     const looks = new Map<number, Look>();
     const lookOf = (leaf: number): Look => {
@@ -608,6 +526,30 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           board: options.hard?.(pile.bottom) ? lookOf(pile.bottom) : undefined,
         };
       });
+    const turning = active.map((leaf) => {
+      const sides = options.faces(leaf.index);
+      const front = page(sides.front);
+      const hard = options.hard?.(leaf.index) === true;
+      const borne = options.borne?.(leaf.index) === true;
+      const far = lone && sides.back < 0 && !hard ? front : undefined;
+      const back =
+        sides.back >= 0 ? page(sides.back) : far || borne ? undefined : standIn(leaf.index);
+      return { leaf, sides, front, back, far, hard, borne };
+    });
+
+    for (const { el } of piles) if (el) take(el);
+    // a borne leaf's are kept at hand for when it lands
+    for (const { front, back } of turning) for (const el of [front, back]) if (el) take(el);
+    if (missing && wholly) return false;
+
+    shiny = false;
+    stock?.lay(face.program, scale);
+    gl.viewport(0, 0, grid.width, grid.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+
     for (const pile of piles) {
       if (pile.board) shade(pile.board, pile.right);
     }
@@ -641,13 +583,10 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     }
 
     const steps: { layer: number; leaf: number; lies: -1 | 1; run: () => void }[] = [];
-    active.forEach((leaf, index) => {
-      const sides = options.faces(leaf.index);
-      const front = page(sides.front);
-      const far = lone && sides.back < 0 && !options.hard?.(leaf.index) ? front : undefined;
-      const back = sides.back >= 0 ? page(sides.back) : far ? undefined : standIn(leaf.index);
+    turning.forEach(({ leaf, sides, front, back, far, hard, borne }, index) => {
+      if (borne) return;
 
-      if (options.hard?.(leaf.index)) {
+      if (hard) {
         const look = lookOf(leaf.index);
         const { run, out } = swing(leaf.t);
         const inward: Vec3 = [-out[0], 0, -out[2]];
@@ -734,7 +673,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         leaf: leaf.index,
         lies: fromRight ? -1 : 1,
         run: () => {
-          cast(c, SHADOW * Math.sqrt(Math.max(0, Math.sin(Math.PI * c.fold.progress))));
+          cast(c);
           if (!upper) return;
           bands(mesh, c, h, 'over');
           paint(
@@ -788,6 +727,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.deleteTexture(held.texture);
       pictures.delete(el);
     }
+    return !missing;
   }
 
   const still = () =>
@@ -859,7 +799,9 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
   function draw(turns: Turns, h: number, ribbon?: Strip) {
     scene = { turns, h, ribbon };
-    canvas.requestPaint();
+    // drawn at once, to be seen in the same frame as what moves around it:
+    // what is drawn while painting is seen a frame later
+    if (!render(true)) canvas.requestPaint();
   }
 
   function clear() {
@@ -874,11 +816,12 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     for (const held of pictures.values()) gl.deleteTexture(held.texture);
     pictures.clear();
     standIns.clear();
+    stock?.release();
     gl.deleteProgram(face.program);
     gl.deleteProgram(cover.program);
     gl.deleteProgram(shadow.program);
     gl.deleteProgram(boardShadow.program);
-    gl.deleteProgram(strip.program);
+    strip.release();
     gl.deleteBuffer(buffer);
     scene = undefined;
     releaseWhenGone(canvas, gl);
@@ -889,8 +832,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
 const COVER = new Float32Array([-1, -1, 3, -1, -1, 3]);
 
-function createFaceProgram(gl: WebGL2RenderingContext) {
-  const program = link(gl, FACE_VERTEX, FACE_FRAGMENT, ['aPlace', 'aPaper', 'aAlong']);
+function createFaceProgram(gl: WebGL2RenderingContext, paper?: string) {
+  const program = link(gl, FACE_VERTEX, faceFragment(paper), ['aPlace', 'aPaper', 'aAlong']);
   const at = (name: string) => gl.getUniformLocation(program, name);
   return {
     program,
@@ -914,6 +857,7 @@ function createFaceProgram(gl: WebGL2RenderingContext) {
     grain: at('uGrain'),
     tooth: at('uTooth'),
     seed: at('uSeed'),
+    sheetAt: at('uSheetAt'),
   };
 }
 
@@ -943,33 +887,14 @@ function createCoverProgram(gl: WebGL2RenderingContext) {
     sheen: at('uSheen'),
     foil: at('uFoil'),
     deboss: at('uDeboss'),
+    bled: at('uBled'),
     threads: at('uThreads'),
     shape: at('uShape'),
     reach: at('uReach'),
     deep: at('uDeep'),
     stack: at('uStack'),
     round: at('uRound'),
-  };
-}
-
-function createStripProgram(gl: WebGL2RenderingContext) {
-  const program = link(gl, STRIP_VERTEX, STRIP_FRAGMENT, ['aPlace', 'aPaper', 'aAlong']);
-  const at = (name: string) => gl.getUniformLocation(program, name);
-  return {
-    program,
-    origin: at('uOrigin'),
-    unit: at('uUnit'),
-    centre: at('uCentre'),
-    eye: at('uEye'),
-    kind: at('uKind'),
-    colour: at('uColour'),
-    opacity: at('uOpacity'),
-    width: at('uWidth'),
-    light: at('uLight'),
-    soft: at('uSoft'),
-    run: at('uRun'),
-    deep: at('uDeep'),
-    once: at('uOnce'),
+    spine: at('uSpine'),
   };
 }
 
@@ -1009,32 +934,8 @@ function createShadowProgram(gl: WebGL2RenderingContext) {
     eye: at('uEye'),
     shade: at('uShade'),
     strength: at('uStrength'),
+    near: at('uNear'),
   };
-}
-
-function link(gl: WebGL2RenderingContext, vertex: string, fragment: string, attributes: string[]) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error(`page-turner: a shader didn't compile. ${gl.getShaderInfoLog(shader) ?? ''}`);
-    }
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  attributes.forEach((name, index) => gl.bindAttribLocation(program, index, name));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-    throw new Error(
-      `page-turner: a shader program didn't link. ${gl.getProgramInfoLog(program) ?? ''}`,
-    );
-  }
-  return program;
 }
 
 const TURNS = 6;
@@ -1087,8 +988,10 @@ function readLook(el: HTMLElement | undefined, bleed: { x: number; y: number }):
       sheen: 0,
       foil: 0,
       deboss: 0,
+      bled: 0,
       tint: GREY,
       round: 0,
+      spine: 0,
     };
   const style = getComputedStyle(el);
   const read = (name: string, most: number) => {
@@ -1103,42 +1006,11 @@ function readLook(el: HTMLElement | undefined, bleed: { x: number; y: number }):
     sheen: read('--book-cover-sheen', 1),
     foil: read('--book-cover-foil', 1),
     deboss: read('--book-cover-deboss', 1),
+    bled: read('--book-cover-bled', 1),
     tint: colourOf(style.backgroundColor) ?? GREY,
     round: read('--book-page-radius', 0.25),
+    spine: read('--book-spine-radius', 0.25),
   };
-}
-
-const colours = new Map<string, Vec3 | undefined>();
-let scratch: CanvasRenderingContext2D | null | undefined;
-
-function colourOf(text: string): Vec3 | undefined {
-  if (colours.has(text)) return colours.get(text);
-  let colour: Vec3 | undefined;
-  const plain = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/.exec(
-    text,
-  );
-  if (plain) {
-    if (plain[4] === undefined || Number(plain[4]) > 0) {
-      colour = [Number(plain[1]) / 255, Number(plain[2]) / 255, Number(plain[3]) / 255];
-    }
-  } else {
-    scratch ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    if (scratch) {
-      scratch.clearRect(0, 0, 1, 1);
-      scratch.fillStyle = text;
-      scratch.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = scratch.getImageData(0, 0, 1, 1).data;
-      if (a! > 0) colour = [r! / 255, g! / 255, b! / 255];
-    }
-  }
-  if (colours.size > 64) colours.clear();
-  colours.set(text, colour);
-  return colour;
-}
-
-function unit(x: number, y: number, z: number): [number, number, number] {
-  const length = Math.hypot(x, y, z);
-  return [x / length, y / length, z / length];
 }
 
 type CanvasRenderer = NonNullable<ReturnType<typeof createCanvasRenderer>>;

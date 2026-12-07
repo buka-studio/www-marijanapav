@@ -1,5 +1,5 @@
 import { facesOf } from '../core';
-import { createRenderer, type PageElements } from '../dom';
+import { createRenderer, layPaper, type PageElements } from '../dom';
 import type { BookDrawer, BookRenderer } from '../renderer';
 import { createTakeover, type Takeover } from '../takeover';
 import type { Scene } from './scene';
@@ -9,6 +9,7 @@ interface HostOptions {
   scene: Scene;
   state(): BookState;
   hard(leaf: number): boolean;
+  borne(leaf: number): boolean;
   refresh(): void;
   still(): void;
   letDown(renderer: BookRenderer): void;
@@ -16,11 +17,12 @@ interface HostOptions {
 
 const SPARES = '[data-slot="book-page-frame"][data-blank] [data-slot="book-page"]';
 
-function createHost({ scene, state, hard, refresh, still, letDown }: HostOptions) {
+function createHost({ scene, state, hard, borne, refresh, still, letDown }: HostOptions) {
   let drawer: BookDrawer | undefined;
   let canvas: { el: HTMLCanvasElement; renderer: BookRenderer } | undefined;
   let kept: Takeover | undefined;
   let takeover: Takeover | undefined;
+  let unlaid: (() => void) | undefined;
   const spent = new Set<BookRenderer>();
 
   const fail = (renderer: BookRenderer) => {
@@ -35,6 +37,8 @@ function createHost({ scene, state, hard, refresh, still, letDown }: HostOptions
   const mount = () => {
     drawer?.clear();
     drawer = undefined;
+    unlaid?.();
+    unlaid = undefined;
     const pages = scene.el;
     if (!pages) return;
     if (canvas && spent.has(canvas.renderer)) {
@@ -45,9 +49,11 @@ function createHost({ scene, state, hard, refresh, still, letDown }: HostOptions
         drawer = renderer.create({
           canvas: el,
           pages,
+          paper: state().paper,
           page: (index) => scene.papers.get(index),
           faces,
           hard,
+          borne,
           board,
           columns: () => state().columns,
           blanks: () => Array.from(among.querySelectorAll<HTMLElement>(`:scope > ${SPARES}`)),
@@ -70,13 +76,16 @@ function createHost({ scene, state, hard, refresh, still, letDown }: HostOptions
         columns: () => state().columns,
         verso: () => scene.verso,
         hard,
+        borne,
         blanks: () =>
           Array.from(pages.querySelectorAll<HTMLElement>(`:scope > ${SPARES}`), (paper) =>
             elementsOf(paper)!,
           ),
         strip: () =>
-          pages.querySelector<SVGSVGElement>(':scope > [data-slot="book-strip"]') ?? undefined,
+          pages.querySelector<HTMLElement>(':scope > [data-slot="book-strip"]') ?? undefined,
       });
+      const { paper } = state();
+      if (paper) unlaid = layPaper(pages, paper);
     }
     if (!drawer) takeover?.drop();
     refresh();
@@ -126,8 +135,9 @@ function createHost({ scene, state, hard, refresh, still, letDown }: HostOptions
 
     left() {
       drawer?.clear();
+      unlaid?.();
       takeover?.drop();
-      drawer = kept = takeover = undefined;
+      drawer = kept = takeover = unlaid = undefined;
     },
 
     bindCanvas(el: HTMLElement, renderer: BookRenderer | undefined) {

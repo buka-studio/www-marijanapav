@@ -20,6 +20,7 @@ interface TurnsOptions {
   stagger?: number;
   maxActive?: number;
   lift?: number;
+  heft?: number;
   turnBack?: TurnBack;
   stiff?: (index: number) => boolean;
 }
@@ -72,6 +73,10 @@ const GIVE = 0.3;
 const HOLD = 0.96;
 const LEAD = 0.8;
 const LEAD_TIME = 0.48;
+const HOLD_TIME = 0.8;
+const HASTE = 0.3;
+const HEFT = 1.5;
+const TRIAL = { frame: 8, longest: 8000 };
 
 function gate(ahead: number, hold: number) {
   const over = (ahead - hold) / (1 - POSITION_REST - hold);
@@ -88,6 +93,7 @@ function createTurns(options: TurnsOptions) {
   const stagger = options.stagger ?? 70;
   let maxActive = Math.max(2, options.maxActive ?? 6);
   const lift = options.lift ?? 0.22;
+  const weighs = options.heft ?? 1;
   let turnBack = options.turnBack ?? 'mirror';
   const stiff = options.stiff ?? (() => false);
 
@@ -99,6 +105,8 @@ function createTurns(options: TurnsOptions) {
   let lastStiff = false;
   let lastForward = true;
   let stepped = -Infinity;
+  let haste = 1;
+  let heft = weighs;
 
   const active: Leaf[] = [];
   const under: Under = { left: turned - 1, right: turned };
@@ -132,6 +140,10 @@ function createTurns(options: TurnsOptions) {
     under.right = right;
   }
 
+  function pace(index: number) {
+    return response * haste * (stiff(index) ? heft : 1);
+  }
+
   function sideFor(t: number): Side {
     return t === 1 && turnBack === 'mirror' ? 'left' : 'right';
   }
@@ -146,15 +158,18 @@ function createTurns(options: TurnsOptions) {
     leaf.start = now;
     leaf.raw = leaf.t;
     leaf.velocity = velocity;
-    leaf.spring = solveSpring(response, damping, leaf.t - target, velocity);
+    leaf.spring = solveSpring(pace(leaf.index), damping, leaf.t - target, velocity);
   }
 
   function launch(index: number, target: 0 | 1, now: number, corner: Corner) {
-    const clear = lastStiff && !stiff(index) ? LEAD_TIME * response * 1000 : 0;
-    const wait = Math.max(stagger, clear);
+    const hard = stiff(index);
+    // paper lets a board lead, and a board slower than paper lets it land
+    const clear =
+      hard === lastStiff ? 0 : hard ? (heft > 1 ? HOLD_TIME * haste : 0) : LEAD_TIME * haste * heft;
+    const wait = Math.max(stagger * haste, clear * response * 1000);
     const start = Math.max(now, lastLaunch + wait);
     lastLaunch = start;
-    lastStiff = stiff(index);
+    lastStiff = hard;
     const from = 1 - target;
     active.push({
       index,
@@ -170,7 +185,7 @@ function createTurns(options: TurnsOptions) {
       speed: 0,
       start,
       due: null,
-      spring: solveSpring(response, damping, from - target, 0),
+      spring: solveSpring(pace(index), damping, from - target, 0),
       offset: { x: 0, y: 0 },
       span: 0,
     });
@@ -269,8 +284,8 @@ function createTurns(options: TurnsOptions) {
         const [skipped, ...rest] = waiting;
         remove(skipped!);
         unseen.add(skipped!.index);
-        for (const leaf of rest) leaf.start = Math.max(now, leaf.start - stagger);
-        lastLaunch = Math.max(now, lastLaunch - stagger);
+        for (const leaf of rest) leaf.start = Math.max(now, leaf.start - stagger * haste);
+        lastLaunch = Math.max(now, lastLaunch - stagger * haste);
         continue;
       }
 
@@ -286,9 +301,33 @@ function createTurns(options: TurnsOptions) {
     }
   }
 
-  function turnTo(next: number, now: number, corner: Corner = 'bottom') {
+  function lasting(to: number, heft: number) {
+    const trial = createTurns({
+      ...options,
+      leafCount,
+      limit: limitTurned,
+      turned,
+      aspect,
+      maxActive,
+      turnBack,
+      heft,
+    });
+    trial.turnTo(to, 0);
+    let now = 0;
+    while (trial.step(now) && now < TRIAL.longest) now += TRIAL.frame;
+    return now;
+  }
+
+  function turnTo(next: number, now: number, corner: Corner = 'bottom', within?: number) {
     next = clampTurned(next);
     if (next === turned) return;
+    haste = 1;
+    heft = weighs;
+    // against the clock paper is riffled, and a board swung after it slowly enough to be seen
+    if (within !== undefined && within < lasting(next, weighs)) {
+      heft = Math.max(weighs, HEFT);
+      haste = Math.min(1, Math.max(HASTE, within / Math.max(1, lasting(next, heft))));
+    }
 
     const forward = next > turned;
     const target = forward ? 1 : 0;
@@ -446,6 +485,8 @@ function createTurns(options: TurnsOptions) {
     turned = clampTurned(next);
     active.length = 0;
     lastLaunch = -Infinity;
+    haste = 1;
+    heft = weighs;
     rebase();
   }
 

@@ -1,0 +1,94 @@
+.ribbon-texture {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 3rem 2rem 2rem;
+}
+
+.ribbon-texture-back {
+  position: absolute;
+  top: 1rem;
+  left: 2rem;
+}
+
+.ribbon-texture-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.ribbon-texture-side > header {
+  display: grid;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.ribbon-texture-book {
+  --book-page-radius: 0.032;
+  --book-page-curve: 1;
+  --book-paper: #f3f1e8;
+  --book-thread: #ebe5d4;
+  --book-board: #2c2b29;
+
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+/* closer in, the window keeps the foot of the gutter, where the ribbon comes out */
+.ribbon-texture-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1.75;
+  overflow: clip;
+}
+
+.ribbon-texture-stage {
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  width: calc(var(--closeness) * 92%);
+  translate: -50% 0;
+}
+
+.ribbon-texture-board {
+  background: var(--book-board);
+}
+
+.ribbon-texture-page > span {
+  position: absolute;
+  bottom: 4cqw;
+  left: 0;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 2.4cqw;
+  text-align: center;
+  opacity: 0.45;
+}
+
+.ribbon-texture-steps {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.ribbon-texture-steps > button:disabled {
+  opacity: 0.3;
+}
+
+@media (min-width: 1100px) {
+  .ribbon-texture {
+    padding-right: 26rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .ribbon-texture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

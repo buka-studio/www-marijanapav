@@ -43,6 +43,10 @@ function createTakeover(stage: HTMLElement, what: 'pages' | 'strip' = 'pages'): 
       if (style.display === 'none' || style.visibility === 'hidden') continue;
       const rect = child.getBoundingClientRect();
       const copy = child.cloneNode(true) as HTMLElement | SVGElement;
+      const drawn = child.querySelectorAll('canvas');
+      copy.querySelectorAll('canvas').forEach((canvas, index) => {
+        canvas.getContext('2d')?.drawImage(drawn[index]!, 0, 0);
+      });
       Object.assign(copy.style, {
         position: 'absolute',
         left: `${((rect.left - box.left) / box.width) * 100}%`,

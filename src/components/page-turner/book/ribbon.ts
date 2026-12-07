@@ -119,7 +119,15 @@ function createRibbonKeeper({ scene, state, locate, wake, peeking, onDestroy }: 
       }
       dress();
       settle();
+      const redress = () => {
+        dress();
+        settle();
+      };
+      button.addEventListener('focus', redress);
+      button.addEventListener('blur', redress);
       return () => {
+        button.removeEventListener('focus', redress);
+        button.removeEventListener('blur', redress);
         if (el !== button) return;
         el = undefined;
         for (const side of ['left', 'top', 'width', 'height'] as const) button.style[side] = '';

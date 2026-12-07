@@ -9,6 +9,7 @@ import {
   prepareAnnouncements,
 } from '@ui-sdk/core';
 
+import { createBody } from './book/body';
 import { createEngine } from './book/engine';
 import { createGestures } from './book/gestures';
 import { createHost } from './book/host';
@@ -90,6 +91,7 @@ const stepAttrs = (disabled: boolean, id: string) => ({
 });
 
 const LEAVES = 12;
+const LEFT = 1e-3;
 
 type Kept = { live: boolean; peeking: boolean; letDown: readonly BookRenderer[] };
 
@@ -107,6 +109,7 @@ const book = /* @__PURE__ */ definePrimitive({
     turnBack: 'string',
     renderer: 'value',
     fallback: 'value',
+    paper: 'value',
     labels: 'value',
     bookmark: 'number',
     defaultBookmark: 'number',
@@ -121,6 +124,7 @@ const book = /* @__PURE__ */ definePrimitive({
     drag: options.drag ?? true,
     renderer: options.renderer,
     fallback: options.fallback,
+    paper: options.paper,
     labels: labelsOf(options),
     bookmark: options.defaultBookmark ?? null,
     turning: false,
@@ -136,6 +140,7 @@ const book = /* @__PURE__ */ definePrimitive({
     drag: options.drag ?? true,
     renderer: options.renderer,
     fallback: options.fallback,
+    paper: options.paper,
     labels: labelsOf(options),
     ...(options.page === undefined
       ? {}
@@ -150,6 +155,7 @@ const book = /* @__PURE__ */ definePrimitive({
     const state = () => store.get();
     let landed = state().page;
     let atOnce = false;
+    let hurry: number | undefined;
 
     const hard = (leaf: number) => {
       const { columns, pageCount } = state();
@@ -168,9 +174,13 @@ const book = /* @__PURE__ */ definePrimitive({
         : LEAVES;
     };
 
+    const body = createBody({ hard, redraw: () => draw() });
+
     const draw = () => {
       const { turns } = scene;
-      if (!turns || !host.drawer) return;
+      if (!turns) return;
+      body.draw(turns, state().columns);
+      if (!host.drawer) return;
       if (turns.active.length > 0) host.uncover();
       host.drawer.draw(turns, scene.aspect, ribbon.strip);
       ribbon.place();
@@ -207,11 +217,15 @@ const book = /* @__PURE__ */ definePrimitive({
     const sew = () => {
       const { pageCount, columns } = state();
       const leaves = leafCount(pageCount ?? 0, columns);
+      let first = 0;
+      let last = leaves - 1;
+      while (first < last && hard(first)) first++;
+      while (last > first && hard(last)) last--;
+      const middle = (first + last + 1) / 2;
       for (const [index, paper] of scene.papers) {
         const leaf = index >> 1;
-        const facing = index % 2 === 1 ? leaf + 1 : leaf - 1;
-        const paperOnPaper = facing >= 0 && facing < leaves && !hard(leaf) && !hard(facing);
-        paper.toggleAttribute('data-sewn', columns === 2 && paperOnPaper);
+        const atTheMiddle = index % 2 === 1 ? leaf === middle - 1 : leaf === middle;
+        paper.toggleAttribute('data-sewn', columns === 2 && atTheMiddle);
       }
     };
 
@@ -249,7 +263,7 @@ const book = /* @__PURE__ */ definePrimitive({
       gestures.peek.drop();
       turns.setTurnBack(turnBack());
       turns.setMaxActive(maxLeaves());
-      turns.turnTo(turned, performance.now(), gestures.heading);
+      turns.turnTo(turned, performance.now(), gestures.heading, hurry);
       wake();
     };
 
@@ -331,7 +345,7 @@ const book = /* @__PURE__ */ definePrimitive({
       }),
     );
 
-    const go = (turned: number, reason: BookReason, event?: Event, instant = false) => {
+    const go = (turned: number, { reason = 'imperative', event, ...pace }: StepDetails = {}) => {
       const { page, pageCount, columns } = state();
       const limit = pageCount === null ? Infinity : turnLimit(pageCount, columns);
       const target = pageFor(Math.min(limit, Math.max(0, Math.round(turned))), columns);
@@ -339,25 +353,27 @@ const book = /* @__PURE__ */ definePrimitive({
         queueMicrotask(follow);
         return false;
       }
-      atOnce = instant;
+      atOnce = pace.instant === true;
+      hurry = pace.within;
       let changed = false;
       try {
         changed = change('page', target, { reason, event });
       } finally {
         atOnce = false;
+        hurry = undefined;
       }
       if (!changed || state().page !== target) queueMicrotask(follow);
       return changed;
     };
 
-    const step = (by: number, { reason = 'imperative', event, instant }: StepDetails = {}) => {
+    const step = (by: number, details?: StepDetails) => {
       const { page, columns } = state();
-      return go(turnedFor(page, columns) + by, reason, event, instant);
+      return go(turnedFor(page, columns) + by, details);
     };
 
-    const last = ({ reason = 'imperative', event, instant }: StepDetails = {}) => {
+    const last = (details?: StepDetails) => {
       const { pageCount, columns } = state();
-      return go(turnLimit(pageCount ?? 0, columns), reason, event, instant);
+      return go(turnLimit(pageCount ?? 0, columns), details);
     };
 
     const setBookmark = (page: number, { reason = 'imperative', event }: MarkDetails = {}) => {
@@ -371,9 +387,27 @@ const book = /* @__PURE__ */ definePrimitive({
       return change('bookmark', target, { reason, event });
     };
 
-    const goToBookmark = ({ reason = 'imperative', event, instant }: StepDetails = {}) => {
+    const goToBookmark = (details?: StepDetails) => {
       const gap = ribbonAt(state());
-      return gap === null ? false : go(gap, reason, event, instant);
+      return gap === null ? false : go(gap, details);
+    };
+
+    const lie = (live = false) => {
+      const { turns } = scene;
+      const now = state();
+      if (!turns) {
+        const shut = closedOf(now);
+        return shut === 'front' ? 0 : shut === 'back' ? 2 : 1;
+      }
+      const last = turns.leafCount - 1;
+      const gone = (index: number) => {
+        const leaf = turns.active.find((leaf) => leaf.index === index);
+        if (!leaf || leaf.held) return index < turns.turned ? 1 : 0;
+        if (!live) return Math.abs(leaf.t + leaf.target - 1) > LEFT ? leaf.target : 1 - leaf.target;
+        const leans = Math.cos(Math.PI * leaf.t);
+        return index === 0 ? Math.max(0, -leans) : 1 - Math.max(0, leans);
+      };
+      return last < 0 ? 0 : gone(0) + (now.columns === 2 && last > 0 ? gone(last) : 0);
     };
 
     const where = (event: PointerEvent) => locate(scene, state().columns, event);
@@ -400,7 +434,7 @@ const book = /* @__PURE__ */ definePrimitive({
       say: (what, is) => {
         if (state()[what] !== is) store.set({ [what]: is });
       },
-      land: (turned, event) => go(turned, 'drag', event),
+      land: (turned, event) => go(turned, { reason: 'drag', event }),
       restore: () => queueMicrotask(follow),
       onDestroy: context.onDestroy,
     });
@@ -409,6 +443,7 @@ const book = /* @__PURE__ */ definePrimitive({
       scene,
       state,
       hard,
+      borne: body.bears,
       refresh: () => {
         ribbon.dress();
         draw();
@@ -435,10 +470,11 @@ const book = /* @__PURE__ */ definePrimitive({
         1,
         Math.max(0, Number.parseFloat(style.getPropertyValue('--book-verso')) || 0),
       );
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0) scene.aspect = rect.height / (rect.width / columns);
+      const width = Number.parseFloat(style.width) || el.offsetWidth;
+      const height = Number.parseFloat(style.height) || el.offsetHeight;
+      if (width > 0) scene.aspect = height / (width / columns);
       scene.across = el.clientWidth;
-      textures.bake(el, (Number.parseFloat(style.width) || el.offsetWidth) / columns);
+      textures.bake(el, width / columns);
       lamp.resize();
       ribbon.dress();
       if (columns !== state().columns) {
@@ -563,18 +599,18 @@ const book = /* @__PURE__ */ definePrimitive({
     });
 
     return {
-      setPage: (page: number, { reason = 'imperative', event, instant }: StepDetails = {}) =>
-        go(turnedFor(Math.max(1, Math.floor(page)), state().columns), reason, event, instant),
+      setPage: (page: number, details?: StepDetails) =>
+        go(turnedFor(Math.max(1, Math.floor(page)), state().columns), details),
       next: (details?: StepDetails) => step(1, details),
       previous: (details?: StepDetails) => step(-1, details),
-      first: ({ reason = 'imperative', event, instant }: StepDetails = {}) =>
-        go(0, reason, event, instant),
+      first: (details?: StepDetails) => go(0, details),
       last,
       getPage: () => state().page,
       getPages: inView,
       getPageCount: () => state().pageCount,
       getColumns: () => state().columns,
       getBookmark: () => state().bookmark,
+      getLie: lie,
       canGoPrevious: () => canTurn(state(), -1),
       canGoNext: () => canTurn(state(), 1),
       subscribe: (listener: () => void) => {
@@ -588,6 +624,11 @@ const book = /* @__PURE__ */ definePrimitive({
       internal: {
         bindPages,
         bindPage,
+        bindBody: (el: HTMLElement) => {
+          const unbound = body.bind(el);
+          draw();
+          return unbound;
+        },
         bindCanvas: host.bindCanvas,
         keep: host.keep,
         bindRibbon: ribbon.bind,
@@ -615,7 +656,7 @@ const book = /* @__PURE__ */ definePrimitive({
                   : event.key === 'PageUp'
                     ? () => step(-1, details)
                     : event.key === 'Home'
-                      ? () => go(0, 'step-key', event)
+                      ? () => go(0, details)
                       : event.key === 'End'
                         ? () => last(details)
                         : undefined;
@@ -626,7 +667,7 @@ const book = /* @__PURE__ */ definePrimitive({
         scrub: (el: HTMLElement | undefined, event: Event) => {
           const input = el as HTMLInputElement | undefined;
           if (!input) return;
-          go(input.valueAsNumber, 'input-change', event);
+          go(input.valueAsNumber, { reason: 'input-change', event });
           const { page, columns } = state();
           input.value = String(turnedFor(page, columns));
         },
@@ -688,6 +729,9 @@ const book = /* @__PURE__ */ definePrimitive({
       bind: (el) => prepareAnnouncements(el.ownerDocument),
     }),
     stage: slot({}),
+    body: slot({
+      bind: (el, { api }) => api.internal.bindBody(el),
+    }),
     pages: slot<{}, BookPagesState>({
       role: 'group',
       keys: ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'],
