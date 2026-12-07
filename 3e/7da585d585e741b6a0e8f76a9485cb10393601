@@ -1,0 +1,376 @@
+src/components/page-turner/snapshot/render.ts
+  s_fbe4591a5a6ed8::t_1388d092c5712f 621-622,624-625
+  s_fbe4591a5a6ed8::t_5532fe5d588ab4 623
+  s_fbe4591a5a6ed8::t_0f7ad67a26185d 1-3
+  s_fbe4591a5a6ed8::t_3d871d762790a9 55,457-459,473-474,716,973
+  s_fbe4591a5a6ed8::t_dac5fc7cbce01d 119,515,863
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 25
+  s_fbe4591a5a6ed8::t_325a0cf2c8252d 13
+src/components/page-turner/index.ts
+  s_fbe4591a5a6ed8::t_37395b49ce2272 2
+src/components/book-paper/tile-press.worker.ts
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 1-5
+src/components/book-paper/look.ts
+  s_fbe4591a5a6ed8::t_716f359e7824a9 129-132
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 1-127,141-180
+  s_fbe4591a5a6ed8::t_ed16bb8dd181df 128,133-140
+src/components/page-turner/book.ts
+  s_fbe4591a5a6ed8::t_90c7729056778e 395,402,406-408
+  s_fbe4591a5a6ed8::t_cd4284c432785b 398-401
+  s_fbe4591a5a6ed8::t_1991790a8cb159 158,266,357,363
+  s_fbe4591a5a6ed8::t_5b4f07f5f127ad 12,94,178,181-183,348,356,369,371,374,376,390,392-394,396-397,403-405,409-410,437,602-603,606,613,627-631,659,670,732-734
+  s_fbe4591a5a6ed8::t_4e802132a3fbb6 112,127,143
+  s_fbe4591a5a6ed8::t_01dc2f67885f83 220-224,227-228
+  s_fbe4591a5a6ed8::t_972c8369995be5 446
+  s_fbe4591a5a6ed8::t_310c3604382995 473-475,477
+  s_fbe4591a5a6ed8::t_14a0d0bbb21778 177
+src/app/book-texture/page.tsx
+  s_fbe4591a5a6ed8::t_5aefbe35557513 1-9,20
+  s_fbe4591a5a6ed8::t_d9414077f6195b 15,17-19
+  s_fbe4591a5a6ed8::t_71f49a6c4ca107 10-14,16
+src/components/page-turner/snapshot/index.ts
+  s_fbe4591a5a6ed8::t_619171bdc2ab9f 19,26
+src/app/book-texture/paper/PaperTexture.tsx
+  s_fbe4591a5a6ed8::t_bf0934073c9d5b 28,37,39-40
+  s_fbe4591a5a6ed8::t_c55a4e75b680db 4,9,34-35,38,41-50
+  s_fbe4591a5a6ed8::t_716f359e7824a9 7-8
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 6
+src/components/book-cover/pulp-relief.ts
+  s_fbe4591a5a6ed8::t_6ee58637d9c3b6 26-317
+src/app/book-texture/ribbon/page.tsx
+  s_fbe4591a5a6ed8::t_0ad1acd5fed402 10-17
+  s_fbe4591a5a6ed8::t_26643c3ba416e0 1-9,18
+src/components/book-cover/BookCover.tsx
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 1-14,19-21,31-32,35-37
+  s_fbe4591a5a6ed8::t_6832c915e7fda2 15-16,22-27,30
+src/app/book-texture/paper/paper-texture.css
+  s_fbe4591a5a6ed8::t_c55a4e75b680db 33-52
+  s_fbe4591a5a6ed8::t_a7843432a77bc0 53-55,57-58,60-66
+  s_fbe4591a5a6ed8::t_486e3ad8c8b67e 56,59
+src/app/(main)/components/SketchbookCard/SketchbookPocket.tsx
+  s_fbe4591a5a6ed8::t_6cc94540248a85 6-9
+  s_fbe4591a5a6ed8::t_3ab1831786ba09 1-2,13-15,17-27
+src/components/book-paper/PaperBake.ts
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 1-12,14-19,24-26,29,31-112,117-141,145,151-152,154-159,162-169,171-173,175-176,178,187-196
+  s_fbe4591a5a6ed8::t_5b3309f47ff000 13,20-23,27-28,30,113-116,142-144,146-150,153,160-161,170,174,177,179-186
+src/components/page-turner/canvas/render.ts
+  s_fbe4591a5a6ed8::t_18f873b6b13640 14,18,131-132,344,819,835-836,860
+  s_fbe4591a5a6ed8::t_bb344aa33ccea3 73,387,897,994,1012
+  s_fbe4591a5a6ed8::t_f60ca49e2be582 233-234,529-552,586-587,589
+  s_fbe4591a5a6ed8::t_72e9b69849e45d 235,730,802-803
+  s_fbe4591a5a6ed8::t_325a0cf2c8252d 13
+  s_fbe4591a5a6ed8::t_5060bf6569294e 70,380,890,991,1009
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 23
+  s_fbe4591a5a6ed8::t_dac5fc7cbce01d 136,462,824
+  s_fbe4591a5a6ed8::t_664320fea1344c 804
+  s_fbe4591a5a6ed8::t_716f359e7824a9 9
+  s_fbe4591a5a6ed8::t_0f7ad67a26185d 1-3
+  s_fbe4591a5a6ed8::t_5a6d202414222c 77,404-406,420-421,676,937
+src/components/page-turner/react/index.tsx
+  s_fbe4591a5a6ed8::t_4e802132a3fbb6 78,100
+  s_fbe4591a5a6ed8::t_f556adf4260e56 286-288
+  s_fbe4591a5a6ed8::t_cf23ac7cacf9b5 25,364-379,381-393,395-412,585,604
+  s_fbe4591a5a6ed8::t_1991790a8cb159 380,394
+  s_fbe4591a5a6ed8::t_a04555e97f6398 413-418
+  s_fbe4591a5a6ed8::t_0496f0f307355f 588,606
+public/home/sketchbook/stickers/Zet.svg
+  s_fbe4591a5a6ed8::t_6cc94540248a85 1-14
+src/components/page-turner/renderer.ts
+  s_fbe4591a5a6ed8::t_37395b49ce2272 2,22
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 26
+src/components/book-cover/light.ts
+  s_fbe4591a5a6ed8::t_49cb4c7153daf2 1-49
+src/components/book-cover/CoverPress.ts
+  s_fbe4591a5a6ed8::t_79e17b00f928cb 1-2,4-15,17-19,23,26-108,110-143,145,153,169-182,186-230,236-238,250-255,257-328,341-344,356-368
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 16,109,160-168,183-185,231-235,239-249,256,329-340,345-355
+  s_fbe4591a5a6ed8::t_21c0617e7c11d2 3,144
+  s_fbe4591a5a6ed8::t_b667eb717ecd27 20-22,24-25,146-152,154-159
+src/app/book-texture/paper/PaperPage.tsx
+  s_fbe4591a5a6ed8::t_74a17a437f1c26 1-31
+src/components/book-paper/tile-press.ts
+  s_fbe4591a5a6ed8::t_716f359e7824a9 3
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 1-2,4-56
+src/app/book-texture/ribbon/ribbon-texture.css
+  s_fbe4591a5a6ed8::t_6a7cd5b84edc3a 1-53,55-94
+src/components/page-turner/canvas/index.ts
+  s_fbe4591a5a6ed8::t_37395b49ce2272 15-20,22-27
+  s_fbe4591a5a6ed8::t_619171bdc2ab9f 14,21
+src/components/page-turner/dom/render.ts
+  s_fbe4591a5a6ed8::t_f556adf4260e56 11,37,157,159-162,164,166-170,172,174,176,179,182-189,436,444
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 36,317-318,339
+  s_fbe4591a5a6ed8::t_d77eb9200b5e27 22-28,54,68-73,77,88-106,115-117,119-121,123,149,326-335,399-404,415
+src/components/book-cover/index.ts
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 1-5
+src/components/book-cover/reveal.ts
+  s_fbe4591a5a6ed8::t_79e17b00f928cb 1-21,24-26,38-41,50-58,60-61,64-73,76-89,105-107,112-121,130-133
+  s_fbe4591a5a6ed8::t_b667eb717ecd27 42-49,59,62-63,90-104,108-111,122-129
+  s_fbe4591a5a6ed8::t_dc4f5776524577 27-37,74-75
+src/components/page-turner/styles.css
+  s_fbe4591a5a6ed8::t_8b6c883b4b1552 294,300
+  s_fbe4591a5a6ed8::t_05cea3268a503f 121-123,125-127,140,152-154,159-160,182,184-189,213,216,223-225,229,231-234,248,267
+  s_fbe4591a5a6ed8::t_5060bf6569294e 56
+  s_fbe4591a5a6ed8::t_a562cecf0a7b32 46-50,114,118-120,124,141,155-157,162-164,171-180,190,193-212,214,217-222,226-228,230,272-293,295-299,301-302,306,309-310,313,316-320,322-368,370-391,512
+  s_fbe4591a5a6ed8::t_3bbebae22a40d0 115-117,191-192,215,369
+  s_fbe4591a5a6ed8::t_14a0d0bbb21778 237-244,249-254,256,264-265,268-271
+  s_fbe4591a5a6ed8::t_5a4f803273499c 303-305,311-312,314-315
+  s_fbe4591a5a6ed8::t_d77eb9200b5e27 528-529,534-535
+  s_fbe4591a5a6ed8::t_aed5473473163b 138-139,142-151,161
+  s_fbe4591a5a6ed8::t_80a67e5181dea6 590,796-842
+  s_fbe4591a5a6ed8::t_bb344aa33ccea3 913,919,937,1055-1057,1161-1163
+  s_fbe4591a5a6ed8::t_5901b7c32161de 1366
+  s_fbe4591a5a6ed8::t_8f77c20151340f 61-66,1396,1399-1400,1412-1414,1422,1424,1447-1449,1454
+  s_fbe4591a5a6ed8::t_7c05ef9228e67f 1367-1371
+  s_fbe4591a5a6ed8::t_a04555e97f6398 128-137,158
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 181,183,235-236,245-247,255,257-263,266,321
+  s_fbe4591a5a6ed8::t_13572982c98758 1-37,165-170,307-308
+src/components/page-turner/book/body.ts
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 23,26,29,44,92,96-99
+  s_fbe4591a5a6ed8::t_14a0d0bbb21778 5,19,83-85,87
+  s_fbe4591a5a6ed8::t_cd4284c432785b 1-4,6-18,20-22,24-25,27-28,30-40,42-43,45-82,86,88-91,93-95,100-102
+  s_fbe4591a5a6ed8::t_1be3c4b174c93c 41
+src/components/page-turner/takeover.ts
+  s_fbe4591a5a6ed8::t_7c05ef9228e67f 46-49
+src/components/book-cover/CoverSheet.ts
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 3,6,15,23-27,29,44-46,48-52,54-55,60,63-67,69-70,74-75,77,79-82,86-90,92,108-110,113-114,125-137,149-150,153,156-157,159-160,172-173,175-177,182,207-211,214-215,218-219,222-225,228-229,257-259,265-268,284,287,292-293,297-298,300,304,320-321
+  s_fbe4591a5a6ed8::t_a4bd6515f8bfac 18,28,58,71-72,78,115-116,122-124,183-184,231,238
+  s_fbe4591a5a6ed8::t_072a5509bf7101 7-12,14
+  s_fbe4591a5a6ed8::t_29f64cdfeeac2d 43,138-139,147-148
+  s_fbe4591a5a6ed8::t_a0924f253decc8 196
+  s_fbe4591a5a6ed8::t_c353cb54e121e1 154,174,186
+  s_fbe4591a5a6ed8::t_ff07b508b015c5 299,303,307-314,316-319
+  s_fbe4591a5a6ed8::t_46bed4c57c8259 56,83-84,94,155,185,187,243,264,285
+  s_fbe4591a5a6ed8::t_6cb2d3594efdf9 4,91
+  s_fbe4591a5a6ed8::t_21c0617e7c11d2 5,19-22,59,111,119-121,152,158,163-171,203-206,216-217,220-221,226,232-237,260-263,269-283,286,291
+  s_fbe4591a5a6ed8::t_dc4f5776524577 1,117-118,198,294-296,301-302,315
+src/app/book-texture/paper/page.tsx
+  s_fbe4591a5a6ed8::t_28a0fceb9ec3d2 1-18
+src/app/(main)/components/SketchbookCard/SketchbookCard.css
+  s_fbe4591a5a6ed8::t_d16a7ebc1bd7a5 313-315
+  s_fbe4591a5a6ed8::t_895e261ae7b66c 57
+  s_fbe4591a5a6ed8::t_1dfc2cda64942c 354-355,357-358,361-363,365-367,398,454-455,458-459
+  s_fbe4591a5a6ed8::t_243b8005816c46 397,450-451
+  s_fbe4591a5a6ed8::t_0496f0f307355f 370-371,375,380-381,449
+  s_fbe4591a5a6ed8::t_aa1cc946763ff0 71,81
+  s_fbe4591a5a6ed8::t_804035000657e7 10-13
+  s_fbe4591a5a6ed8::t_7dcff43e7ecbb5 316,319-320
+  s_fbe4591a5a6ed8::t_117b9efa2e74fb 111,116,127-129,144-145
+  s_fbe4591a5a6ed8::t_2c33d1773d9289 180-184
+  s_fbe4591a5a6ed8::t_3bbebae22a40d0 153-173,324
+  s_fbe4591a5a6ed8::t_1be4fe700e49a9 281-283,351,356
+  s_fbe4591a5a6ed8::t_7c05ef9228e67f 298-299,309-310
+  s_fbe4591a5a6ed8::t_e916c4d566ed5d 92-93,96
+  s_fbe4591a5a6ed8::t_6cd3cd1dcc407d 86-88,99-102,107,132
+  s_fbe4591a5a6ed8::t_df3e6032725e7b 62,66
+  s_fbe4591a5a6ed8::t_670a23b9de66d5 94-95,97-98,103-104,106,108-109
+  s_fbe4591a5a6ed8::t_302f62580c30b9 105,113,115,119,131,133-143,146-150
+  s_fbe4591a5a6ed8::t_8f77c20151340f 374,376-378,382-387,390-391,394-395,399,402-403,405-410,413-416,419,421-422
+  s_fbe4591a5a6ed8::t_e4a7e4301ffd43 112,114,120
+  s_fbe4591a5a6ed8::t_830027c890896c 379,411-412,424-432,435-446
+  s_fbe4591a5a6ed8::t_01d8c037d34c84 420,423
+  s_fbe4591a5a6ed8::t_9683d8c186473f 325,328-331,334-335,338-342,345-348,352
+src/app/book-texture/paper/PaperSheet.ts
+  s_fbe4591a5a6ed8::t_02227caaa75487 115,176-178,268
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 1-10
+  s_fbe4591a5a6ed8::t_716f359e7824a9 11-12
+  s_fbe4591a5a6ed8::t_74aa913c10a09d 37-38,54-59,70-77,82,127-128,149,161-164,167,169-175,180-185,209,217-218,236-238,255-256,260-266,270-277
+  s_fbe4591a5a6ed8::t_4fe43558af5b45 41
+  s_fbe4591a5a6ed8::t_743cbac4b11aaa 13-36,39-40,42-53,61-69,78-81,83-114,116-126,129-148,150-160,165-166,168,179,186-208,210-216,219-235,239-254,257-258,267,269,278-280
+  s_fbe4591a5a6ed8::t_e92e6c42e3b9cd 259
+src/app/book-texture/paper/CanvasPaper.tsx
+  s_fbe4591a5a6ed8::t_c55a4e75b680db 13-38
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 6
+  s_fbe4591a5a6ed8::t_716f359e7824a9 7
+src/components/book-paper/PageSheet.ts
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 1-7,10-44,47-74
+  s_fbe4591a5a6ed8::t_1e0a7be5421fed 8-9,45-46
+src/components/book-cover/look.ts
+  s_fbe4591a5a6ed8::t_49cb4c7153daf2 1-24,40-48,51-56,58-64,66-88,90-91,97-101,104-117
+  s_fbe4591a5a6ed8::t_6cb2d3594efdf9 25-39
+  s_fbe4591a5a6ed8::t_299478d973b4d5 49,95
+  s_fbe4591a5a6ed8::t_6ee58637d9c3b6 89
+  s_fbe4591a5a6ed8::t_f46ed037cb6624 92-94
+  s_fbe4591a5a6ed8::t_f836e037faee28 96
+  s_fbe4591a5a6ed8::t_4d556811156528 50,57,65,102-103
+src/components/page-turner/core/turns.ts
+  s_fbe4591a5a6ed8::t_e1a6c3ad98cce7 77,79,108,287-288,305-312,314-321,488
+  s_fbe4591a5a6ed8::t_0c2127a3ebb9fc 23,76,96,109,143-146,161,165-169,172,188,304,313,324-330,489
+  s_fbe4591a5a6ed8::t_1be3c4b174c93c 78
+src/components/page-turner/gl/shaders.ts
+  s_fbe4591a5a6ed8::t_be5f360bdbd387 563-564,588-591,595
+  s_fbe4591a5a6ed8::t_1a324238428dfa 200
+  s_fbe4591a5a6ed8::t_5060bf6569294e 170,198-199
+  s_fbe4591a5a6ed8::t_bb344aa33ccea3 177,325-329
+  s_fbe4591a5a6ed8::t_5a6d202414222c 496,516-517,522,533,543,552,562
+src/components/book-cover/shader.ts
+  s_fbe4591a5a6ed8::t_79e17b00f928cb 113
+  s_fbe4591a5a6ed8::t_49cb4c7153daf2 1-2,4-112,114-385,387-412,416-427
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 3
+  s_fbe4591a5a6ed8::t_299478d973b4d5 386,413-415
+src/components/book-paper/index.ts
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 1-5
+src/app/(main)/components/SketchbookCard/Sketchbook.tsx
+  s_fbe4591a5a6ed8::t_de0512e99d60b4 183
+  s_fbe4591a5a6ed8::t_716f359e7824a9 74
+  s_fbe4591a5a6ed8::t_f4fe90e0a94346 150,154-158,161-164,166,170
+  s_fbe4591a5a6ed8::t_6cb2d3594efdf9 37-39
+  s_fbe4591a5a6ed8::t_0496f0f307355f 18,60,63,138,189-193,199
+  s_fbe4591a5a6ed8::t_f836e037faee28 40
+  s_fbe4591a5a6ed8::t_03244af52069f8 35
+  s_fbe4591a5a6ed8::t_7b5471fe8ba985 66-67
+  s_fbe4591a5a6ed8::t_cc9157b0391ecf 4-11,45-55,68,149
+  s_fbe4591a5a6ed8::t_e2ce080d58d498 28-29,105-108,121
+  s_fbe4591a5a6ed8::t_d5aa7889e2b9fb 17,59,79-83,87-88,92-94,137,139
+  s_fbe4591a5a6ed8::t_3ed33809517617 3,42-43
+  s_fbe4591a5a6ed8::t_2f4e0d8e0a54f4 36
+  s_fbe4591a5a6ed8::t_28c7cd626e5a51 14,44
+  s_fbe4591a5a6ed8::t_0dacd4c2887a85 13
+  s_fbe4591a5a6ed8::t_830027c890896c 194-198
+  s_fbe4591a5a6ed8::t_a643b96f6631c6 65
+  s_fbe4591a5a6ed8::t_3bbebae22a40d0 84-86,89-91,95-102,104,109-120,122-136
+  s_fbe4591a5a6ed8::t_895e261ae7b66c 75
+src/app/book-texture/CoverBench.tsx
+  s_fbe4591a5a6ed8::t_299478d973b4d5 64-65
+  s_fbe4591a5a6ed8::t_3ce088f5f8cb08 73
+  s_fbe4591a5a6ed8::t_d9414077f6195b 1-16,18-63,66-69,71-72,74-95
+  s_fbe4591a5a6ed8::t_4d556811156528 17,70
+src/app/(main)/components/SketchbookCard/RestingBook.ts
+  s_fbe4591a5a6ed8::t_804035000657e7 2,58,61,67
+  s_fbe4591a5a6ed8::t_ffbda5d0f2e6e8 1,3,42-44,46,49-51,54-55,62
+  s_fbe4591a5a6ed8::t_d16a7ebc1bd7a5 6-7,25-39
+src/components/page-turner/dom/strip.ts
+  s_fbe4591a5a6ed8::t_9b106fcae544c1 2-3,5-11,15-17,20,23-30,33-35,38-41,43-49,53,55,72,74-81,84-88,91,93,95-103,107-112,114-117,120,122-140,142-153,155-163
+  s_fbe4591a5a6ed8::t_1e43c85eac7965 22,32
+  s_fbe4591a5a6ed8::t_977fe9bced1c79 1,4,12-14,18-19,21,31,36-37,42,50-52,54,56-71,73,82-83,89-90,92,94,104-106,113,118-119,121,154
+  s_fbe4591a5a6ed8::t_f556adf4260e56 141
+src/app/(main)/components/SketchbookCard/SketchbookPocket.css
+  s_fbe4591a5a6ed8::t_3ab1831786ba09 91-94,96-99,101-116,118-121,123-125,127-130,132-135,137-139
+src/app/(main)/components/SketchbookCard/SketchbookOwner.tsx
+  s_fbe4591a5a6ed8::t_e2ce080d58d498 1-24
+src/app/book-texture/BookTexture.tsx
+  s_fbe4591a5a6ed8::t_5aefbe35557513 1-2,5,7-9,11-13,21-23
+  s_fbe4591a5a6ed8::t_82c463cfb05bd3 3,10
+  s_fbe4591a5a6ed8::t_6d5cd09ae20c71 4,18,20
+  s_fbe4591a5a6ed8::t_3f4131ccb120d9 14-17
+  s_fbe4591a5a6ed8::t_d9414077f6195b 6,19
+src/components/page-turner/paper.ts
+  s_fbe4591a5a6ed8::t_181a79fe327ce2 1-19
+src/components/book-cover/useThemedPulp.ts
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 1-5,7-8,13-23,25,27-28,39-41,46,48,50,53,55
+  s_fbe4591a5a6ed8::t_4d556811156528 6,33,35-37
+  s_fbe4591a5a6ed8::t_4a844a9362e074 9-12,24,26,29-32,34,38,42-45,47,49,51-52,54
+src/components/page-turner/book/ribbon.ts
+  s_fbe4591a5a6ed8::t_2c33d1773d9289 122-127,129-130
+public/home/sketchbook/stickers/Copyright.svg
+  s_fbe4591a5a6ed8::t_6cc94540248a85 1-44
+src/app/book-texture/ribbon/RibbonTexture.tsx
+  s_fbe4591a5a6ed8::t_0ad1acd5fed402 30,34
+  s_fbe4591a5a6ed8::t_e116dafdfba820 7,38
+  s_fbe4591a5a6ed8::t_bba65b691082af 1-6,8-29,31-33,35-37,39-67,69-73
+  s_fbe4591a5a6ed8::t_579127d07806c4 68
+src/components/page-turner/dom/paper.ts
+  s_fbe4591a5a6ed8::t_d50f577b4cc55e 1-25
+public/home/sketchbook/stickers/Cmd-key.svg
+  s_fbe4591a5a6ed8::t_6cc94540248a85 1-46
+src/components/page-turner/book/host.ts
+  s_fbe4591a5a6ed8::t_d50f577b4cc55e 2,25,40-41,52,87-88,138,140
+  s_fbe4591a5a6ed8::t_b669aa0c1b31cc 12,20,56,79
+  s_fbe4591a5a6ed8::t_f556adf4260e56 85
+src/app/book-texture/book-texture.css
+  s_fbe4591a5a6ed8::t_0e2a8348a605b2 12,19
+  s_fbe4591a5a6ed8::t_3f4131ccb120d9 22,26-27
+  s_fbe4591a5a6ed8::t_7e5ddcc8c2dcba 30-32
+  s_fbe4591a5a6ed8::t_5aefbe35557513 1,3,5,7-8,13-14,20-21,28-29,33-34
+  s_fbe4591a5a6ed8::t_6d5cd09ae20c71 2,4,6,9-11,15-18,23-25
+src/components/page-turner/book/state.ts
+  s_fbe4591a5a6ed8::t_4e2152cfdb1a35 126-127
+  s_fbe4591a5a6ed8::t_4e802132a3fbb6 4,51,67
+  s_fbe4591a5a6ed8::t_e1a6c3ad98cce7 22
+src/components/page-turner/gl/program.ts
+  s_fbe4591a5a6ed8::t_dac5fc7cbce01d 1-63
+src/components/page-turner/gl/strip.ts
+  s_fbe4591a5a6ed8::t_a4e11633fffe23 1-25,67-101,109,111-112,115-137,139-168,170-191
+  s_fbe4591a5a6ed8::t_aface168b6feda 26-66,102-108,110,113-114,138,169,192-193
+src/components/book-paper/shader.ts
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 3-382,406-407
+  s_fbe4591a5a6ed8::t_ed16bb8dd181df 1-2,383-405
+src/components/page-turner/dom/index.ts
+  s_fbe4591a5a6ed8::t_d50f577b4cc55e 1
+src/components/book-paper/book-paper.ts
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 1-34
+src/app/(main)/components/SketchbookCard/SketchbookOwner.css
+  s_fbe4591a5a6ed8::t_e2ce080d58d498 1-40
+src/app/(main)/components/SketchbookCard/pages.ts
+  s_fbe4591a5a6ed8::t_0668c6d4eb48e1 1,3-10,12,15-22,27,30
+  s_fbe4591a5a6ed8::t_9454c2da7a4b02 14
+  s_fbe4591a5a6ed8::t_e2ce080d58d498 23-26,28-29,31
+  s_fbe4591a5a6ed8::t_b79b544cbf11cf 33
+src/app/book-texture/paper/TiledPaper.tsx
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 6
+  s_fbe4591a5a6ed8::t_716f359e7824a9 7
+  s_fbe4591a5a6ed8::t_c55a4e75b680db 1-5,8-43
+public/home/sketchbook/stickers/Stamp1.svg
+  s_fbe4591a5a6ed8::t_6cc94540248a85 1-227
+src/app/(main)/components/SketchbookCard/SketchbookDialog.tsx
+  s_fbe4591a5a6ed8::t_d5aa7889e2b9fb 71,111
+  s_fbe4591a5a6ed8::t_8b745740f637f5 51
+  s_fbe4591a5a6ed8::t_3bbebae22a40d0 19
+  s_fbe4591a5a6ed8::t_ffbda5d0f2e6e8 60,85
+  s_fbe4591a5a6ed8::t_d16a7ebc1bd7a5 13,54
+  s_fbe4591a5a6ed8::t_4e2152cfdb1a35 70
+  s_fbe4591a5a6ed8::t_698d5cc900bc8d 62-63,65,67-68
+src/app/(main)/components/SketchbookCard/SketchbookCard.tsx
+  s_fbe4591a5a6ed8::t_8b745740f637f5 10
+  s_fbe4591a5a6ed8::t_65d089360b6d01 60-64
+  s_fbe4591a5a6ed8::t_d16a7ebc1bd7a5 65
+  s_fbe4591a5a6ed8::t_30405d4957a5a6 67
+  s_fbe4591a5a6ed8::t_cc9157b0391ecf 15
+src/components/book-paper/PaperTile.ts
+  s_fbe4591a5a6ed8::t_90ffa82eed6ca7 26-27,29-53
+  s_fbe4591a5a6ed8::t_6c45ccd50327eb 1-25,28,54-99
+src/components/book-cover/tint.ts
+  s_fbe4591a5a6ed8::t_49cb4c7153daf2 2-4,20-23,26-86,91-92,96-114,120-121
+  s_fbe4591a5a6ed8::t_3ce088f5f8cb08 8,16,24-25,88,93-95
+  s_fbe4591a5a6ed8::t_61c48f3ed2ab8f 115-118
+  s_fbe4591a5a6ed8::t_299478d973b4d5 89
+  s_fbe4591a5a6ed8::t_4d556811156528 1,5-7,9-15,17-19,87,90
+  s_fbe4591a5a6ed8::t_31a5feee17dbc6 119
+src/app/book-texture/ribbon/RibbonBook.tsx
+  s_fbe4591a5a6ed8::t_e0ceb9555f24b8 30
+  s_fbe4591a5a6ed8::t_7c0edc59b7ecde 1-29,31-52
+src/app/book-texture/cover-dials.ts
+  s_fbe4591a5a6ed8::t_6ee58637d9c3b6 105
+  s_fbe4591a5a6ed8::t_3ce088f5f8cb08 137
+  s_fbe4591a5a6ed8::t_299478d973b4d5 113
+  s_fbe4591a5a6ed8::t_d9414077f6195b 1-104,106-112,114-136,138-153
+src/app/book-texture/cover.ts
+  s_fbe4591a5a6ed8::t_d9414077f6195b 1
+src/components/book-cover/Lettering.ts
+  s_fbe4591a5a6ed8::t_6cb2d3594efdf9 45-47,55-57,59,64
+  s_fbe4591a5a6ed8::t_153a009a8828f8 1-15,17-44,48-51,61-63,66-67,69-80,82-85,88-89
+src/app/(main)/components/SketchbookCard/Flight.ts
+  s_fbe4591a5a6ed8::t_470d1096e4d0c6 1-8,12,20,44-45,50,64,68-69,76,78-79,88,95,97,99,107,116,118,128,142-145,150,158,161,165,174,184-186,199-203,210,214,220-221,223,233,235,238-246,248-255,260,270,281,284,288-290,304-306
+  s_fbe4591a5a6ed8::t_5acabe1c4054b5 59,67,81,112,114,282,292-295
+  s_fbe4591a5a6ed8::t_5e11c9d8a7303f 10,162-163,171
+  s_fbe4591a5a6ed8::t_698d5cc900bc8d 18-19,21,89-91,94,279-280
+  s_fbe4591a5a6ed8::t_37607effbf02a2 164
+  s_fbe4591a5a6ed8::t_4e2152cfdb1a35 23-24,188,291,297,299
+  s_fbe4591a5a6ed8::t_ffbda5d0f2e6e8 16,115,147-149,151
+  s_fbe4591a5a6ed8::t_8ba5fc8bbe59a0 11,92-93
+  s_fbe4591a5a6ed8::t_537043907096a1 86,159-160,175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "3e7da585d585e741b6a0e8f76a9485cb10393601",
+  "prompts": {},
+  "sessions": {
+    "s_fbe4591a5a6ed8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83dcb6ae-4e26-41d7-afd0-98115846b0ae",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
