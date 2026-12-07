@@ -1,0 +1,209 @@
+src/components/Book/react/index.tsx
+  s_fbe4591a5a6ed8::t_35ec8dd75609d1 34,297,301
+  s_fbe4591a5a6ed8::t_fc90734c5acf8e 26,41,123-124,128,131,144,147-149,156-157,259
+  s_fbe4591a5a6ed8::t_8d0227698ce508 167,169,171-173,175-177,197,232-233,238,245-247,270-271,273,279,319-321,325,331,385
+src/components/Sketchbook/cover/shaders/pieces/board.frag
+  ai_agent 1-18
+src/app/globals.css
+  s_fbe4591a5a6ed8::t_7202df24ed0594 3-4
+  s_fbe4591a5a6ed8::t_35ec8dd75609d1 1-2
+src/components/Sketchbook/cover/shaders/grained-light.frag
+  ai_agent 1,12-18
+src/components/Sketchbook/Sketchbook.tsx
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 3,5-17,19-50,52-54,56-61,64-66,68,70-72,74-80,82-132,134-136
+src/components/Sketchbook/cover/look.ts
+  s_fbe4591a5a6ed8::t_e978eacada91c4 1,3-10,12-17,19-45,47-49
+src/components/Book/gl/strip.vert
+  ai_agent 1-22
+src/app/(main)/components/SketchbookCard/RestingBook.ts
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 1,22
+src/components/Book/primitive/scroller.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 57
+src/components/Sketchbook/cover/shaders/pieces/unpacked.frag
+  ai_agent 1-18
+src/components/Sketchbook/paper/shaders/pieces/surface.frag
+  ai_agent 1-3,5-10,13-24
+src/lib/glsl.ts
+  s_fbe4591a5a6ed8::t_52106a5ec7edc1 1-9
+src/components/Book/styles.css
+  s_fbe4591a5a6ed8::t_8189f52822957b 547,553,575,591,650,773-774,812,817-818,828,853-854,858-859,917,1249
+  s_fbe4591a5a6ed8::t_8d0227698ce508 156,164,185,191,229,241,246,252,265-266,280,291-292,297,301-302,310,316,325,333,365,372,379,385,402,415,420,430,434,439-440,447,452,457,462,468,473,477,491,500,504,508,514,524,536,540,546,552,557,567,571,599,601-602,622,624-625,627,631,649,654-655,659,663,675,679,685,699,703,707,711,715,739,743,748,786-787,793,798,829,833,837,841,845,849,869,886,891,896,906,912,932-933,946,956-957,964,969,974,979,996,1000-1001,1011,1018,1023,1028,1030,1033,1035,1041,1043-1044,1055-1056,1059,1093,1100,1103,1109,1139,1144,1146,1152,1155,1163,1171,1178,1208,1211,1237,1245,1254,1261,1282,1290,1301,1306,1311,1319,1323,1376,1378,1406-1409,1412,1414-1422,1425-1485
+  s_fbe4591a5a6ed8::t_e1ba5d18c197f5 58-65,595-596
+  s_fbe4591a5a6ed8::t_2c075d60ed01ba 419
+src/app/book-texture/ribbon/RibbonBook.tsx
+  s_fbe4591a5a6ed8::t_5924e680d69d14 15
+  s_fbe4591a5a6ed8::t_2c075d60ed01ba 34,40
+src/components/Sketchbook/cover/shaders/pieces/shine.frag
+  ai_agent 1-37
+src/components/Sketchbook/cover/shaders/pieces/noise.frag
+  ai_agent 1-26
+src/components/Book/gl/shadow.frag
+  ai_agent 1-117
+src/components/Book/gl/strip.frag
+  ai_agent 1-2,4-5,7-14,16,18,20-59,61-63
+src/hooks/useThemedPulp.ts
+  s_fbe4591a5a6ed8::t_6fb55e703c3b30 1,3-8,11,16,18,24-30,32-37,41-44,47-58
+  s_fbe4591a5a6ed8::t_e978eacada91c4 23,38-40
+  s_fbe4591a5a6ed8::t_a1307519900977 9
+src/components/Sketchbook/paper/shaders/relief.frag
+  ai_agent 1-3,5,7,9,11-14,16-24
+src/components/Sketchbook/cover/shaders/grained-light.vert
+  ai_agent 1-3,5-6,8-30
+src/components/Book/renderer.ts
+  s_fbe4591a5a6ed8::t_893d89f8905acb 4,31,34
+  s_fbe4591a5a6ed8::t_ba2d36b7bed916 30
+src/app/(main)/components/SketchbookCard/SketchbookVolume.tsx
+  s_fbe4591a5a6ed8::t_3e22cd879cfb48 3,9-11,13-20,22,24-25,37,40-41,45-46,49,52-61,63,66
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 38
+  s_fbe4591a5a6ed8::t_a197a93cb47764 6-7,26,32-34,39,42-43,47,50,62,64
+  s_fbe4591a5a6ed8::t_a1307519900977 5
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 27,29-31,44,48,51,65
+src/components/Sketchbook/cover/shaders/pieces/packed.frag
+  ai_agent 1-9
+src/components/Book/canvas/render.ts
+  s_fbe4591a5a6ed8::t_e1ba5d18c197f5 1008
+  s_fbe4591a5a6ed8::t_8d0227698ce508 90
+src/app/(main)/components/SketchbookCard/SketchbookPocket.tsx
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 18,28,36,39
+src/app/(main)/components/SketchbookCard/SketchbookDialog.tsx
+  s_fbe4591a5a6ed8::t_a1307519900977 15
+  s_fbe4591a5a6ed8::t_2c075d60ed01ba 95
+  s_fbe4591a5a6ed8::t_35ec8dd75609d1 108
+  s_fbe4591a5a6ed8::t_3e22cd879cfb48 22,114,116-119
+  s_fbe4591a5a6ed8::t_a197a93cb47764 24,36-37,53,72-73,103,115,122
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 29,34-35,92,94,104,106,112-113,124
+src/components/Sketchbook/index.ts
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 1-9
+src/components/Book/primitive/host.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 18,83,159,164-166
+  s_fbe4591a5a6ed8::t_8976c44975637b 57,65,124,136-137
+src/components/Sketchbook/paper/shaders/overlay.frag
+  ai_agent 1,7-9
+src/components/Sketchbook/cover/CoverPress.ts
+  s_fbe4591a5a6ed8::t_e978eacada91c4 1,4-5,94,102,142,311
+src/components/Sketchbook/paper/shader.ts
+  s_fbe4591a5a6ed8::t_fa0bd799e4a3fa 1-18
+src/components/Book/primitive/lamp.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 137,171
+src/hooks/useSearchParam.ts
+  s_fbe4591a5a6ed8::t_6fb55e703c3b30 1-13
+src/components/Book/primitive/state.ts
+  s_fbe4591a5a6ed8::t_68e9ebb550f866 67
+  s_fbe4591a5a6ed8::t_ba2d36b7bed916 9
+  s_fbe4591a5a6ed8::t_2c075d60ed01ba 98-99
+src/components/Book/gl/cover.frag
+  ai_agent 1
+src/components/Sketchbook/paper/look.ts
+  s_fbe4591a5a6ed8::t_fa0bd799e4a3fa 99-108,112,115-116,118,121
+src/components/Book/primitive/body.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 91
+src/components/Sketchbook/sketchbook.css
+  s_fbe4591a5a6ed8::t_9a2ff1aa98ea31 15-16
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 1-6,9-12,17-24,27-29,32-33,36-40,43-46,49-51,54-56,59-73,76-77,80-85,88-89,91-132
+src/components/Sketchbook/cover/shaders/relief.frag
+  ai_agent 1-54,56-57,60-75,77-80,82-84,87-91,93-96
+src/components/Sketchbook/paper/shaders/pieces/sheet-over.frag
+  ai_agent 1-21
+src/components/Book/gl/board-shadow.frag
+  ai_agent 1-41
+src/app/(main)/components/SketchbookCard/Flight.ts
+  s_fbe4591a5a6ed8::t_a197a93cb47764 26-28,129,217,235-236,239,245,294
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 109
+src/components/Book/takeover.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 32,40-41
+  s_fbe4591a5a6ed8::t_8976c44975637b 28,99-100,102-103
+src/components/Sketchbook/paper/shaders/pieces/heights.frag
+  ai_agent 1-2
+src/components/Sketchbook/cover/pulp.ts
+  s_fbe4591a5a6ed8::t_e978eacada91c4 1,3-6,8-11,68
+src/components/Sketchbook/cover/shader.ts
+  ai_agent 1-26
+src/components/Book/controls.css
+  s_fbe4591a5a6ed8::t_fc90734c5acf8e 1
+  s_fbe4591a5a6ed8::t_8d0227698ce508 43,51,58,68,84-85
+src/components/Book/index.ts
+  s_fbe4591a5a6ed8::t_8976c44975637b 1-2
+src/app/(main)/components/SketchbookCard/SketchbookCard.css
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 161,222
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 1,17,21,39,43,47,51-53,75,80,85,92-94,99,105,114,119,125,131,138,140-142,146-147,151,155,158,172,177,181,187-188,192-194,199,209,217,221,225,229,233
+  s_fbe4591a5a6ed8::t_c0e88258e217f2 64-65,86,95,107
+  s_fbe4591a5a6ed8::t_792a70f72d1a69 69-70,74,79,81-82,137,139,163-165,173-174,202-203
+src/components/Book/gl/face.ts
+  ai_agent 1-7
+src/app/(main)/components/SketchbookCard/SketchbookCard.tsx
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 62
+  s_fbe4591a5a6ed8::t_a197a93cb47764 15
+src/components/Book/gl/shadow.vert
+  ai_agent 1-12
+src/components/Sketchbook/cover/grained.ts
+  ai_agent 1-35
+src/components/Book/dom/render.ts
+  s_fbe4591a5a6ed8::t_8d0227698ce508 295,299
+  s_fbe4591a5a6ed8::t_8189f52822957b 296
+  s_fbe4591a5a6ed8::t_e1ba5d18c197f5 99
+package.json
+  s_fbe4591a5a6ed8::t_fe374222262d5a 36-37
+src/components/Sketchbook/cover/index.ts
+  s_fbe4591a5a6ed8::t_e978eacada91c4 1-6
+src/components/Sketchbook/cover/colour.ts
+  ai_agent 1-20
+src/app/(main)/components/SketchbookCard/SketchbookOwner.tsx
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 12,15,19-20
+src/components/Sketchbook/cover/shaders/pieces/colour.frag
+  ai_agent 1,3-6,9-12
+src/app/book-texture/CoverBench.tsx
+  s_fbe4591a5a6ed8::t_a1307519900977 6-7,14-16
+  s_fbe4591a5a6ed8::t_e978eacada91c4 9-10,13,74,83
+  s_fbe4591a5a6ed8::t_d60719511ad66e 17,19-28,39-40,55,70-71,73,92
+src/app/(main)/components/SketchbookCard/SketchbookOwner.css
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 1,12,16,22,31,38
+src/components/Book/gl/face.vert
+  ai_agent 1-22
+src/app/book-texture/ribbon/RibbonTexture.tsx
+  s_fbe4591a5a6ed8::t_5924e680d69d14 7,11-12
+pnpm-lock.yaml
+  ai_agent 42-43,45-46,3918-3919,3921-3922,3925,11156,11158,11160
+src/components/Sketchbook/cover/shaders/pieces/layers.frag
+  ai_agent 1-7
+src/components/Sketchbook/cover/reveal.ts
+  ai_agent 2,28,30,44,49
+src/components/Sketchbook/paper/index.ts
+  ai_agent 1-2
+src/components/Sketchbook/pass.vert
+  ai_agent 1-10
+src/components/Sketchbook/cover/shaders/pulp-light.frag
+  ai_agent 1-48
+src/app/(main)/components/SketchbookCard/SketchbookPocket.css
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 1,10-12,18-19,23,29,34,55,63,70,77,84,91,96,101,118,123,127,132,137,143-146
+src/app/book-texture/cover-dials.ts
+  s_fbe4591a5a6ed8::t_a1307519900977 3-6
+  s_fbe4591a5a6ed8::t_d60719511ad66e 7-16,33
+src/components/Book/gl/face.frag
+  ai_agent 1-2,4,6-7,9-28,30,32-38,40-41,44-52,55-59,62-69,71-89,91-96,98,100-107,109-115,117
+src/components/Sketchbook/cover/CoverSheet.ts
+  s_fbe4591a5a6ed8::t_e978eacada91c4 1-2,5,92,94-103,263,312,325
+src/components/Book/primitive/index.ts
+  s_fbe4591a5a6ed8::t_35ec8dd75609d1 24,685-690
+  s_fbe4591a5a6ed8::t_2c075d60ed01ba 567
+src/app/(main)/components/SketchbookCard/SketchbookAtRest.tsx
+  s_fbe4591a5a6ed8::t_2c87704e0cf697 21,26,34,65-66,71
+  s_fbe4591a5a6ed8::t_a1307519900977 5
+  s_fbe4591a5a6ed8::t_2db81f9f0fc964 59,67
+  s_fbe4591a5a6ed8::t_a197a93cb47764 3,6,8,10-18,20,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "c31603f95c67f431fbc72722b8bf3fd9692db497",
+  "prompts": {},
+  "sessions": {
+    "s_fbe4591a5a6ed8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83dcb6ae-4e26-41d7-afd0-98115846b0ae",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
