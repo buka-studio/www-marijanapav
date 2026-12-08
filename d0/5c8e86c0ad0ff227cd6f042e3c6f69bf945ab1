@@ -1,0 +1,13 @@
+src/components/Sketchbook/cover/pulp.ts
+  ai_agent 19-20,28
+src/components/Sketchbook/cover/tint.ts
+  ai_agent 13,22,110,122
+src/components/Sketchbook/cover/shaders/pieces/pulp-relief.frag
+  ai_agent 5,317
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "d05c8e86c0ad0ff227cd6f042e3c6f69bf945ab1",
+  "prompts": {}
+}
