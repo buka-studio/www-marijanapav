@@ -1,19 +1,21 @@
 import type { BookPaper } from '../paper';
 
-const LAID = ['--book-paper', '--book-paper-tile', '--book-paper-tile-size'] as const;
-
-function layPaper(pages: HTMLElement, paper: BookPaper) {
+// its ground, its tile and the tile's size, under --book-paper or another name
+function layPaper(el: HTMLElement, paper: BookPaper, as = '--book-paper') {
+  const ground = as;
+  const image = `${as}-tile`;
+  const size = `${as}-tile-size`;
   let late = false;
   const lift = () => {
-    pages.removeAttribute('data-paper');
-    for (const name of LAID) pages.style.removeProperty(name);
+    el.removeAttribute('data-paper');
+    for (const name of [ground, image, size]) el.style.removeProperty(name);
   };
   const stop = paper.tile((tile) => {
     if (!tile) return lift();
-    pages.style.setProperty('--book-paper', tile.ground);
-    pages.style.setProperty('--book-paper-tile', `url("${tile.image}")`);
-    pages.style.setProperty('--book-paper-tile-size', `${tile.size}px`);
-    pages.setAttribute('data-paper', late ? 'late' : '');
+    el.style.setProperty(ground, tile.ground);
+    el.style.setProperty(image, `url("${tile.image}")`);
+    el.style.setProperty(size, `${tile.size}px`);
+    el.setAttribute('data-paper', late ? 'late' : '');
   });
   late = true;
   return () => {

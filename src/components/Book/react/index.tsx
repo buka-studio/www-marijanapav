@@ -28,8 +28,8 @@ import {
   book,
   createBookController,
   LEAVES,
+  type BookBlockState,
   type BookOptions,
-  type BookPagesState,
   type BookPageState,
   type BookPose,
   type BookRenderer,
@@ -125,7 +125,7 @@ const none = () => undefined;
 
 function BookCanvas({ renderer, children }: { renderer: BookRenderer; children?: ReactNode }) {
   return usePart(
-    useHandle('BookPages'),
+    useHandle('BookBlock'),
     'canvas',
     { renderer },
     { content: 'drawable', children },
@@ -133,12 +133,12 @@ function BookCanvas({ renderer, children }: { renderer: BookRenderer; children?:
   );
 }
 
-type BookPagesProps = Omit<PartProps<'div', BookPagesState>, 'children'> & {
+type BookBlockProps = Omit<PartProps<'div', BookBlockState>, 'children'> & {
   children?: ReactNode;
 };
 
-function BookPages({ children, ...props }: BookPagesProps) {
-  const handle = useHandle('<BookPages>');
+function BookBlock({ children, ...props }: BookBlockProps) {
+  const handle = useHandle('<BookBlock>');
   const pages = pagesOf(children);
   const count = pages.length;
   const { renderer } = handle.state;
@@ -185,7 +185,7 @@ function BookPages({ children, ...props }: BookPagesProps) {
 
   return usePart(
     handle,
-    'pages',
+    'block',
     {},
     {
       ...props,
@@ -214,7 +214,7 @@ function BookPage({ hard, markable, children, render, ...props }: BookPageProps)
   const handle = useHandle('<BookPage>');
   const index = use(PageContext);
   const canvas = use(CanvasContext);
-  if (index < 0) throw new Error('<BookPage> must be a child of <BookPages>.');
+  if (index < 0) throw new Error('<BookPage> must be a child of <BookBlock>.');
   const id = useId();
 
   return usePart(
@@ -286,7 +286,7 @@ function BookHalf({ side, children }: { side: 'left' | 'right'; children?: React
   );
 }
 
-type BookBodyProps = Omit<PartProps<'div'>, 'children'> & {
+type BookCaseProps = Omit<PartProps<'div'>, 'children'> & {
   // what its boards wear, seen once it is turned over
   front?: ReactNode;
   back?: ReactNode;
@@ -294,10 +294,10 @@ type BookBodyProps = Omit<PartProps<'div'>, 'children'> & {
   children?: ReactNode;
 };
 
-function BookBody({ front, back, pose, children, ...props }: BookBodyProps) {
+function BookCase({ front, back, pose, children, ...props }: BookCaseProps) {
   return usePart(
-    useHandle('<BookBody>'),
-    'body',
+    useHandle('<BookCase>'),
+    'case',
     { pose },
     {
       ...props,
@@ -398,12 +398,12 @@ function BookRibbonMark({ children, ...props }: BookRibbonMarkProps) {
 
 export {
   Book,
-  BookBody,
+  BookCase,
   BookCoverSheet,
   BookNext,
   BookOverlay,
   BookPage,
-  BookPages,
+  BookBlock,
   BookPrevious,
   BookRibbon,
   BookRibbonMark,
@@ -412,11 +412,11 @@ export {
   createBookController,
 };
 export type {
-  BookBodyProps,
+  BookCaseProps,
   BookCoverSheetProps,
   BookOverlayProps,
   BookPageProps,
-  BookPagesProps,
+  BookBlockProps,
   BookProps,
   BookRibbonMarkProps,
   BookRibbonProps,
@@ -432,7 +432,7 @@ export type {
   BookmarkReason,
   BookOptions,
   BookPageState,
-  BookPagesState,
+  BookBlockState,
   BookPose,
   BookReason,
   BookRenderer,

@@ -3,7 +3,7 @@ import type { ChangeDetails, PrimitiveOptions } from '@ui-sdk/core';
 import { leafCount, turnedFor, turnLimit, type Columns, type TurnBack } from '../core';
 import type { BookPaper } from '../paper';
 import type { BookRenderer } from '../renderer';
-import type { BookPose } from './body';
+import type { BookPose } from './case';
 
 type BookReason =
   'next-press' | 'previous-press' | 'step-key' | 'drag' | 'item-press' | 'imperative';
@@ -64,7 +64,7 @@ type BookState = {
 };
 
 type BookRootState = { page: number; pages: number[]; pageCount: number | null; columns: Columns };
-type BookPagesState = { columns: Columns; renderer: BookRenderer | undefined };
+type BookBlockState = { columns: Columns; renderer: BookRenderer | undefined };
 type BookPageState = {
   index: number;
   side: 'left' | 'right' | undefined;
@@ -217,7 +217,7 @@ export type {
   BookmarkReason,
   BookOptions,
   BookPageState,
-  BookPagesState,
+  BookBlockState,
   BookReason,
   BookRibbonMarkState,
   BookRibbonState,

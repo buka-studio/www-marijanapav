@@ -4,10 +4,10 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import {
   Book,
-  BookBody,
+  BookBlock,
+  BookCase,
   BookOverlay,
   BookPage,
-  BookPages,
   BookRibbon,
   BookStage,
   type BookPose,
@@ -99,13 +99,13 @@ export default function Sketchbook({
       data-shut={shut ? '' : undefined}
     >
       <BookStage>
-        <BookBody
-          className="sketchbook-body"
+        <BookCase
+          className="sketchbook-case"
           pose={pose}
           front={!shut && <Cover look={look} late {...front} />}
           back={!shut && <Cover look={look} late {...back} />}
         >
-          <BookPages className="sketchbook-pages">
+          <BookBlock className="sketchbook-block">
             <BookPage hard className="sketchbook-cover">
               <Cover {...cover} {...front} />
             </BookPage>
@@ -113,7 +113,7 @@ export default function Sketchbook({
             <BookPage hard className="sketchbook-cover">
               <Cover {...cover} late={shut} {...back} />
             </BookPage>
-          </BookPages>
+          </BookBlock>
           {shut && (
             <BookOverlay>
               <span className="sketchbook-ring">
@@ -121,7 +121,7 @@ export default function Sketchbook({
               </span>
             </BookOverlay>
           )}
-        </BookBody>
+        </BookCase>
         {/* a new look comes with new colours: the ribbon takes its own again */}
         <BookRibbon key={changes} className="sketchbook-ribbon" />
       </BookStage>

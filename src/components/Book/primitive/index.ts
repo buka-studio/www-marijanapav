@@ -21,7 +21,7 @@ import {
   type Ribbon,
 } from '../core';
 import type { BookRenderer } from '../renderer';
-import { createBody, poseStyle, type BookPose } from './body';
+import { createCase, poseStyle, type BookPose } from './case';
 import { createEngine } from './engine';
 import { createGestures } from './gestures';
 import { createHost } from './host';
@@ -41,9 +41,9 @@ import {
   ribbonHere,
   within,
   type BookActions,
+  type BookBlockState,
   type BookController,
   type BookOptions,
-  type BookPagesState,
   type BookPageState,
   type BookReason,
   type BookRibbonMarkState,
@@ -81,7 +81,7 @@ function createBookController(): BookController {
 
 const stepAttrs = (disabled: boolean, id: string) => ({
   type: 'button',
-  'aria-controls': `${id}-pages`,
+  'aria-controls': `${id}-block`,
   'aria-disabled': disabled ? 'true' : undefined,
   'data-disabled': disabled ? '' : undefined,
 });
@@ -167,12 +167,12 @@ const book = /* @__PURE__ */ definePrimitive({
         : LEAVES;
     };
 
-    const body = createBody({ hard, redraw: () => draw() });
+    const boards = createCase({ hard, redraw: () => draw(), paper: () => state().paper });
 
     const draw = () => {
       const { turns } = scene;
       if (!turns) return;
-      body.draw(turns, state().columns);
+      boards.draw(turns, state().columns);
       if (!host.drawer) return;
       if (turns.active.length > 0) host.uncover();
       host.drawer.draw(turns, scene.aspect, ribbon.strip);
@@ -436,7 +436,7 @@ const book = /* @__PURE__ */ definePrimitive({
       scene,
       state,
       hard,
-      borne: body.bears,
+      borne: boards.bears,
       refresh: () => {
         ribbon.dress();
         draw();
@@ -479,7 +479,7 @@ const book = /* @__PURE__ */ definePrimitive({
       }
     };
 
-    const bindPages = (el: HTMLElement) => {
+    const bindBlock = (el: HTMLElement) => {
       scene.el = el;
       scene.turns = createTurns({ leafCount: 0, stiff: hard, maxActive: maxLeaves() });
       host.arrived();
@@ -541,7 +541,7 @@ const book = /* @__PURE__ */ definePrimitive({
       }
       if (development() && twice !== undefined && twice !== doubled) {
         console.error(
-          `book: two pages have the same place, page ${twice + 1}. Each <BookPage> must be a child of <BookPages> in its own right: a component that renders several gives them all one place.`,
+          `book: two pages have the same place, page ${twice + 1}. Each <BookPage> must be a child of <BookBlock> in its own right: a component that renders several gives them all one place.`,
         );
       }
       doubled = twice;
@@ -572,7 +572,7 @@ const book = /* @__PURE__ */ definePrimitive({
       getBookmark: () => state().bookmark,
       getLie: lie,
       isTurning: () => state().turning,
-      setPose: body.pose,
+      setPose: boards.pose,
       canGoPrevious: () => canTurn(state(), -1),
       canGoNext: () => canTurn(state(), 1),
       subscribe: (listener: () => void) => {
@@ -584,10 +584,10 @@ const book = /* @__PURE__ */ definePrimitive({
       setBookmark,
       goToBookmark,
       internal: {
-        bindPages,
+        bindBlock,
         bindPage,
-        bindBody: (el: HTMLElement) => {
-          const unbound = body.bind(el);
+        bindCase: (el: HTMLElement) => {
+          const unbound = boards.bind(el);
           draw();
           return unbound;
         },
@@ -630,7 +630,7 @@ const book = /* @__PURE__ */ definePrimitive({
             said !== undefined && said !== pageCount ? `${said}/${pageCount}` : undefined;
           if (development() && wrong !== undefined && wrong !== miscounted) {
             console.error(
-              `book: pageCount is ${said}, but <BookPages> holds ${pageCount} pages. The server's HTML was made for ${said}.`,
+              `book: pageCount is ${said}, but <BookBlock> holds ${pageCount} pages. The server's HTML was made for ${said}.`,
             );
           }
           miscounted = wrong;
@@ -682,15 +682,15 @@ const book = /* @__PURE__ */ definePrimitive({
       bind: (el) => prepareAnnouncements(el.ownerDocument),
     }),
     stage: slot({}),
-    body: slot<{ pose?: BookPose }>({
+    case: slot<{ pose?: BookPose }>({
       props: { pose: 'value' },
       attrs: (_state, { props }) => ({
         'data-aloft': props.pose ? '' : undefined,
         style: props.pose ? css(poseStyle(props.pose)) : undefined,
       }),
-      bind: (el, { api }) => api.internal.bindBody(el),
+      bind: (el, { api }) => api.internal.bindCase(el),
     }),
-    pages: slot<{}, BookPagesState>({
+    block: slot<{}, BookBlockState>({
       role: 'group',
       keys: ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'],
       state: (state) => ({
@@ -699,7 +699,7 @@ const book = /* @__PURE__ */ definePrimitive({
       }),
       direct: direct(['data-columns']),
       attrs: (state, { id }) => ({
-        id: `${id}-pages`,
+        id: `${id}-block`,
         tabindex: '0',
         'data-columns': String(state.columns),
       }),
@@ -714,7 +714,7 @@ const book = /* @__PURE__ */ definePrimitive({
         pointermove: (event, { api }) => api.internal.hover(event as PointerEvent),
         pointerleave: (event, { api }) => api.internal.leave(event as PointerEvent),
       },
-      bind: (el, { api }) => api.internal.bindPages(el),
+      bind: (el, { api }) => api.internal.bindBlock(el),
     }),
     canvas: slot<{ renderer?: BookRenderer }>({
       props: { renderer: 'value' },
@@ -773,7 +773,7 @@ const book = /* @__PURE__ */ definePrimitive({
         return {
           type: 'button',
           'aria-label': state.labels.ribbon(gap === null ? undefined : placeAt(gap, state)),
-          'aria-controls': `${id}-pages`,
+          'aria-controls': `${id}-block`,
           'aria-disabled': here || gap === null ? 'true' : undefined,
           'data-here': here ? '' : undefined,
           'data-side':
@@ -797,7 +797,7 @@ const book = /* @__PURE__ */ definePrimitive({
         const closed = closedOf(state) !== undefined;
         return {
           type: 'button',
-          'aria-controls': `${id}-pages`,
+          'aria-controls': `${id}-block`,
           'aria-disabled': marked || closed ? 'true' : undefined,
           'data-disabled': marked || closed ? '' : undefined,
           'data-marked': marked ? '' : undefined,
@@ -824,7 +824,7 @@ export type {
   BookmarkReason,
   BookOptions,
   BookPageState,
-  BookPagesState,
+  BookBlockState,
   BookReason,
   BookRibbonMarkState,
   BookRibbonState,
@@ -834,6 +834,6 @@ export type {
   MarkDetails,
   StepDetails,
 } from './state';
-export type { BookPose } from './body';
+export type { BookPose } from './case';
 export type { Columns, TurnBack } from '../core';
 export type { BookRenderer } from '../renderer';

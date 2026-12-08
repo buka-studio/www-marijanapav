@@ -113,7 +113,7 @@ function createRibbonKeeper({ scene, state, locate, wake, peeking, onDestroy }: 
       el = button;
       ribbon ??= make?.();
       if (development() && !button.closest('[data-slot="book-stage"]')) {
-        console.error('book: <BookRibbon> must be inside a <BookStage>, after its <BookPages>.');
+        console.error('book: <BookRibbon> must be inside a <BookStage>, after its <BookBlock>.');
       }
       dress();
       settle();

@@ -226,7 +226,7 @@
   pointer-events: none;
 }
 
-.sketchbook-card-flyer .sketchbook-pages:focus-visible {
+.sketchbook-card-flyer .sketchbook-block:focus-visible {
   outline: none;
 }
 

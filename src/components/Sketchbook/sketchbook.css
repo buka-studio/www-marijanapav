@@ -40,7 +40,7 @@
   }
 }
 
-.sketchbook-body {
+.sketchbook-case {
   --book-board: var(--sketchbook-board);
   --book-block: #ebe8dc;
   --book-block-line: #d3cfc0;

@@ -1,8 +1,11 @@
 import type { Columns, Turns } from '../core';
+import { layPaper } from '../dom/paper';
+import type { BookPaper } from '../paper';
 
-interface BodyOptions {
+interface CaseOptions {
   hard(leaf: number): boolean;
   redraw(): void;
+  paper(): BookPaper | undefined;
 }
 
 type Side = 'left' | 'right';
@@ -28,7 +31,7 @@ interface Half {
 
 const SIDES: readonly Side[] = ['left', 'right'];
 
-function createBody({ hard, redraw }: BodyOptions) {
+function createCase({ hard, redraw, paper }: CaseOptions) {
   let el: HTMLElement | undefined;
   const halves = new Map<Side, HTMLElement>();
   const written = new Map<Side, string>();
@@ -84,20 +87,24 @@ function createBody({ hard, redraw }: BodyOptions) {
     }
   }
 
-  function bind(body: HTMLElement) {
-    el = body;
+  function bind(bound: HTMLElement) {
+    el = bound;
     for (const side of SIDES) {
-      const half = body.querySelector<HTMLElement>(
+      const half = bound.querySelector<HTMLElement>(
         `:scope > [data-name="book-half"][data-side="${side}"]`,
       );
       if (half) halves.set(side, half);
     }
     // taking off or landing mid-swing, the cover changes hands within the frame
     const watch = new MutationObserver(redraw);
-    watch.observe(body, { attributes: true, attributeFilter: ['data-aloft'] });
+    watch.observe(bound, { attributes: true, attributeFilter: ['data-aloft'] });
+    // the inside of its covers is pasted with the pages' paper
+    const lining = paper();
+    const unlined = lining && layPaper(bound, lining, '--book-lining');
     return () => {
       watch.disconnect();
-      if (el !== body) return;
+      unlined?.();
+      if (el !== bound) return;
       el = undefined;
       halves.clear();
       written.clear();
@@ -105,7 +112,7 @@ function createBody({ hard, redraw }: BodyOptions) {
     };
   }
 
-  // in the air a swinging cover is the body's own, hinged in space: the pages leave it out
+  // in the air a swinging cover is the case's own, hinged in space: the pages leave it out
   const bears = (leaf: number) => borne.has(leaf);
 
   function pose(next: BookPose | null) {
@@ -122,5 +129,5 @@ function createBody({ hard, redraw }: BodyOptions) {
   return { draw, bind, bears, pose };
 }
 
-export { createBody, poseStyle };
+export { createCase, poseStyle };
 export type { BookPose };
