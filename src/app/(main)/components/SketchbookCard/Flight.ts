@@ -1,4 +1,4 @@
-import { clamp, inOutCubic, inOutSine } from './easing';
+import { clamp, inOutCubic, inOutSine, promptInOutCubic } from './easing';
 
 const FLIGHT = 950;
 const OPENS = 470;
@@ -159,7 +159,7 @@ export default class Flight {
   private round() {
     const progress = this.progress();
 
-    return inOutCubic(this.heading === 1 ? clamp(progress / SPINS) : progress);
+    return this.heading === 1 ? promptInOutCubic(clamp(progress / SPINS)) : inOutCubic(progress);
   }
 
   private angle() {
