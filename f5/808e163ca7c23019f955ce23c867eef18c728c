@@ -1,0 +1,11 @@
+src/app/(main)/components/SketchbookCard/Flight.ts
+  ai_agent 1,162
+src/app/(main)/components/SketchbookCard/easing.ts
+  ai_agent 4-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "f5808e163ca7c23019f955ce23c867eef18c728c",
+  "prompts": {}
+}
