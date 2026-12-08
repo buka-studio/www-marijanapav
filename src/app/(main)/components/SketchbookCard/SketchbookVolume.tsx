@@ -6,7 +6,7 @@ import { Sketchbook, SketchbookPage, type SketchbookProps } from '~/src/componen
 import useSearchParam from '~/src/hooks/useSearchParam';
 import useThemedPulp from '~/src/hooks/useThemedPulp';
 
-import { sketches } from './pages';
+import { blankPages, sketches } from './pages';
 import SketchbookOwner from './SketchbookOwner';
 import SketchbookPocket from './SketchbookPocket';
 
@@ -60,6 +60,9 @@ export default function SketchbookVolume({ shut, ...props }: SketchbookVolumePro
             />
           )}
         </SketchbookPage>
+      ))}
+      {Array.from({ length: blankPages }, (_, index) => (
+        <SketchbookPage key={`blank-${index}`} />
       ))}
       <SketchbookPage />
       <SketchbookPage markable={false}>{!shut && <SketchbookPocket />}</SketchbookPage>
