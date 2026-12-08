@@ -4,9 +4,7 @@ import passVertex from '../pass.vert';
 import board from './shaders/pieces/board.frag';
 import colour from './shaders/pieces/colour.frag';
 import layers from './shaders/pieces/layers.frag';
-import noise from './shaders/pieces/noise.frag';
 import packed from './shaders/pieces/packed.frag';
-import shine from './shaders/pieces/shine.frag';
 import unpacked from './shaders/pieces/unpacked.frag';
 import reliefFragment from './shaders/relief.frag';
 
@@ -17,7 +15,7 @@ export type Material = { name: string; relief: Pass; light: Pass };
 
 export const VERTEX = passVertex;
 
-export const pieces = { board, colour, layers, noise, packed, shine, unpacked };
+export const pieces = { board, colour, layers, packed, unpacked };
 
 export const reliefPass = (name: string, relief: string): Pass => ({
   name: `${name} relief`,

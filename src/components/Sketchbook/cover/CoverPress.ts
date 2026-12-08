@@ -13,7 +13,6 @@ export type Order = {
   light: Light;
   stamp?: HTMLCanvasElement;
   lettered: number;
-  turn: number;
 };
 
 export type Coat = { to: WebGLTexture; progress: number };
@@ -95,8 +94,7 @@ export default class CoverPress {
       known.stamp === order.stamp &&
       known.lettered === order.lettered &&
       known.width === width &&
-      known.height === height &&
-      known.turn === order.turn;
+      known.height === height;
     if (!same && !this.bake(gl, order)) return undefined;
 
     const program = this.linked(order.look.material.light);
@@ -297,7 +295,6 @@ export default class CoverPress {
     gl.uniform1i(this.at(program, 'uStamp'), 0);
     gl.uniform2f(this.at(program, 'uGrid'), width, height);
     gl.uniform1f(this.at(program, 'uTall'), height / width);
-    gl.uniform1f(this.at(program, 'uTurn'), order.turn);
     for (const [name, value] of Object.entries(seeded(order.look.dials))) {
       const dial = this.at(program, `u${name[0]!.toUpperCase()}${name.slice(1)}`);
       if (!dial) continue;

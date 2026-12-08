@@ -14,7 +14,7 @@ export type Dress = {
   late?: boolean;
 };
 
-// a finished picture is its look and its cut: size, corner and lettering
+// a finished picture is its look and its cut: size and lettering
 type Print = { look: CoverLook; cut: string };
 // a first wash waits, unstarted, until its sheet is in view
 type Wash = { to: WebGLTexture; started?: number; print: Print };
@@ -55,7 +55,6 @@ export default class CoverSheet {
   private shone: Light = HOME;
   private grid = { width: 0, height: 0 };
   private page = { left: 0, top: 0, width: 0, height: 0 };
-  private turn = 0;
   private painted = false;
   private arrived = false;
   private printed?: Print;
@@ -160,7 +159,6 @@ export default class CoverSheet {
       width: width - left - past(style.right),
       height: height - top - past(style.bottom),
     };
-    this.turn = (Number.parseFloat(style.borderTopRightRadius) || 0) / inlineSize;
     canvas.width = width;
     canvas.height = height;
     this.lettering.fade();
@@ -192,7 +190,7 @@ export default class CoverSheet {
     if (!canvas || !pen || !dressed || width === 0 || height === 0) return;
     const { look, reveal = revealDefaults, late } = dressed;
     this.lettering.write(canvas, dressed.label, this.grid, this.page);
-    const print = { look, cut: `${width}x${height} ${this.turn} ${this.lettering.set}` };
+    const print = { look, cut: `${width}x${height} ${this.lettering.set}` };
 
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const shown = (canvas.checkVisibility?.({ visibilityProperty: true }) ?? true) && !late;
@@ -226,7 +224,6 @@ export default class CoverSheet {
       light: this.light,
       stamp: this.lettering.stamp,
       lettered: this.lettering.version,
-      turn: this.turn,
     };
     const sheet = sweeps ? press.sheet(width, height) : undefined;
     const to = press.paint(order, sheet);

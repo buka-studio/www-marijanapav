@@ -8,9 +8,6 @@ layout(location = 0) out vec4 leaned;
 layout(location = 1) out vec4 marked;
 layout(location = 2) out vec4 toned;
 
-uniform float uEdge;
-uniform float uTurn;
-
 struct Relief {
   vec2 slope;
   vec4 marks;
@@ -25,7 +22,6 @@ struct Relief {
 const float WALL = 1.0;
 const float PILLOW = 0.05;
 const float SPREAD = 4.0;
-const float EDGE_WIDTH = 0.012;
 const vec2 RING[8] = vec2[8](
   vec2(1.0, 0.0),
   vec2(0.7071, 0.7071),
@@ -36,26 +32,6 @@ const vec2 RING[8] = vec2[8](
   vec2(0.0, -1.0),
   vec2(0.7071, -0.7071)
 );
-
-// x: how far inside the outline the page rounds, yz: the way out of it
-vec3 edgeAt(vec2 at) {
-  vec2 past = vec2(at.x - (1.0 - uTurn), abs(at.y - 0.5 * uTall) - (0.5 * uTall - uTurn));
-  float inside;
-  vec2 toward;
-  if (past.x > 0.0 && past.y > 0.0) {
-    float away = length(past);
-    inside = uTurn - away;
-    toward = past / away;
-  } else if (past.x > past.y) {
-    inside = uTurn - past.x;
-    toward = vec2(1.0, 0.0);
-  } else {
-    inside = uTurn - past.y;
-    toward = vec2(0.0, 1.0);
-  }
-  toward.y *= sign(at.y - 0.5 * uTall);
-  return vec3(inside, toward);
-}
 
 void main() {
   vec2 at = vec2(vAt.x, vAt.y * uTall);
@@ -86,9 +62,6 @@ void main() {
 
   Relief relief = reliefAt(at, sunk * min(uDeboss * 2.0, 1.0));
   vec2 slope = relief.slope - uDeboss * (WALL * 0.25 * wall + PILLOW * dent);
-  vec3 edge = edgeAt(at);
-  float roll = 1.0 - clamp(edge.x / EDGE_WIDTH, 0.0, 1.0);
-  slope += uEdge * roll * roll * edge.yz;
 
   leaned = vec4(halved(slope.x), halved(slope.y));
   marked = relief.marks;

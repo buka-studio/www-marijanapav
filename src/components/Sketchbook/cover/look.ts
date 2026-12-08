@@ -34,7 +34,7 @@ export function lookOf(material: Material, dials: CoverDials): CoverLook {
 }
 
 // the flat colour of its sheet, and of what is pressed into that
-export const sheetOf = ({ dials }: CoverLook) => String(dials.colour ?? dials.board ?? '#888');
+export const sheetOf = ({ dials }: CoverLook) => String(dials.colour ?? '#888');
 export const inkOf = ({ dials }: CoverLook) => String(dials.inkColour ?? '#000');
 
 const single = Math.fround;

@@ -10,7 +10,7 @@ import {
 
 const GREY = '#1e1e1e';
 
-export function readTheme(): Theme {
+function readTheme(): Theme {
   const root = document.documentElement;
   const accent = getComputedStyle(root).getPropertyValue('--theme-1').trim();
 
