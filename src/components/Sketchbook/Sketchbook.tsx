@@ -13,7 +13,7 @@ import {
   type BookPose,
   type BookProps,
 } from '~/src/components/Book';
-import { curl as curled } from '~/src/components/Book/curl';
+import { curl } from '~/src/components/Book/curl';
 import { cn } from '~/src/util';
 
 import { bare, Cover, sheetOf, srgb, type CoverLabel, type CoverLook } from './cover';
@@ -49,8 +49,6 @@ type SketchbookProps = Omit<BookProps, 'children' | 'renderer' | 'paper'> & {
   back?: SketchbookCover;
   // what its covers are made of: bare until it is given, and a new one is washed in over the last
   look?: CoverLook;
-  // false: plain folding pages
-  curl?: boolean;
   // arrives finished: its covers are not washed in
   dry?: boolean;
   // lies shut for show and is never opened: a picture of its front, with an outline to light
@@ -65,7 +63,6 @@ export default function Sketchbook({
   front,
   back,
   look,
-  curl = true,
   dry,
   shut,
   pose,
@@ -86,7 +83,7 @@ export default function Sketchbook({
       drag={shut ? false : drag}
       inert={shut}
       aria-hidden={shut}
-      renderer={curl ? curled : undefined}
+      renderer={curl}
       paper={paper}
       className={cn('sketchbook', className)}
       style={

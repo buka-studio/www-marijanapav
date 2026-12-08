@@ -3,7 +3,6 @@
 import Image from 'next/image';
 
 import { Sketchbook, SketchbookPage, type SketchbookProps } from '~/src/components/Sketchbook';
-import useSearchParam from '~/src/hooks/useSearchParam';
 import useThemedPulp from '~/src/hooks/useThemedPulp';
 
 import { blankPages, sketches } from './pages';
@@ -23,15 +22,13 @@ const spineEdge = { left: 'object-right', right: 'object-left' };
 
 type SketchbookVolumeProps = Omit<
   SketchbookProps,
-  'front' | 'back' | 'look' | 'curl' | 'layout' | 'children'
+  'front' | 'back' | 'look' | 'layout' | 'children'
 >;
 
 // the site's own sketchbook: its covers, its pages, in the site's theme.
 // shut, nobody sees inside: its pages are left empty
 export default function SketchbookVolume({ shut, ...props }: SketchbookVolumeProps) {
   const look = useThemedPulp();
-  // ?curl=false: plain folding pages, for testing
-  const curl = useSearchParam('curl') !== 'false';
 
   return (
     <Sketchbook
@@ -40,7 +37,6 @@ export default function SketchbookVolume({ shut, ...props }: SketchbookVolumePro
       front={front}
       back={back}
       look={look}
-      curl={curl}
       shut={shut}
       {...props}
     >
