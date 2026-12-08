@@ -19,14 +19,17 @@ type Print = { look: CoverLook; cut: string };
 // a first wash waits, unstarted, until its sheet is in view
 type Wash = { to: WebGLTexture; started?: number; print: Print };
 // washes still coming in, oldest first, each over the ones before it,
-// and those over what was there: nothing, on a bare sheet
-type Wet = { washes: Wash[]; under?: WebGLTexture; epoch: number };
+// and those over what was there: nothing, on a bare sheet.
+// their time is their own, moved on by shown frames only: a stalled page uses none of a wash up
+type Wet = { washes: Wash[]; under?: WebGLTexture; epoch: number; time: number; shown?: number };
 
 const MOST_DENSE = 2;
 const TALLEST = 1536;
 const HOME: Light = { x: -0.5, y: -0.65 };
 const UNSEEN = 0.015;
 const IN_VIEW = 0.2;
+// a frame held longer counts as this long
+const LONGEST_FRAME = 50;
 
 const hung = new Set<CoverSheet>();
 
@@ -127,9 +130,10 @@ export default class CoverSheet {
     this.inView = entries.at(-1)!.isIntersecting;
     // seen before its idle turn came: it is painted now
     if (this.inView && this.unwait && !this.dressed?.late) this.paint(false);
-    const waiting = this.wet?.washes[0];
-    if (!this.inView || !waiting || waiting.started !== undefined) return;
-    waiting.started = performance.now();
+    const wet = this.wet;
+    const waiting = wet?.washes[0];
+    if (!this.inView || !wet || !waiting || waiting.started !== undefined) return;
+    waiting.started = wet.time;
     this.frame = requestAnimationFrame(this.step);
   };
 
@@ -239,14 +243,15 @@ export default class CoverSheet {
       return;
     }
     this.printed = undefined;
-    const now = performance.now();
-    const wash = { to, started: this.inView ? now : undefined, print };
-    if (wet) wet.washes.push(wash);
-    else {
-      const under = arriving ? undefined : press.sheet(width, height, canvas);
-      this.wet = { washes: [wash], under, epoch: press.epoch };
-    }
-    this.step(now);
+    const soaked: Wet = wet ?? {
+      washes: [],
+      under: arriving ? undefined : press.sheet(width, height, canvas),
+      epoch: press.epoch,
+      time: 0,
+    };
+    soaked.washes.push({ to, started: this.inView ? soaked.time : undefined, print });
+    this.wet = soaked;
+    this.step(performance.now());
   }
 
   private show(print: Print) {
@@ -278,8 +283,12 @@ export default class CoverSheet {
     const { width, height } = this.grid;
     const reveal = dressed.reveal ?? revealDefaults;
     const { washes } = wet;
+    if (wet.shown !== undefined) {
+      wet.time += Math.min(Math.max(0, now - wet.shown), LONGEST_FRAME);
+    }
+    wet.shown = now;
     const share = ({ started }: Wash) =>
-      started === undefined ? 0 : (now - started) / reveal.duration;
+      started === undefined ? 0 : (wet.time - started) / reveal.duration;
     // one that is over, or one too many, is what the rest come in over
     while (washes.length > 1 && (share(washes[0]!) >= 1 || washes.length > MOST_WET)) {
       press.drop(wet.under, wet.epoch);
@@ -291,7 +300,10 @@ export default class CoverSheet {
     }));
     press.show(pen, { coats, under: wet.under, width, height, reveal });
     const last = washes.at(-1)!;
-    if (last.started === undefined) return;
+    if (last.started === undefined) {
+      wet.shown = undefined;
+      return;
+    }
     this.painted = true;
     this.arrived = true;
     if (share(last) < 1) {
