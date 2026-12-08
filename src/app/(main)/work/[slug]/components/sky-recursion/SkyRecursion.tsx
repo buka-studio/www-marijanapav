@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { CLOUDS, RECURSION, VERTEX } from './shaders';
-
+import cloudsFragment from './Clouds.frag';
+import recursionFragment from './Recursion.frag';
+import vertex from './SkyRecursion.vert';
 
 const AUTO_MAX = 0.7;
 const AUTO_SPEED = 0.06;
@@ -50,7 +51,10 @@ function lightThemeBackdrop(): RGB | null {
   inner.style.background = 'var(--panel-overlay)';
   probe.appendChild(inner);
   document.body.appendChild(probe);
-  const c = composite(getComputedStyle(probe).backgroundColor, getComputedStyle(inner).backgroundColor);
+  const c = composite(
+    getComputedStyle(probe).backgroundColor,
+    getComputedStyle(inner).backgroundColor,
+  );
   probe.remove();
   return c;
 }
@@ -72,12 +76,13 @@ function makePanel(canvas: HTMLCanvasElement, theme: number): Panel {
     const sh = gl.createShader(type)!;
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) ?? '');
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS))
+      throw new Error(gl.getShaderInfoLog(sh) ?? '');
     return sh;
   };
   const program = (fs: string) => {
     const p = gl.createProgram()!;
-    gl.attachShader(p, compile(gl.VERTEX_SHADER, VERTEX));
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vertex));
     gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(p, 0, 'aPos');
     gl.linkProgram(p);
@@ -97,8 +102,8 @@ function makePanel(canvas: HTMLCanvasElement, theme: number): Panel {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  const clouds = program(CLOUDS);
-  const recur = program(RECURSION);
+  const clouds = program(cloudsFragment);
+  const recur = program(recursionFragment);
   const tex = gl.createTexture();
   const fbo = gl.createFramebuffer();
   let tw = 0;
