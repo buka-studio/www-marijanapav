@@ -1,0 +1,42 @@
+src/components/Book/primitive/case.ts
+  s_fbe4591a5a6ed8::t_045ca174088ed1 2-3,8,34,101-103,106
+  s_fbe4591a5a6ed8::t_15660e1eefb454 5,90-91,93,100,107,115,132
+src/components/Book/react/index.tsx
+  s_fbe4591a5a6ed8::t_15660e1eefb454 31,128,136,140-141,188,217,289,297,299-300,401,406,415,419,435
+src/components/Book/styles.css
+  s_fbe4591a5a6ed8::t_15660e1eefb454 115,124,129,141,151,163-164,185,241,252,465,469,473,478,482,486,501,505,509,514,524,530,536,541,546,552,601,624,781,818,828,834,838,842,846,850,854,859,1008,1012,1019,1023,1028,1033,1041,1055,1073,1092,1099,1102,1108,1138,1144,1151,1154,1162,1170,1178,1202,1207,1210,1227,1244,1320,1324,1376,1432,1441,1446,1452,1459,1469
+  s_fbe4591a5a6ed8::t_045ca174088ed1 284-285
+src/app/(main)/components/SketchbookCard/SketchbookCard.css
+  s_fbe4591a5a6ed8::t_15660e1eefb454 229
+src/components/Book/primitive/state.ts
+  s_fbe4591a5a6ed8::t_15660e1eefb454 6,67,220
+src/components/Book/dom/paper.ts
+  s_fbe4591a5a6ed8::t_045ca174088ed1 3-7,10-11,15-18
+src/components/Sketchbook/Sketchbook.tsx
+  s_fbe4591a5a6ed8::t_15660e1eefb454 8,102-103,108,116,124
+  s_fbe4591a5a6ed8::t_4ffd95e2d22280 7
+src/components/Book/primitive/index.ts
+  s_fbe4591a5a6ed8::t_4ffd95e2d22280 44
+  s_fbe4591a5a6ed8::t_045ca174088ed1 170
+  s_fbe4591a5a6ed8::t_15660e1eefb454 24,84,175,439,482,544,575,587,589-590,633,685,691,693,702,717,776,800,827,837
+src/components/Sketchbook/sketchbook.css
+  s_fbe4591a5a6ed8::t_15660e1eefb454 43
+src/components/Book/primitive/ribbon.ts
+  s_fbe4591a5a6ed8::t_15660e1eefb454 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "9864fe371fbf6b638ba365e2bb68f569be5e5650",
+  "prompts": {},
+  "sessions": {
+    "s_fbe4591a5a6ed8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83dcb6ae-4e26-41d7-afd0-98115846b0ae",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
