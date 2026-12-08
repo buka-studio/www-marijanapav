@@ -2,6 +2,7 @@
 uniform vec3 uColour;
 uniform vec3 uSpeckColour;
 uniform vec3 uFleckColour;
+uniform vec3 uPaleStrandColour;
 uniform float uUnits;
 uniform float uSeedAcross;
 uniform float uSeedDown;
@@ -313,7 +314,7 @@ Relief reliefAt(vec2 at, float flat_) {
   vec3 veil = 0.93 * mix(col, vec3(dot(col, LUMA)), 0.45);
   col = mix(col, mix(bit, veil, 0.6 * specks.bury), specks.cover);
   vec3 dark = mix(mix(uSpeckColour, uFleckColour, strand.tone), col, 0.25);
-  col = mix(col, strand.pale > 0.5 ? mix(col, vec3(1.0), 0.6) : dark, strand.cover * (1.0 - uFaintStrands));
+  col = mix(col, strand.pale > 0.5 ? mix(col, uPaleStrandColour, 0.6) : dark, strand.cover * (1.0 - uFaintStrands));
 
   float grainy = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   vec3 fixed_ = floor(clamp(col, 0.0, 1.0) * 255.0 + 0.5 + 0.98 * (grainy - 0.5));

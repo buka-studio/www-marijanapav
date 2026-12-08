@@ -16,6 +16,8 @@ export type PulpTones = {
   colour: string;
   speckColour: string;
   fleckColour: string;
+  // what its pale hairs are lightened towards
+  paleStrandColour: string;
   inkColour: string;
 };
 
@@ -23,6 +25,7 @@ export const pulpTones: PulpTones = {
   colour: '#d8cfc5',
   speckColour: '#3b2c22',
   fleckColour: '#a8763f',
+  paleStrandColour: '#ffffff',
   inkColour: '#8a8076',
 };
 

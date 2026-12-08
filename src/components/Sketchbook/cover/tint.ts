@@ -10,6 +10,7 @@ export type Tint = {
   neutral: number;
   darkSheet: number;
   darkSpecks: number;
+  darkStrands: number;
 };
 
 export const tintDefaults: Tint = {
@@ -18,6 +19,7 @@ export const tintDefaults: Tint = {
   neutral: 0.3,
   darkSheet: 0.3,
   darkSpecks: 0.3,
+  darkStrands: 0.4,
 };
 
 type Lch = { l: number; c: number; h: number };
@@ -105,6 +107,7 @@ export function themed(base: PulpTones, theme: Theme, tint: Tint = tintDefaults)
       colour: turned(base.colour),
       speckColour: turned(base.speckColour),
       fleckColour: turned(base.fleckColour),
+      paleStrandColour: base.paleStrandColour,
       inkColour: turned(base.inkColour),
     };
   }
@@ -116,6 +119,7 @@ export function themed(base: PulpTones, theme: Theme, tint: Tint = tintDefaults)
       base.fleckColour,
       (fleck) => night + tint.darkSpecks + 0.5 * (fleck.l - 0.4),
     ),
+    paleStrandColour: turned(base.paleStrandColour, () => night + tint.darkStrands),
     inkColour: turned(base.inkColour, (ink) => (night * ink.l) / sheet.l),
   };
 }
