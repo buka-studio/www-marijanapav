@@ -60,8 +60,6 @@ interface Picture {
 interface Look {
   depth: number;
   reach: number;
-  cloth: number;
-  leather: number;
   sheen: number;
   foil: number;
   deboss: number;
@@ -78,8 +76,6 @@ const BRIGHT = 1.15;
 const LAMP = 0.7;
 const GLIDE = 70;
 const ROAM = 1.5;
-const THREAD = 3.2;
-const THREADS = [70, 190] as const;
 const TOOTH = 1.5;
 const RAISED = 1.6;
 const TABLE = 0.09;
@@ -258,7 +254,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     ] as const;
     const eye: Vec3 = [0, h / 2, EYE];
     const light = lamp ?? home();
-    const threads = Math.min(THREADS[1], Math.max(THREADS[0], width / THREAD));
     const styled = getComputedStyle(canvas);
     const grain = Math.min(
       1,
@@ -370,13 +365,10 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform3fv(cover.room, LIGHT);
       gl.uniform3fv(cover.lamp, light);
       gl.uniform3fv(cover.eyeAt, eye);
-      gl.uniform1f(cover.cloth, look.cloth);
-      gl.uniform1f(cover.leather, look.leather);
       gl.uniform1f(cover.sheen, look.sheen);
       gl.uniform1f(cover.foil, held ? look.foil : 0);
       gl.uniform1f(cover.deboss, held ? look.deboss : 0);
       gl.uniform1f(cover.bled, held ? look.bled : 0);
-      gl.uniform1f(cover.threads, threads);
       gl.uniform1i(cover.shape, at.shape);
       gl.uniform1f(cover.reach, look.reach);
       gl.uniform1f(cover.deep, Math.min(1, look.depth / 0.02));
@@ -880,13 +872,10 @@ function createCoverProgram(gl: WebGL2RenderingContext) {
     room: at('uRoom'),
     lamp: at('uLamp'),
     eyeAt: at('uEyeAt'),
-    cloth: at('uCloth'),
-    leather: at('uLeather'),
     sheen: at('uSheen'),
     foil: at('uFoil'),
     deboss: at('uDeboss'),
     bled: at('uBled'),
-    threads: at('uThreads'),
     shape: at('uShape'),
     reach: at('uReach'),
     deep: at('uDeep'),
@@ -981,8 +970,6 @@ function readLook(el: HTMLElement | undefined, bleed: { x: number; y: number }):
     return {
       depth: 0,
       reach: 0,
-      cloth: 0,
-      leather: 0,
       sheen: 0,
       foil: 0,
       deboss: 0,
@@ -999,8 +986,6 @@ function readLook(el: HTMLElement | undefined, bleed: { x: number; y: number }):
   return {
     depth: read('--book-cover-depth', 0.1),
     reach: read('--book-cover-overhang', Math.min(bleed.x, bleed.y) * 0.6),
-    cloth: read('--book-cover-cloth', 1),
-    leather: read('--book-cover-leather', 1),
     sheen: read('--book-cover-sheen', 1),
     foil: read('--book-cover-foil', 1),
     deboss: read('--book-cover-deboss', 1),

@@ -75,8 +75,6 @@
     --book-eye: 3.2;
     --book-block: color-mix(in oklab, var(--book-paper) 94%, black);
     --book-block-line: color-mix(in oklab, var(--book-paper) 84%, black);
-    --book-cover-cloth: 0;
-    --book-cover-leather: 0;
     --book-cover-sheen: 0;
     --book-cover-foil: 0;
     --book-cover-deboss: 0;
@@ -93,11 +91,7 @@
     --book-ribbon-slant: 0.0144;
     --book-verso: 0;
     --book-show-through: 0.1;
-    --book-cover-leather-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cfilter id='f' filterUnits='userSpaceOnUse' x='-8' y='-8' width='336' height='336' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='turbulence' baseFrequency='.16' numOctaves='2' seed='4' stitchTiles='stitch' width='320' height='320' x='0' y='0'/%3E%3CfeTile/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff' result='lit'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.9 0 0 0 -0.779' result='light'/%3E%3CfeColorMatrix in='lit' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 0 0 0 0.779'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='light'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect x='-8' y='-8' width='336' height='336' filter='url(%23f)'/%3E%3C/svg%3E");
-    --book-cover-cloth-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='f' filterUnits='userSpaceOnUse' x='-8' y='-8' width='256' height='256' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .55' numOctaves='2' seed='3' stitchTiles='stitch' width='240' height='240' x='0' y='0' result='warp'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .02' numOctaves='2' seed='8' stitchTiles='stitch' width='240' height='240' x='0' y='0'/%3E%3CfeBlend in2='warp' mode='lighten'/%3E%3CfeTile/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff' result='lit'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.8 0 0 0 -0.693' result='light'/%3E%3CfeColorMatrix in='lit' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 0 0 0 0.693'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='light'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect x='-8' y='-8' width='256' height='256' filter='url(%23f)'/%3E%3C/svg%3E");
     --book-paper-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cfilter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='320' height='320' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='2' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.7' result='light'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 .7'/%3E%3CfeMerge%3E%3CfeMergeNode/%3E%3CfeMergeNode in='light'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect x='0' y='0' width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
-    --book-cover-leather-size: 30cqw;
-    --book-cover-cloth-size: 24cqw;
     --book-paper-grain-size: 32cqw;
 
     container: book / inline-size;
@@ -106,8 +100,6 @@
 
   @supports (width: round(1px, 1px)) {
     [data-slot='book'] {
-      --book-cover-leather-size: round(30cqw, 1px);
-      --book-cover-cloth-size: round(24cqw, 1px);
       --book-paper-grain-size: round(32cqw, 1px);
     }
   }
@@ -884,14 +876,9 @@
       );
   }
 
-  [data-slot='book-page'][data-hard] > [data-name='book-page-finish']::before {
-    background: var(--book-cover-leather-image) 0 0 / var(--book-cover-leather-size);
-    opacity: var(--book-cover-leather);
-  }
-
+  [data-slot='book-page'][data-hard] > [data-name='book-page-finish']::before,
   [data-slot='book-page'][data-hard] > [data-name='book-page-finish']::after {
-    background: var(--book-cover-cloth-image) 0 0 / var(--book-cover-cloth-size);
-    opacity: var(--book-cover-cloth);
+    content: none;
   }
 
   [data-name='book-lamp'] {
@@ -930,8 +917,7 @@
       );
   }
 
-  [data-name='book-page-frame'][data-board]::before,
-  [data-name='book-page-frame'][data-board][data-finish]::after {
+  [data-name='book-page-frame'][data-board]::before {
     --rim: calc(var(--book-cover-overhang) * 100cqw);
     --rim-left: 0px;
     --round: calc(var(--book-page-radius) * 100cqw + var(--rim));
@@ -954,27 +940,11 @@
     box-shadow: 0 0.5cqw 1.6cqw rgb(var(--book-shade) / calc(0.16 * var(--book-swing-cast, 1)));
   }
 
-  [data-name='book-page-frame'][data-board][data-side='left']::before,
-  [data-name='book-page-frame'][data-board][data-finish][data-side='left']::after {
+  [data-name='book-page-frame'][data-board][data-side='left']::before {
     --rim-left: var(--rim);
 
     inset: calc(-1 * var(--rim)) 0 calc(-1 * var(--rim)) calc(-1 * var(--rim));
     border-radius: var(--round) var(--spine) var(--spine) var(--round);
-  }
-
-  [data-name='book-page-frame'][data-board][data-finish]::after {
-    opacity: var(--book-board-finish, 0);
-    pointer-events: none;
-  }
-
-  [data-name='book-page-frame'][data-board][data-finish='leather']::after {
-    background: var(--book-cover-leather-image) var(--rim-left) var(--rim) /
-      var(--book-cover-leather-size);
-  }
-
-  [data-name='book-page-frame'][data-board][data-finish='cloth']::after {
-    background: var(--book-cover-cloth-image) var(--rim-left) var(--rim) /
-      var(--book-cover-cloth-size);
   }
 
   [data-name='book-page-frame'][data-board='face']::before {
@@ -998,8 +968,7 @@
     --joint: to left;
   }
 
-  [data-name='book-page-frame'][data-board][data-turning='hard']::before,
-  [data-name='book-page-frame'][data-board][data-finish][data-turning='hard']::after {
+  [data-name='book-page-frame'][data-board][data-turning='hard']::before {
     transform-origin: 0 50%;
     transform: var(--book-swing);
     will-change: transform;
@@ -1098,15 +1067,6 @@
 
   [data-slot='book-block']:not([data-live])
     [data-slot='book-page'][data-hard]
-    > [data-name='book-page-finish']::before,
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
-    > [data-name='book-page-finish']::after {
-    border-radius: inherit;
-  }
-
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
     > [data-name='book-page-shade'] {
     --joint: to right;
 
@@ -1146,33 +1106,6 @@
     [data-slot='book-page'][data-hard]
     > [data-name='book-page-shade'] {
     background-image: none;
-  }
-
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
-    > [data-name='book-page-shade']::before,
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
-    > [data-name='book-page-shade']::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
-    > [data-name='book-page-shade']::before {
-    background: var(--book-cover-leather-image) var(--book-rim-left) var(--book-rim) /
-      var(--book-cover-leather-size);
-    opacity: var(--book-cover-leather);
-  }
-
-  [data-slot='book-block']:not([data-live])
-    [data-slot='book-page'][data-hard]
-    > [data-name='book-page-shade']::after {
-    background: var(--book-cover-cloth-image) var(--book-rim-left) var(--book-rim) /
-      var(--book-cover-cloth-size);
-    opacity: var(--book-cover-cloth);
   }
 
   [data-slot='book-block']:not([data-live])

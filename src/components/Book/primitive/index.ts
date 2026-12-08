@@ -452,7 +452,7 @@ const book = /* @__PURE__ */ definePrimitive({
       },
     });
 
-    const lamp = createLamp({ scene, state, textures, folding: () => host.folding });
+    const lamp = createLamp({ scene, state, folding: () => host.folding });
 
     const measure = () => {
       const { el, turns } = scene;

@@ -1,7 +1,6 @@
 import { turnedFor } from '../core';
 import { reducedMotion, type Scene } from './scene';
 import type { BookState } from './state';
-import { sizeFor, SPANS, textOf, type Textures } from './textures';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -12,11 +11,7 @@ const FOCUS = 8;
 const GLIDE = 70;
 const FADE = 400;
 
-const SHINE = {
-  leather: { exponent: 28, constant: 0.9 },
-  cloth: { exponent: 12, constant: 0.6 },
-  smooth: { exponent: 20, constant: 0.5 },
-} as const;
+const SHINE = { exponent: 20, constant: 0.5 };
 
 function reachFor(width: number, ratio: number) {
   const screen = ratio > 0 && Number.isFinite(ratio) ? ratio : 1;
@@ -33,69 +28,12 @@ function boxFor(x: number, y: number, reach: number, width: number, height: numb
     : undefined;
 }
 
-interface Relief {
-  steps: Element[];
-  input: string | null;
-  scale: number;
-  tile: number;
-}
-
-const reliefs = new Map<string, Relief | undefined>();
-
-function reliefOf(source: string, view: Window & typeof globalThis): Relief | undefined {
-  if (reliefs.has(source)) return reliefs.get(source);
-  let relief: Relief | undefined;
-  const text = textOf(source);
-  if (text !== undefined && typeof view.DOMParser === 'function') {
-    const doc = new view.DOMParser().parseFromString(text, 'image/svg+xml');
-    const light = doc.querySelector('feDiffuseLighting, feSpecularLighting');
-    const root = doc.documentElement;
-    const box = root
-      .getAttribute('viewBox')
-      ?.trim()
-      .split(/[\s,]+/)
-      .map(Number);
-    const tile = box?.length === 4 ? box[2]! : Number.parseFloat(root.getAttribute('width') ?? '');
-    if (light?.parentElement && tile > 0) {
-      const steps: Element[] = [];
-      for (const step of Array.from(light.parentElement.children)) {
-        if (step === light) break;
-        steps.push(step);
-      }
-      relief = {
-        steps,
-        input: light.getAttribute('in'),
-        scale: Number.parseFloat(light.getAttribute('surfaceScale') ?? '') || 1,
-        tile,
-      };
-    }
-  }
-  reliefs.set(source, relief);
-  return relief;
-}
-
-function copy(from: Element, doc: Document): Element | undefined {
-  if (!/^fe[A-Z]/.test(from.localName)) return undefined;
-  const el = doc.createElementNS(SVG, from.localName);
-  for (const { name, value } of Array.from(from.attributes)) {
-    if (/^on/i.test(name) || /href$/i.test(name) || /^xmlns/i.test(name) || name === 'style')
-      continue;
-    el.setAttribute(name, value);
-  }
-  for (const child of Array.from(from.children)) {
-    const made = copy(child, doc);
-    if (made) el.appendChild(made);
-  }
-  return el;
-}
-
 interface Light {
   svg: SVGElement;
   lit: Element;
   spot: Element;
   width: number;
   height: number;
-  unit: number;
   reach: number;
   on: boolean;
   fresh: boolean;
@@ -105,13 +43,12 @@ interface Light {
 interface LampOptions {
   scene: Scene;
   state(): BookState;
-  textures: Textures;
   folding(): boolean;
 }
 
 let made = 0;
 
-function createLamp({ scene, state, textures, folding }: LampOptions) {
+function createLamp({ scene, state, folding }: LampOptions) {
   let pointer: { x: number; y: number } | undefined;
   let at: { x: number; y: number } | undefined;
   let frame = 0;
@@ -137,29 +74,11 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
     const finish = board.querySelector<HTMLElement>(':scope > [data-name="book-page-finish"]');
     if (!view || !finish) return null;
     const style = view.getComputedStyle(board);
-    const share = (name: string) =>
-      Math.min(1, Math.max(0, Number.parseFloat(style.getPropertyValue(name)) || 0));
-    if (share('--book-cover-sheen') <= 0) return null;
+    if (!(Number.parseFloat(style.getPropertyValue('--book-cover-sheen')) > 0)) return null;
     const width = Number.parseFloat(style.width);
     const height = Number.parseFloat(style.height);
     if (!(width > 0 && height > 0)) return null;
 
-    const leather = share('--book-cover-leather');
-    const cloth = share('--book-cover-cloth');
-    const kind = leather <= 0 && cloth <= 0 ? 'smooth' : leather >= cloth ? 'leather' : 'cloth';
-    let relief: Relief | undefined;
-    let unit = 1;
-    if (kind !== 'smooth') {
-      const name = `--book-cover-${kind}-image` as const;
-      const source = textures.source(name, style.getPropertyValue(name));
-      relief = source ? reliefOf(source, view) : undefined;
-      const whole = view.CSS?.supports?.('width', 'round(1px, 1px)') === true;
-      const laid = whole ? sizeFor(width, SPANS[name]) : width * SPANS[name];
-      if (relief) unit = relief.tile / laid;
-    }
-
-    const across = width * unit;
-    const down = height * unit;
     const reach = reachFor(width, view.devicePixelRatio);
     const id = `book-lamp-${++made}`;
     const el = (name: string, attrs: Record<string, string | number>) => {
@@ -169,7 +88,7 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
     };
     const svg = el('svg', {
       'data-name': 'book-lamp',
-      viewBox: `0 0 ${across} ${down}`,
+      viewBox: `0 0 ${width} ${height}`,
       preserveAspectRatio: 'none',
       'aria-hidden': 'true',
       focusable: 'false',
@@ -179,28 +98,19 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
       filterUnits: 'userSpaceOnUse',
       x: 0,
       y: 0,
-      width: across,
-      height: down,
+      width,
+      height,
       'color-interpolation-filters': 'sRGB',
     });
-    if (relief) {
-      for (const step of relief.steps) {
-        const part = copy(step, doc);
-        if (part) filter.appendChild(part);
-      }
-    } else {
-      filter.appendChild(el('feFlood', { 'flood-opacity': 1 }));
-    }
-    const shine = SHINE[relief ? kind : 'smooth'];
+    filter.appendChild(el('feFlood', { 'flood-opacity': 1 }));
     const lit = el('feSpecularLighting', {
-      surfaceScale: relief ? relief.scale * (kind === 'leather' ? leather : cloth) : 1,
-      specularConstant: shine.constant,
-      specularExponent: shine.exponent,
+      surfaceScale: 1,
+      specularConstant: SHINE.constant,
+      specularExponent: SHINE.exponent,
       'lighting-color': '#fff',
-      ...(relief?.input ? { in: relief.input } : undefined),
     });
     const spot = el('feSpotLight', {
-      z: (reach * unit) / Math.tan((CONE * Math.PI) / 180),
+      z: reach / Math.tan((CONE * Math.PI) / 180),
       pointsAtZ: 0,
       specularExponent: FOCUS,
       limitingConeAngle: CONE,
@@ -208,7 +118,7 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
     lit.appendChild(spot);
     filter.appendChild(lit);
     svg.appendChild(filter);
-    svg.appendChild(el('rect', { width: across, height: down, filter: `url(#${id})` }));
+    svg.appendChild(el('rect', { width, height, filter: `url(#${id})` }));
     finish.appendChild(svg);
     return {
       svg: svg as SVGElement,
@@ -216,7 +126,6 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
       spot,
       width,
       height,
-      unit,
       reach,
       on: false,
       fresh: true,
@@ -297,15 +206,14 @@ function createLamp({ scene, state, textures, folding }: LampOptions) {
         dim(board, light);
         continue;
       }
-      const { unit } = light;
-      light.spot.setAttribute('x', String(x * unit));
-      light.spot.setAttribute('y', String(y * unit));
-      light.spot.setAttribute('pointsAtX', String(x * unit));
-      light.spot.setAttribute('pointsAtY', String(y * unit));
-      light.lit.setAttribute('x', String(box.x * unit));
-      light.lit.setAttribute('y', String(box.y * unit));
-      light.lit.setAttribute('width', String(box.width * unit));
-      light.lit.setAttribute('height', String(box.height * unit));
+      light.spot.setAttribute('x', String(x));
+      light.spot.setAttribute('y', String(y));
+      light.spot.setAttribute('pointsAtX', String(x));
+      light.spot.setAttribute('pointsAtY', String(y));
+      light.lit.setAttribute('x', String(box.x));
+      light.lit.setAttribute('y', String(box.y));
+      light.lit.setAttribute('width', String(box.width));
+      light.lit.setAttribute('height', String(box.height));
       if (light.fresh) {
         light.fresh = false;
         more = true;

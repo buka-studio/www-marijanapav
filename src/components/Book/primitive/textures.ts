@@ -1,6 +1,4 @@
 const SPANS = {
-  '--book-cover-leather-image': 0.3,
-  '--book-cover-cloth-image': 0.24,
   '--book-paper-grain-image': 0.32,
 } as const;
 
@@ -115,7 +113,6 @@ interface Texture {
   scale: number;
   asked: string | undefined;
   shown: string | undefined;
-  url?: string;
 }
 
 function createTextures() {
@@ -157,15 +154,7 @@ function createTextures() {
         source = svgOf(view.getComputedStyle(el).getPropertyValue(name));
       }
       const asked = source ? take(source, size, scale, doc) : undefined;
-      const texture: Texture = {
-        given,
-        source,
-        size,
-        scale,
-        asked,
-        shown,
-        url: shown ? was?.url : undefined,
-      };
+      const texture: Texture = { given, source, size, scale, asked, shown };
       textures.set(name, texture);
       if (!asked) continue;
       if (asked === shown) {
@@ -177,22 +166,11 @@ function createTextures() {
         el.style.setProperty(name, `url("${url}")`);
         give(texture.shown);
         texture.shown = asked;
-        texture.url = url;
       });
     }
   }
 
-  function source(name: string, value: string) {
-    const own = svgOf(value);
-    if (own) return own;
-    const texture = textures.get(name);
-    return texture?.url && value.includes(texture.url) ? texture.source : undefined;
-  }
-
-  return { bake, clear, source };
+  return { bake, clear };
 }
 
-type Textures = ReturnType<typeof createTextures>;
-
-export { createTextures, repaints, scaleFor, sized, sizeFor, SPANS, svgOf, textOf };
-export type { Textures };
+export { createTextures };

@@ -21,8 +21,6 @@ interface PageElements {
 
 interface Look {
   colour: string;
-  finish: 'leather' | 'cloth' | undefined;
-  strength: number;
   sheen: number;
 }
 
@@ -92,14 +90,9 @@ function createRenderer(options: RendererOptions) {
     const known = looks.get(page);
     if (known) return known;
     const style = getComputedStyle(page.content);
-    const strength = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
-    const leather = strength('--book-cover-leather');
-    const cloth = strength('--book-cover-cloth');
     const look: Look = {
       colour: style.getPropertyValue('--book-board'),
-      finish: leather > 0 || cloth > 0 ? (leather >= cloth ? 'leather' : 'cloth') : undefined,
-      strength: Math.max(leather, cloth),
-      sheen: strength('--book-cover-sheen'),
+      sheen: Number.parseFloat(style.getPropertyValue('--book-cover-sheen')) || 0,
     };
     looks.set(page, look);
     return look;
@@ -116,20 +109,14 @@ function createRenderer(options: RendererOptions) {
     boards.add(page);
     page.slot.style.setProperty('--book-board', look.colour);
     page.slot.setAttribute('data-board', face ? 'face' : '');
-    if (look.finish) {
-      page.slot.setAttribute('data-finish', look.finish);
-      page.slot.style.setProperty('--book-board-finish', String(look.strength));
-    }
     page.slot.style.setProperty('--book-board-sheen', String(look.sheen));
   }
 
   function unboard(page: PageElements) {
     if (!boards.delete(page)) return;
     page.slot.style.removeProperty('--book-board');
-    page.slot.style.removeProperty('--book-board-finish');
     page.slot.style.removeProperty('--book-board-sheen');
     page.slot.removeAttribute('data-board');
-    page.slot.removeAttribute('data-finish');
   }
 
   const swung = new Set<PageElements>();
