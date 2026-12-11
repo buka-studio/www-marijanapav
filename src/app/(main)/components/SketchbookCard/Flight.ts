@@ -131,6 +131,17 @@ export default class Flight {
     };
   };
 
+  // shut it shows one cover: the half of its box the other would lie on is bare
+  public shows(x: number) {
+    const { flyer, options } = this;
+    if (!flyer || options.columns() === 1) return true;
+    const box = flyer.getBoundingClientRect();
+    const across = (x - box.left) / box.width;
+    const lies = options.lies(true);
+
+    return lies < 1 ? across >= (1 - lies) / 2 : across <= (3 - lies) / 2;
+  }
+
   public fade = (el: HTMLElement | null) => {
     if (!el) return undefined;
     this.faders.add(el);

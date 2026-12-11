@@ -103,7 +103,9 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
         <SketchbookScroller
           className="sketchbook-card-scroller"
           onClick={(event) => {
-            const besideTheBook = !(event.target as Element).closest('.sketchbook-card-flyer');
+            const pressed = event.target as Element;
+            const bare = pressed.matches('.sketchbook-block') && !flight.shows(event.clientX);
+            const besideTheBook = bare || !pressed.closest('.sketchbook-card-flyer');
             if (besideTheBook) {
               dialog.close({ reason: 'outside-press', event: event.nativeEvent });
             }
