@@ -6,7 +6,7 @@ import type { BookRenderer } from '../renderer';
 import type { BookPose } from './case';
 
 type BookReason =
-  'next-press' | 'previous-press' | 'step-key' | 'drag' | 'item-press' | 'imperative';
+  'next-press' | 'previous-press' | 'step-key' | 'drag' | 'wheel' | 'item-press' | 'imperative';
 type BookmarkReason = 'press' | 'imperative';
 type BookLayout = 'auto' | 'spread' | 'single';
 
@@ -38,6 +38,8 @@ type BookOptions = PrimitiveOptions & {
   pageCount?: number;
   layout?: BookLayout;
   drag?: boolean;
+  // a wheel or a trackpad turns its leaves: for a book that has the screen to itself
+  wheel?: boolean;
   maxLeaves?: number;
   turnBack?: TurnBack;
   renderer?: BookRenderer;

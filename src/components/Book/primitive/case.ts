@@ -126,7 +126,15 @@ function createCase({ hard, redraw, paper }: CaseOptions) {
     for (const [name, value] of Object.entries(poseStyle(next))) el.style.setProperty(name, value);
   }
 
-  return { draw, bind, bears, pose };
+  return {
+    get aloft() {
+      return el?.hasAttribute('data-aloft') === true;
+    },
+    draw,
+    bind,
+    bears,
+    pose,
+  };
 }
 
 export { createCase, poseStyle };

@@ -55,6 +55,7 @@ import {
   type StepDetails,
 } from './state';
 import { createTextures } from './textures';
+import { createWheel } from './wheel';
 
 const listening = new WeakMap<object, Set<() => void>>();
 
@@ -101,6 +102,7 @@ const book = /* @__PURE__ */ definePrimitive({
     pageCount: 'number',
     layout: 'string',
     drag: 'boolean',
+    wheel: 'boolean',
     maxLeaves: 'number',
     turnBack: 'string',
     renderer: 'value',
@@ -432,6 +434,16 @@ const book = /* @__PURE__ */ definePrimitive({
       onDestroy: context.onDestroy,
     });
 
+    const wheel = createWheel({
+      takes: () => context.options().wheel === true && scene.turns !== undefined,
+      busy: () => gestures.held || boards.aloft,
+      scrolls: scroller.reaches,
+      turn: (side, event) => {
+        if (scroller.reaches(side)) scroller.show(side);
+        else step(side === 'right' ? 1 : -1, { reason: 'wheel', event });
+      },
+    });
+
     const host = createHost({
       scene,
       state,
@@ -492,6 +504,8 @@ const book = /* @__PURE__ */ definePrimitive({
       const unscrolled = scroller.bind(el);
       el.addEventListener('touchstart', gestures.touch, { passive: true });
       el.addEventListener('touchmove', gestures.swipe, { passive: false });
+      const rolled = scroller.el ?? el;
+      rolled.addEventListener('wheel', wheel.roll, { passive: false });
       store.set({ live: true });
 
       return () => {
@@ -500,6 +514,8 @@ const book = /* @__PURE__ */ definePrimitive({
         unscrolled?.();
         el.removeEventListener('touchstart', gestures.touch);
         el.removeEventListener('touchmove', gestures.swipe);
+        rolled.removeEventListener('wheel', wheel.roll);
+        wheel.reset();
         textures.clear();
         host.left();
         gestures.reset();

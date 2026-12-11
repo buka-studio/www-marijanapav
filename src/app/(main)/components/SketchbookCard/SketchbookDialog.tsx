@@ -97,7 +97,7 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
       >
         <DialogTitle className="sr-only">Sketchbook</DialogTitle>
         <DialogDescription className="sr-only">
-          A sketchbook. Drag a page or press the arrow keys to turn it.
+          A sketchbook. Drag a page, scroll or press the arrow keys to turn it.
         </DialogDescription>
 
         <SketchbookScroller
@@ -113,6 +113,7 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
             <div ref={flight.bind} className="sketchbook-card-flyer">
               <SketchbookVolume
                 dry
+                wheel
                 controller={controller}
                 bookmark={bookmark}
                 onPageChange={flight.wake}
