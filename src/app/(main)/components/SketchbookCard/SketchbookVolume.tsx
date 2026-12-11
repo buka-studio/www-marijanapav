@@ -43,7 +43,7 @@ export default function SketchbookVolume({ shut, ...props }: SketchbookVolumePro
       <SketchbookPage />
       <SketchbookPage>{!shut && <SketchbookOwner />}</SketchbookPage>
       {sketches.map((sketch) => (
-        <SketchbookPage key={sketch.image.src}>
+        <SketchbookPage key={sketch.image.src} className="sketchbook-dotted">
           {!shut && (
             <Image
               src={sketch.image}
@@ -58,9 +58,9 @@ export default function SketchbookVolume({ shut, ...props }: SketchbookVolumePro
         </SketchbookPage>
       ))}
       {Array.from({ length: blankPages }, (_, index) => (
-        <SketchbookPage key={`blank-${index}`} />
+        <SketchbookPage key={`blank-${index}`} className="sketchbook-dotted" />
       ))}
-      <SketchbookPage />
+      <SketchbookPage className="sketchbook-dotted" />
       <SketchbookPage markable={false}>{!shut && <SketchbookPocket />}</SketchbookPage>
     </Sketchbook>
   );

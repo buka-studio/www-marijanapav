@@ -16,12 +16,38 @@
    as few pixels as that needs, and its outline as much thicker */
 .sketchbook {
   --book-canvas-scale: min(1, var(--sketchbook-scale, 1) * 2);
-  --book-page-curve: 1;
+  --book-page-curve: 0.75;
   --book-page-radius: 0.032;
   --book-spine-radius: 0.005;
   --book-paper: #f6f0e4;
   --book-paper-grain-image: none;
   --book-thread: #f0e4d0;
+  /* half a pixel of the screen: an edge that soft either side is as smooth as it can be shown */
+  --sketchbook-half-pixel: 0.5px;
+}
+
+@media (resolution >= 2dppx) {
+  .sketchbook {
+    --sketchbook-half-pixel: 0.25px;
+  }
+}
+
+/* a page printed with dots, a pitch in from every edge. the tile is a hair under the pitch:
+   a whole number of them always fits, and none is cut. a gradient, not a picture of a dot:
+   a picture is painted again whenever its page is restyled */
+.sketchbook-dotted::before {
+  --pitch: calc(100cqw / 30);
+
+  position: absolute;
+  inset: calc(var(--pitch) / 2);
+  background: radial-gradient(
+      circle closest-side,
+      rgb(70 60 40 / 0.34) calc(8.8% - var(--sketchbook-half-pixel)),
+      rgb(70 60 40 / 0) calc(8.8% + var(--sketchbook-half-pixel))
+    )
+    0 0 / calc(0.998 * var(--pitch)) calc(0.998 * var(--pitch)) space;
+  pointer-events: none;
+  content: '';
 }
 
 /* never turned: its canvas need not reach far past it */

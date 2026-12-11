@@ -57,11 +57,11 @@
   --foot: 1.5rem;
   --tail: 0.15;
   --page-fits: min(
-    800px / (var(--aspect) + var(--overhang) * 2),
+    720px / (var(--aspect) + var(--overhang) * 2),
     (100svh - var(--head) * 2) / var(--aspect),
     (100svh - var(--foot) * 2) / (var(--aspect) + var(--tail) * 2)
   );
-  --volume-width: min(100vw - 4rem, 1150px / (1 + var(--overhang)), var(--page-fits) * 2);
+  --volume-width: min(100vw - 4rem, 1035px / (1 + var(--overhang)), var(--page-fits) * 2);
   --page-width: calc(var(--volume-width) / 2);
   --peek: 0.1;
   --edge: 1.5rem;
