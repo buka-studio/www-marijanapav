@@ -107,6 +107,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
+
+  button {
+    cursor: pointer;
+  }
 }
 
 @theme {
@@ -153,8 +157,4 @@
 
 * {
   -webkit-font-smoothing: antialiased;
-}
-
-button {
-  cursor: pointer;
 }

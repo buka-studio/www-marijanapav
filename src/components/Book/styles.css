@@ -1287,8 +1287,11 @@
     );
   }
 
-  [data-slot='book-ribbon'][data-pulled] {
-    cursor: grabbing;
+  /* safari gives a captured pointer the cursor of what is under it, not of what holds it */
+  :is([data-name='book-scroller'], [data-slot='book']):has([data-slot='book-ribbon'][data-pulled]),
+  :is([data-name='book-scroller'], [data-slot='book']):has([data-slot='book-ribbon'][data-pulled])
+    * {
+    cursor: grabbing !important;
   }
 
   [data-slot='book-stage']:not(:has([data-live])) > [data-slot='book-ribbon'] {
