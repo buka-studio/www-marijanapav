@@ -239,5 +239,5 @@ function cut(shape: Point[], c: Curl, edge: number, below: boolean): Point[] {
   return kept;
 }
 
-export { bands, cloth, createMesh, panel, sheet, slab, STEPS, STRIDE, swing };
+export { bands, cloth, createMesh, panel, sheet, slab, STRIDE, swing };
 export type { Mesh, Part, Vec3 };

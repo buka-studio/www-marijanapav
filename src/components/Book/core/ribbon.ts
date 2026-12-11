@@ -909,5 +909,5 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
 
 type Ribbon = ReturnType<typeof createRibbon>;
 
-export { createRibbon, layOf, overRibbon, PLACE, RIBBON_AT, RIBBON_TAIL, RIBBON_WIDTH };
+export { createRibbon, layOf, overRibbon, PLACE };
 export type { Laid, Ribbon, RibbonScene, Strip };

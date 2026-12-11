@@ -5,7 +5,7 @@ import { pieces, reliefPass, VERTEX, type Material } from './shader';
 import pulpRelief from './shaders/pieces/pulp-relief.frag';
 import pulpLight from './shaders/pulp-light.frag';
 
-export const pulpMaterial: Material = {
+const pulpMaterial: Material = {
   name: 'pulp',
   relief: reliefPass('pulp', pulpRelief),
   light: { name: 'pulp light', vertex: VERTEX, fragment: glsl(pulpLight, pieces) },
@@ -29,7 +29,7 @@ export const pulpTones: PulpTones = {
   inkColour: '#8a8076',
 };
 
-export const pulp = {
+const pulp = {
   ...pulpTones,
   grainScale: 1.45,
   grainDepth: 0.55,

@@ -65,10 +65,5 @@ function lift(c: Curl, at: Point): Point3 {
   return { x: at.x + (reach - d) * c.across.x, y: at.y + (reach - d) * c.across.y, z };
 }
 
-function seen(at: Point3, h: number, eye: number): Point {
-  const scale = eye / (eye - at.z);
-  return { x: at.x * scale, y: h / 2 + (at.y - h / 2) * scale };
-}
-
-export { along, curl, EYE, lift, seen };
+export { along, curl, EYE, lift };
 export type { Curl, CurlOptions, Point3 };

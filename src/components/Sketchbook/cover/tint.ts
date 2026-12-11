@@ -13,7 +13,7 @@ export type Tint = {
   darkStrands: number;
 };
 
-export const tintDefaults: Tint = {
+const tintDefaults: Tint = {
   tint: 1,
   saturation: 1.35,
   neutral: 0.3,

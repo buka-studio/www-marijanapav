@@ -300,4 +300,4 @@ function createLamp({ scene, state, folding }: LampOptions) {
   };
 }
 
-export { boxFor, createLamp, reachFor };
+export { createLamp };

@@ -60,4 +60,4 @@ function unit(x: number, y: number, z: number): [number, number, number] {
   return [x / length, y / length, z / length];
 }
 
-export { colourOf, LIGHT, link, unit };
+export { colourOf, LIGHT, link };

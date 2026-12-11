@@ -88,16 +88,10 @@ function cornerPath(progress: number, corner: Corner, h: number, lift = 0.22): P
   };
 }
 
-function placeFlap(f: Fold, u: number, v: number): Point {
-  const cos = Math.cos(f.flapRotation);
-  const sin = Math.sin(f.flapRotation);
-  return { x: f.flap.x + cos * u - sin * v, y: f.flap.y + sin * u + cos * v };
-}
-
 function wrap(angle: number): number {
   const turn = 2 * Math.PI;
   return angle - turn * Math.round(angle / turn);
 }
 
-export { constrain, cornerPath, fold, home, placeFlap, progressOf };
+export { constrain, cornerPath, fold, home, progressOf };
 export type { Corner, Fold, Point, Side };

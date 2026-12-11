@@ -38,7 +38,7 @@ function compiled(gl: WebGL2RenderingContext, type: number, source: string) {
 }
 
 // one webgl context for every cover on the page: it paints, the cover copies, and it lets go when idle
-export default class CoverPress {
+class CoverPress {
   public epoch = 0;
 
   private canvas?: HTMLCanvasElement;

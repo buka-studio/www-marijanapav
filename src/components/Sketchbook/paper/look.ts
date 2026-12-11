@@ -12,7 +12,7 @@ export type Stock = {
   contrast: number;
 };
 
-export const stocks = {
+const stocks = {
   natural: {
     sheet: '#f6f0e4',
     ink: '#24211d',
