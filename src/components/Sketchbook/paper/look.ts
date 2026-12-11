@@ -14,7 +14,7 @@ export type Stock = {
 
 export const stocks = {
   natural: {
-    sheet: '#f3f1e8',
+    sheet: '#f6f0e4',
     ink: '#24211d',
     inkCovers: false,
     fibres: 1,

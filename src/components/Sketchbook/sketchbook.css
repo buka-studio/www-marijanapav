@@ -19,9 +19,9 @@
   --book-page-curve: 1;
   --book-page-radius: 0.032;
   --book-spine-radius: 0.005;
-  --book-paper: #f3f1e8;
+  --book-paper: #f6f0e4;
   --book-paper-grain-image: none;
-  --book-thread: #ebe5d4;
+  --book-thread: #f0e4d0;
 }
 
 /* never turned: its canvas need not reach far past it */
@@ -42,8 +42,8 @@
 
 .sketchbook-case {
   --book-board: var(--sketchbook-board);
-  --book-block: #ebe8dc;
-  --book-block-line: #d3cfc0;
+  --book-block: #efe7d8;
+  --book-block-line: #d7cebc;
 }
 
 /* the colour of the text around it, unless it is given its own */
