@@ -1,0 +1,17 @@
+src/components/Sketchbook/sketchbook.css
+  ai_agent 19,25-50
+src/app/(main)/components/SketchbookCard/SketchbookOwner.tsx
+  ai_agent 10
+src/app/(main)/components/SketchbookCard/SketchbookCard.css
+  ai_agent 60,64
+src/app/(main)/components/SketchbookCard/SketchbookVolume.tsx
+  ai_agent 46,61,63
+src/app/(main)/components/SketchbookCard/SketchbookOwner.css
+  ai_agent 3,12,15-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "447e34e65f9b2327f55da0d3fc9b7db7cf9f0f80",
+  "prompts": {}
+}
