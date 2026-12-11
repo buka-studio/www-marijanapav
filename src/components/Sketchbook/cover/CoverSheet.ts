@@ -1,3 +1,5 @@
+import { whenIdle } from '~/src/util';
+
 import { srgb } from './colour';
 import { press } from './CoverPress';
 import Lettering from './Lettering';
@@ -32,15 +34,6 @@ const IN_VIEW = 0.2;
 const LONGEST_FRAME = 50;
 
 const hung = new Set<CoverSheet>();
-
-function whenIdle(work: () => void) {
-  if (typeof requestIdleCallback === 'function') {
-    const waited = requestIdleCallback(work, { timeout: 2000 });
-    return () => cancelIdleCallback(waited);
-  }
-  const waited = setTimeout(work, 300);
-  return () => clearTimeout(waited);
-}
 
 // one cover's canvas: it asks the shared press for its picture and keeps a plain 2d copy,
 // or copies a sheet already showing the same one.
@@ -108,9 +101,10 @@ export default class CoverSheet {
     this.paint(!!before && next.wash !== before.wash);
   }
 
-  // only a look that follows the light has to hear where it is
+  // only a look that follows the light has to hear where it is, and only while it is laid out
   private watch() {
-    const follows = !!this.canvas && (this.dressed?.look.dials.follow ?? 0) > 0;
+    const laid = this.grid.width > 0 && this.grid.height > 0;
+    const follows = !!this.canvas && laid && (this.dressed?.look.dials.follow ?? 0) > 0;
     if (follows === !!this.unwatch) return;
     if (!follows) {
       this.unwatch?.();
@@ -150,6 +144,7 @@ export default class CoverSheet {
     const height = Math.round(blockSize * dense);
     if (width === this.grid.width && height === this.grid.height) return;
     this.grid = { width, height };
+    this.watch();
     const style = getComputedStyle(canvas);
     const past = (edge: string) => Math.max(0, -Number.parseFloat(edge) || 0) * dense;
     const left = past(style.left);

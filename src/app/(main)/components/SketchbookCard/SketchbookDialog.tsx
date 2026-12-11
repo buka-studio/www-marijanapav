@@ -15,11 +15,15 @@ import { useEffect, useState } from 'react';
 import { createSketchbookController, SketchbookScroller } from '~/src/components/Sketchbook';
 import Button from '~/src/components/ui/Button';
 import useInputSource from '~/src/hooks/useInputSource';
+import { whenIdle } from '~/src/util';
 
 import { clamp } from './easing';
 import Flight from './Flight';
 import type RestingBook from './RestingBook';
 import SketchbookVolume from './SketchbookVolume';
+
+// a cover standing on end in flight is seen to reach this far past the pages, in page widths
+const SWUNG = 0.36;
 
 // the canvas bleeds as far past the pages as there is room around them
 function measureCanvasBleed(slot: HTMLDivElement) {
@@ -32,7 +36,7 @@ function measureCanvasBleed(slot: HTMLDivElement) {
     }
 
     const inline = clamp(px('--sketchbook-card-room-inline') / page, 0.06, 0.6);
-    const block = clamp(px('--sketchbook-card-room-block') / page, 0.2, 1.6);
+    const block = clamp(px('--sketchbook-card-room-block') / page, SWUNG, 1.6);
     slot.style.setProperty('--book-bleed-inline', String(inline));
     slot.style.setProperty('--book-bleed-block', String(block));
   };
@@ -41,6 +45,14 @@ function measureCanvasBleed(slot: HTMLDivElement) {
   window.addEventListener('resize', measure);
 
   return () => window.removeEventListener('resize', measure);
+}
+
+// the book is built while the page idles: a press then has only to show it
+function useBuiltAhead() {
+  const [built, setBuilt] = useState(false);
+  useEffect(() => whenIdle(() => setBuilt(true)), []);
+
+  return built;
 }
 
 type Props = {
@@ -53,12 +65,14 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
   const [controller] = useState(() => createSketchbookController());
   useInputSource();
   useEffect(() => rest.opens(() => void dialog.open()), [rest, dialog]);
+  const builtAhead = useBuiltAhead();
 
   const [flight] = useState(
     () =>
       new Flight({
         from: () => rest.element,
         ajar: () => rest.ajar,
+        ready: () => controller.readyBookmark(),
         open: () => controller.goToBookmark(),
         read: () => {
           const pages = controller.getPageCount() ?? 0;
@@ -88,10 +102,16 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
         rest.settle();
         flight.back();
       }}
+      onOpenChangeComplete={(open) => {
+        if (!open) {
+          flight.home();
+        }
+      }}
     >
       <DialogBackdrop ref={flight.fade} className="sketchbook-card-backdrop" />
       <DialogContent
         className="sketchbook-card-modal"
+        keepMounted={builtAhead}
         initialFocus={() => controller.getElement()}
         finalFocus={() => rest.button}
       >

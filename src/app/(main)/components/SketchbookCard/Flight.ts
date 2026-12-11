@@ -14,6 +14,8 @@ const HELD = 4000;
 export interface FlightOptions {
   from(): HTMLElement | null;
   ajar?(): number;
+  // what the open will lift is made ready ahead of it
+  ready(): void;
   open(): void;
   // 0 open at its front cover, 1 at its back: it shuts on the nearer
   read(): number;
@@ -75,6 +77,7 @@ export default class Flight {
   }
 
   public out() {
+    if (!this.away) this.reset();
     const angle = this.angle();
     this.heading = 1;
     if (this.at <= 0) this.spin = { far: 0, near: this.rested() };
@@ -108,28 +111,26 @@ export default class Flight {
     this.flyer = el;
     this.scroller = el.closest<HTMLElement>('.sketchbook-card-scroller') ?? undefined;
     this.scroller?.addEventListener('scroll', this.wake, { passive: true });
-    this.at = 0;
-    this.framesLain = 0;
-    this.waits = false;
-    this.lying = 0;
-    this.slide = { live: false, to: 0, gap: 0, at: 0 };
-    this.spin = { far: 0, near: this.rested() };
-    this.faceDown = false;
-    this.geometry = undefined;
-    this.drawn = '';
+    this.reset();
     window.addEventListener('resize', this.measureAgain);
-    this.wake();
+    // built ahead of its first flight, it waits to be sent out
+    if (this.heading === 1) this.wake();
 
     return () => {
       window.removeEventListener('resize', this.measureAgain);
       this.scroller?.removeEventListener('scroll', this.wake);
-      cancelAnimationFrame(this.frame);
-      this.frame = 0;
+      this.home();
       this.hold = undefined;
       this.flyer = this.scroller = undefined;
-      this.say(false);
     };
   };
+
+  // shut away with the dialog, wherever it had got to it is home
+  public home() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.say(false);
+  }
 
   // shut it shows one cover: the half of its box the other would lie on is bare
   public shows(x: number) {
@@ -156,6 +157,20 @@ export default class Flight {
     this.lastFrameAt = 0;
     this.frame = requestAnimationFrame(this.tick);
   };
+
+  // home and unseen, it is as it was before it ever flew
+  private reset() {
+    this.at = 0;
+    this.framesLain = 0;
+    this.waits = false;
+    this.lying = 0;
+    this.slide = { live: false, to: 0, gap: 0, at: 0 };
+    this.spin = { far: 0, near: this.rested() };
+    this.faceDown = false;
+    this.geometry = undefined;
+    this.drawn = '';
+    this.flyer?.style.removeProperty('opacity');
+  }
 
   // the angle it leaves from: a hovered book has already begun its turn
   private rested() {
@@ -265,10 +280,12 @@ export default class Flight {
     const leaving = this.heading === 1;
     this.geometry ??= this.measure();
     if (!this.geometry) {
-      this.frame = requestAnimationFrame(this.tick);
+      // on its way out it is about to be laid out: at home it is not there to be measured
+      if (leaving) this.frame = requestAnimationFrame(this.tick);
       return;
     }
     if (leaving && this.framesLain < WAITS) {
+      if (this.framesLain === 0) options.ready();
       this.framesLain++;
       this.draw();
       this.frame = requestAnimationFrame(this.tick);
@@ -314,6 +331,6 @@ export default class Flight {
 
   private measureAgain = () => {
     this.geometry = undefined;
-    this.wake();
+    if (this.away) this.wake();
   };
 }
