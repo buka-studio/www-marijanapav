@@ -1,0 +1,19 @@
+src/app/(main)/components/SketchbookCard/pages.ts
+  s_2d2ad376e712fa::t_efb04fe4399bbd 21-22,50-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "3a5d40556b5066c6efa30efc5cce611d390d07a2",
+  "prompts": {},
+  "sessions": {
+    "s_2d2ad376e712fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98dc7c47-4bf1-45dc-b152-be3845e51cf6",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
