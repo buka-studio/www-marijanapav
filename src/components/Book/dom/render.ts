@@ -1,9 +1,14 @@
 import {
   fold,
+  HOME,
+  keptUnder,
+  leans,
   overRibbon,
   type Columns,
+  type Eye,
   type Fold,
   type Point,
+  type Side,
   type Strip,
   type Turns,
 } from '../core';
@@ -32,13 +37,15 @@ interface RendererOptions {
   blanks?: () => readonly PageElements[];
   hard?: (leaf: number) => boolean;
   borne?: (leaf: number) => boolean;
+  eye?: () => Eye;
   strip?: () => HTMLElement | undefined;
 }
 
 const SHADE_STRETCH = 120;
 const CAST_STRETCH = 10;
-const DISTANCE = 4.5;
 const OVER = 'translate(100cqw,0) scaleX(-1)';
+// a board is no longer than this from its hinge, overhang and all, in page widths
+const BOARD = 1.1;
 
 function createRenderer(options: RendererOptions) {
   let drawn = new Set<PageElements>();
@@ -50,6 +57,7 @@ function createRenderer(options: RendererOptions) {
     page.slot.removeAttribute('data-side');
     page.slot.removeAttribute('data-verso');
     page.slot.removeAttribute('data-hinged');
+    page.slot.removeAttribute('data-kept');
     unboard(page);
     unswing(page);
     page.slot.style.zIndex = '';
@@ -73,6 +81,7 @@ function createRenderer(options: RendererOptions) {
     page.slot.setAttribute('data-under', '');
     page.slot.setAttribute('data-side', side);
     page.slot.toggleAttribute('data-hinged', hinged);
+    page.slot.removeAttribute('data-kept');
     if (verso) page.slot.setAttribute('data-verso', verso);
     else page.slot.removeAttribute('data-verso');
     unswing(page);
@@ -128,12 +137,14 @@ function createRenderer(options: RendererOptions) {
     page.slot.style.removeProperty('--book-swing-cast');
   }
 
-  function lift(page: PageElements, mode: '' | 'hard', z: number) {
+  function lift(page: PageElements, mode: '' | 'hard', z: number, kept?: Side) {
     page.slot.setAttribute('data-turning', mode);
     page.slot.removeAttribute('data-under');
     page.slot.removeAttribute('data-side');
     page.slot.removeAttribute('data-verso');
     page.slot.removeAttribute('data-hinged');
+    if (kept) page.slot.setAttribute('data-kept', kept);
+    else page.slot.removeAttribute('data-kept');
     if (mode === '') {
       unboard(page);
       unswing(page);
@@ -201,9 +212,10 @@ function createRenderer(options: RendererOptions) {
     h: number,
     flap: boolean,
     z: number,
+    kept: Side | undefined,
     fall: Fall = 'both',
   ) {
-    lift(page, '', z);
+    lift(page, '', z, kept);
 
     const at = flap ? f.flap : f.flat;
     const rotation = flap ? f.flapRotation : 0;
@@ -239,20 +251,18 @@ function createRenderer(options: RendererOptions) {
     }
   }
 
-  function swing(page: PageElements, t: number, back: boolean, z: number, lone: boolean) {
+  function swing(page: PageElements, t: number, back: boolean, eye: Eye, z: number, lone: boolean) {
     lift(page, 'hard', z);
     const angle = back ? (1 - t) * 180 : -t * 180;
+    const seen = `translate(${cqw(eye.x)},0) perspective(${cqw(eye.z)}) translate(${cqw(-eye.x)},0)`;
     page.clip.style.transform = '';
-    page.content.style.transform = `translate(0,50cqh) perspective(${cqw(DISTANCE)}) rotateY(${angle.toFixed(3)}deg) translate(${back ? '-100cqw' : '0'},-50cqh)`;
+    page.content.style.transform = `translate(0,50cqh) ${seen} rotateY(${angle.toFixed(3)}deg) translate(${back ? '-100cqw' : '0'},-50cqh)`;
     const dark = (0.22 * Math.sin(Math.PI * t)).toFixed(3);
     page.shade.style.transform = '';
     page.shade.style.opacity = dark;
     page.cast.style.opacity = '0';
     swung.add(page);
-    page.slot.style.setProperty(
-      '--book-swing',
-      `perspective(${cqw(DISTANCE)}) rotateY(${(-t * 180).toFixed(3)}deg)`,
-    );
+    page.slot.style.setProperty('--book-swing', `${seen} rotateY(${(-t * 180).toFixed(3)}deg)`);
     page.slot.style.setProperty('--book-swing-shade', dark);
     page.slot.style.setProperty('--book-swing-cast', lone ? '1' : '0');
   }
@@ -293,6 +303,7 @@ function createRenderer(options: RendererOptions) {
   function draw(turns: Turns, h: number, ribbon?: Strip) {
     const next = new Set<PageElements>();
     const lone = options.columns?.() === 1;
+    const eye = options.eye?.() ?? HOME;
     let over = Infinity;
     const lies = (leaf: number, side: -1 | 1, z: number) => {
       if (ribbon && overRibbon(ribbon, leaf, side)) over = Math.min(over, z);
@@ -302,7 +313,9 @@ function createRenderer(options: RendererOptions) {
       options.hard?.(leaf.index) ? undefined : fold(leaf.point, leaf.corner, h, leaf.from),
     );
     const borne = active.map((leaf) => options.borne?.(leaf.index) === true);
-    const hinged = folds.some((f, index) => !f && !borne[index]);
+    const kept = keptUnder(active, (leaf) => options.hard?.(leaf) === true, eye);
+    // the side a board in the air leans over: its soft edge would let the page under it show
+    const hinged = { left: false, right: false };
 
     const last = turns.leafCount - 1;
     const frontCover =
@@ -331,9 +344,11 @@ function createRenderer(options: RendererOptions) {
       if (back && faces.back < 0) show(back, lone && f ? front : undefined);
 
       if (!f) {
-        const facing = leaf.t > 0.5 ? back : front;
+        // the eye behind its front, the board is seen from its back, lying over to the left
+        const turned = leans(leaf.t, eye) === 'left';
+        const facing = turned ? back : front;
         const right = leaf.from === 'right';
-        const lifted = right ? leaf.t >= 0.5 : leaf.t <= 0.5;
+        const lifted = right === turned;
         const z = right
           ? lifted
             ? 2000 + index
@@ -343,13 +358,14 @@ function createRenderer(options: RendererOptions) {
             : 1000 + index;
         if (facing) {
           const lone = leaf.t > 0.5 ? under.left < 0 : under.right >= turns.leafCount;
-          swing(facing, leaf.t, leaf.t > 0.5, z, lone);
+          swing(facing, leaf.t, turned, eye, z, lone);
           board(
             facing,
             leaf.index === 0 ? frontCover : leaf.index === last ? backCover : undefined,
             true,
           );
           lies(leaf.index, right === lifted ? -1 : 1, z);
+          hinged[turned ? 'left' : 'right'] = true;
           next.add(facing);
         }
         continue;
@@ -361,7 +377,7 @@ function createRenderer(options: RendererOptions) {
       const beside = folds[right ? index - 1 : index + 1];
       const ahead = beside?.from === f.from ? beside : undefined;
       if (flat) {
-        turn(flat, f, h, false, right ? 1000 - index : 1000 + index);
+        turn(flat, f, h, false, right ? 1000 - index : 1000 + index, kept[index]);
         lies(leaf.index, right ? 1 : -1, right ? 1000 - index : 1000 + index);
         shadeBeneath(flat, f.flat, ahead);
         next.add(flat);
@@ -369,7 +385,7 @@ function createRenderer(options: RendererOptions) {
       if (flap) {
         const across = right ? under.left >= 0 : under.right < turns.leafCount;
         const fall: Fall = ahead ? `air-${f.from}-${leaf.corner}` : across ? 'both' : f.from;
-        turn(flap, f, h, true, right ? 2000 + index : 3000 - index, fall);
+        turn(flap, f, h, true, right ? 2000 + index : 3000 - index, kept[index], fall);
         lies(leaf.index, right ? -1 : 1, right ? 2000 + index : 3000 - index);
         next.add(flap);
       }
@@ -386,7 +402,7 @@ function createRenderer(options: RendererOptions) {
       rest(
         leftPage,
         'left',
-        hinged,
+        hinged.left,
         lone ? (options.hard?.(under.left) ? 'board' : 'paper') : undefined,
       );
       board(
@@ -399,7 +415,7 @@ function createRenderer(options: RendererOptions) {
       next.add(leftPage);
     }
     if (rightPage) {
-      rest(rightPage, 'right', hinged);
+      rest(rightPage, 'right', hinged.right);
       board(
         rightPage,
         backCover ?? (under.right === 0 ? frontCover : undefined),
@@ -431,7 +447,13 @@ function createRenderer(options: RendererOptions) {
     unlay();
   }
 
-  return { draw, clear };
+  // the pages are a flat picture: what stands higher over them than the eye is lost to it
+  const holds = (_leaf: number, t: number, eye: Eye) => eye.z > BOARD * Math.sin(Math.PI * t);
+
+  // folded pages are the browser's to draw
+  const ready = () => {};
+
+  return { draw, holds, ready, clear };
 }
 
 function curl(progress: number) {

@@ -169,7 +169,13 @@ const book = /* @__PURE__ */ definePrimitive({
         : LEAVES;
     };
 
-    const boards = createCase({ hard, redraw: () => draw(), paper: () => state().paper });
+    const boards = createCase({
+      hard,
+      held: (leaf, t, eye) => host.holds(leaf, t, eye),
+      redraw: () => draw(),
+      turning: () => engine.running,
+      paper: () => state().paper,
+    });
 
     const draw = () => {
       const { turns } = scene;
@@ -387,6 +393,19 @@ const book = /* @__PURE__ */ definePrimitive({
       return gap === null ? false : go(gap, details);
     };
 
+    const readyBookmark = () => {
+      const { turns } = scene;
+      const gap = ribbonAt(state());
+      if (!turns || gap === null) return;
+      const { columns, pageCount } = state();
+      const faces = (leaf: number) => facesOf(leaf, columns, pageCount ?? 0);
+      host.drawer?.ready([
+        ...turns.lifts(gap).flatMap((leaf) => [faces(leaf).front, faces(leaf).back]),
+        faces(gap - 1).back,
+        faces(gap).front,
+      ]);
+    };
+
     const lie = (live = false) => {
       const { turns } = scene;
       const now = state();
@@ -449,6 +468,7 @@ const book = /* @__PURE__ */ definePrimitive({
       state,
       hard,
       borne: boards.bears,
+      eye: boards.eye,
       refresh: () => {
         ribbon.dress();
         draw();
@@ -468,7 +488,8 @@ const book = /* @__PURE__ */ definePrimitive({
 
     const measure = () => {
       const { el, turns } = scene;
-      if (!el) return;
+      // put away unseen, it has no size to take
+      if (!el || el.getClientRects().length === 0) return;
       const style = getComputedStyle(el);
       const columns: Columns = style.getPropertyValue('--book-columns').trim() === '1' ? 1 : 2;
       scene.verso = Math.min(
@@ -588,6 +609,7 @@ const book = /* @__PURE__ */ definePrimitive({
       getBookmark: () => state().bookmark,
       getLie: lie,
       isTurning: () => state().turning,
+      readyBookmark,
       setPose: boards.pose,
       canGoPrevious: () => canTurn(state(), -1),
       canGoNext: () => canTurn(state(), 1),

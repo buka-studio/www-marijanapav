@@ -1,4 +1,4 @@
-import { EYE, layOf, PLACE, type Laid, type Strip } from '../core';
+import { HOME, layOf, PLACE, type Laid, type Strip } from '../core';
 import { cloth, createMesh, STRIDE, type Vec3 } from './mesh';
 import { colourOf, LIGHT, link } from './program';
 import stripFragment from './strip.frag';
@@ -53,7 +53,7 @@ function reachOf(laid: Laid, h: number): Reach | undefined {
     }
   }
   if (left > right) return undefined;
-  const nearer = 1 / (1 - RISE / EYE);
+  const nearer = 1 / (1 - RISE / HOME.z);
   const thrown =
     SHADOW.soft * (1 + SHADOW.softer) + Math.max(...SHADOW.shift) * (1 + SHADOW.thrown);
   const middle = h / 2;
@@ -118,7 +118,7 @@ function createStripPainter(gl: WebGL2RenderingContext) {
     gl.uniform2fv(uniforms.origin, view.origin);
     gl.uniform2fv(uniforms.unit, view.unit);
     gl.uniform2f(uniforms.centre, 0, view.h / 2);
-    gl.uniform1f(uniforms.eye, EYE);
+    gl.uniform1f(uniforms.eye, HOME.z);
     gl.uniform1f(uniforms.width, strip.width);
     gl.uniform3fv(uniforms.light, LIGHT);
     gl.uniform2f(uniforms.soft, soft, softer);

@@ -318,6 +318,24 @@ function createTurns(options: TurnsOptions) {
     return now;
   }
 
+  // of a riffle of more leaves than are in the air at once, only the first and the last are lifted
+  function lifted(count: number, position: number) {
+    const head = Math.ceil(maxActive / 2);
+    return count <= maxActive || position < head || position >= count - (maxActive - head);
+  }
+
+  // the leaves a turn to there would lift
+  function lifts(next: number) {
+    next = clampTurned(next);
+    const forward = next > turned;
+    const lying: number[] = [];
+    for (let step = 0; step < Math.abs(next - turned); step++) {
+      const index = forward ? turned + step : turned - 1 - step;
+      if (!find(index) && !unseen.has(index)) lying.push(index);
+    }
+    return lying.filter((_, position) => lifted(lying.length, position));
+  }
+
   function turnTo(next: number, now: number, corner: Corner = 'bottom', within?: number) {
     next = clampTurned(next);
     if (next === turned) return;
@@ -350,11 +368,9 @@ function createTurns(options: TurnsOptions) {
       }
     }
 
-    const head = Math.ceil(maxActive / 2);
-    const tail = lifting.length - (maxActive - head);
     lifting.forEach((index, position) => {
-      if (lifting.length > maxActive && position >= head && position < tail) unseen.add(index);
-      else launch(index, target, now, corner);
+      if (lifted(lifting.length, position)) launch(index, target, now, corner);
+      else unseen.add(index);
     });
 
     turned = next;
@@ -514,6 +530,7 @@ function createTurns(options: TurnsOptions) {
       turnBack = value;
     },
     turnTo,
+    lifts,
     step,
     grab,
     drag,

@@ -63,6 +63,44 @@
   initial-value: #888;
 }
 
+/* where a book held in the air is seen from, in page widths: across from its gutter and out
+   from its pages. numbers, for the pages to be drawn as they look from there, and kept off
+   the pages themselves, which would be styled again at every turn of it */
+@property --book-eye-x {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --book-eye-z {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+/* worked out from the pose and the eye on what is turned by them, and kept off the pages too */
+@property --turned {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --axis {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --in-front {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --right-of-gutter {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer book {
   [data-slot='book'] {
     --book-page-aspect: 1.4;
@@ -141,6 +179,10 @@
      and each half turn on their own and are painted in the order they are seen from where
      the eye is, so no browser has to sort them by depth */
   [data-slot='book-case'][data-aloft] {
+    --eye-out: calc(var(--book-eye) + var(--book-depth) / 2);
+    --book-eye-x: calc(var(--book-pivot, 0) - var(--eye-out) * sin(var(--book-turn, 0deg)));
+    --book-eye-z: calc(var(--eye-out) * cos(var(--book-turn, 0deg)) - var(--book-depth) / 2);
+
     isolation: isolate;
   }
 
@@ -156,18 +198,12 @@
     > :is([data-slot='book-block'], [data-name='book-half'], [data-name='book-overlay']) {
     --book-turn: inherit;
     --book-pivot: inherit;
+    --book-eye-x: inherit;
+    --book-eye-z: inherit;
     --turned: perspective(calc(var(--book-eye) * var(--book-page-width)))
       translateZ(calc(var(--book-deep) / -2)) rotateY(var(--book-turn, 0deg));
     /* which side of the pages the eye is on: 1 before them, -1 behind */
-    --in-front: clamp(
-      -1,
-      1000 *
-        (
-          cos(var(--book-turn, 0deg)) * (var(--book-eye) + var(--book-depth) / 2) -
-            var(--book-depth) / 2
-        ),
-      1
-    );
+    --in-front: clamp(-1, 1000 * var(--book-eye-z), 1);
 
     transform-origin: var(--axis) 50% calc(var(--book-deep) / -2);
     transform: var(--turned);
@@ -201,11 +237,7 @@
     --rounded: calc(var(--round) * var(--book-page-width));
     --hinged: calc(var(--book-spine-radius, 0) * var(--book-page-width));
     --axis: calc((var(--book-pivot, 0) + (1 - var(--way)) / 2) * var(--book-page-width));
-    --right-of-gutter: clamp(
-      -1,
-      1000 * (var(--book-pivot, 0) - var(--book-eye) * sin(var(--book-turn, 0deg))),
-      1
-    );
+    --right-of-gutter: clamp(-1, 1000 * var(--book-eye-x), 1);
 
     /* laid out even while unseen, so what its boards wear is drawn once and kept */
     visibility: hidden;
@@ -232,22 +264,34 @@
   /* lying, it is under the pages, and the half on the eye's side of the gutter is the nearer */
   [data-slot='book-case'][data-aloft] > [data-name='book-half']:is([data-lies], [data-swung]) {
     visibility: inherit;
-    z-index: calc(-1.5 + 0.5 * var(--way) * var(--right-of-gutter));
+    z-index: calc(-2.5 + 0.5 * var(--way) * var(--right-of-gutter));
   }
 
   [data-name='book-half'][data-lid] {
     --lid: 1;
   }
 
-  /* a cover in the air: its board alone, hinged at the gutter. it is all above the pages,
-     so over everything from the front and under everything from behind */
+  /* a cover in the air the case carries: its board alone, hinged at the gutter. the pages are
+     all on the side its lining faces: seen from its outside it is over them, from its lining
+     under them, and from behind the book under everything */
   [data-slot='book-case'][data-aloft] > [data-name='book-half'][data-swung] {
     --boards: 1;
     --thick: var(--board);
     --beside: 0px;
     --hinge: calc(-1 * var(--book-pivot, 0) * var(--book-page-width));
 
-    z-index: calc(-1 + 2 * var(--in-front));
+    /* which face of it the eye is on: 1 its outside, -1 its lining */
+    --outside: clamp(
+      -1,
+      -1000 *
+        (
+          sin(var(--book-swing, 0deg)) * var(--book-eye-x) + cos(var(--book-swing, 0deg)) *
+            var(--book-eye-z)
+        ),
+      1
+    );
+
+    z-index: calc(var(--outside) * (1 + var(--in-front)) / 2 - 2 * (1 - var(--in-front)));
     transform: var(--turned) translate3d(var(--hinge), 0, calc(var(--book-deep) / 2))
       rotateY(var(--book-swing, 0deg))
       translate3d(calc(-1 * var(--hinge)), 0, calc(var(--book-deep) / -2));
@@ -545,6 +589,20 @@
     > [data-name='book-page-frame'][data-under][data-hinged][data-side='left']
     :is([data-slot='book-page'], [data-name='book-blank']) {
     clip-path: inset(0 1px 0 0);
+  }
+
+  /* under a board swung over it, a leaf is seen on the board's side of the gutter alone, clear of that edge */
+  [data-slot='book-block'][data-live] > [data-name='book-page-frame'][data-kept='left'] {
+    clip-path: inset(-100vmax calc(100% + 1px) -100vmax -100vmax);
+  }
+
+  [data-slot='book-block'][data-live] > [data-name='book-page-frame'][data-kept='right'] {
+    clip-path: inset(-100vmax -100vmax -100vmax 1px);
+  }
+
+  [data-slot='book-block'][data-live][data-columns='1']
+    > [data-name='book-page-frame'][data-kept='left'] {
+    clip-path: inset(-100vmax calc(100% + 1px) -100vmax calc(-106% * var(--book-verso)));
   }
 
   [data-name='book-page-clip'] {
