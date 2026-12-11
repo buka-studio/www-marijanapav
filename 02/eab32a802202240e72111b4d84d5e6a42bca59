@@ -1,0 +1,21 @@
+src/components/Sketchbook/cover/CoverSheet.ts
+  s_fbe4591a5a6ed8::t_6898c85e8b7aa3 88
+src/components/Book/gl/program.ts
+  s_fbe4591a5a6ed8::t_6898c85e8b7aa3 45-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "02eab32a802202240e72111b4d84d5e6a42bca59",
+  "prompts": {},
+  "sessions": {
+    "s_fbe4591a5a6ed8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83dcb6ae-4e26-41d7-afd0-98115846b0ae",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
