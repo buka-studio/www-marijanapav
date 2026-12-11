@@ -1,0 +1,242 @@
+.sketchbook-card-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+}
+
+/* the page behind holds still while the book is out */
+:root[data-sketchbook-out] [inert] *,
+:root[data-sketchbook-out] [inert] *::before,
+:root[data-sketchbook-out] [inert] *::after {
+  animation-play-state: paused !important;
+}
+
+.theme-dark .sketchbook-card-backdrop {
+  background: rgb(58 58 58 / 0.78);
+}
+
+.sketchbook-card-modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  --ring: rgb(255 255 255 / 0.65);
+}
+
+.theme-dark .sketchbook-card-modal {
+  --ring: rgb(255 255 255 / 0.45);
+}
+
+.sketchbook-card-modal:focus-visible {
+  outline: none;
+}
+
+.sketchbook-card-close :focus-visible {
+  outline-color: var(--ring);
+}
+
+.sketchbook-card-slot,
+.sketchbook-card-flyer,
+.sketchbook-card-rest {
+  --aspect: 1.4;
+  --overhang: 0.02;
+  --head: 3.75rem;
+  --foot: 1.5rem;
+  --tail: 0.15;
+  --page-fits: min(
+    800px / (var(--aspect) + var(--overhang) * 2),
+    (100svh - var(--head) * 2) / var(--aspect),
+    (100svh - var(--foot) * 2) / (var(--aspect) + var(--tail) * 2)
+  );
+  --volume-width: min(100vw - 4rem, 1150px / (1 + var(--overhang)), var(--page-fits) * 2);
+  --page-width: calc(var(--volume-width) / 2);
+  --peek: 0.1;
+  --edge: 1.5rem;
+
+  /* a 3x phone hasn't the memory for more */
+  --book-canvas-max-density: 2;
+  --sketchbook-ribbon: oklch(from var(--text-muted) l c h / 1);
+}
+
+.theme-blue-light :is(.sketchbook-card-slot, .sketchbook-card-flyer, .sketchbook-card-rest) {
+  --sketchbook-ribbon: color-mix(in oklab, var(--theme-1) 80%, white);
+}
+
+:is(.theme-red-light, .theme-green-light, .theme-red-dark, .theme-blue-dark, .theme-green-dark)
+  :is(.sketchbook-card-slot, .sketchbook-card-flyer, .sketchbook-card-rest) {
+  --sketchbook-ribbon: var(--theme-1);
+}
+
+/* the book is as the card sizes it */
+.sketchbook-card-volume {
+  --book-page-aspect: var(--aspect);
+  --book-cover-overhang: var(--overhang);
+}
+
+.sketchbook-card-flyer {
+  width: var(--volume-width);
+  opacity: 0;
+  will-change: transform;
+}
+
+@media (width < 576px) {
+  .sketchbook-card-slot,
+  .sketchbook-card-flyer,
+  .sketchbook-card-rest {
+    --volume-width: calc(min((100vw - var(--edge)) / (1 + var(--peek)), var(--page-fits)) * 2);
+  }
+}
+
+.sketchbook-card-scroller {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+}
+
+.sketchbook-card-slot {
+  box-sizing: content-box;
+  width: var(--volume-width);
+  margin-inline: auto;
+  padding-inline: 0;
+  contain: layout;
+}
+
+@media (width < 576px) {
+  .sketchbook-card-slot {
+    padding-inline: var(--edge);
+  }
+}
+
+@property --sketchbook-card-page {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sketchbook-card-room-inline {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sketchbook-card-room-block {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* the room around the open book, for its canvas to bleed into */
+.sketchbook-card-slot {
+  --book-bleed-inline: 0.6;
+  --sketchbook-card-page: var(--page-width);
+  --sketchbook-card-room-inline: calc((100vw - var(--volume-width)) / 2 + var(--page-width) / 2);
+  --sketchbook-card-room-block: calc((100lvh - var(--page-width) * var(--aspect)) / 2);
+}
+
+@media (width < 576px) {
+  .sketchbook-card-slot {
+    --sketchbook-card-room-inline: calc((100vw - var(--page-width)) / 2);
+  }
+}
+
+.sketchbook-card-scene {
+  container-type: size;
+}
+
+.sketchbook-card-rest {
+  --cover-height: min(66cqh, 15rem);
+  --cover: calc(var(--cover-height) / var(--aspect));
+  --sketchbook-card-page: var(--page-width);
+  /* at its own size until it is measured against the dialog's */
+  --rest-scale: 1;
+  --sketchbook-scale: var(--rest-scale);
+
+  /* its covers until the theme is read */
+  --sketchbook-board: var(--board-light);
+  --sketchbook-unwashed: var(--unwashed-light);
+
+  position: relative;
+  height: min(66%, 15rem);
+  aspect-ratio: 1 / var(--aspect);
+}
+
+.theme-dark .sketchbook-card-rest {
+  --sketchbook-board: var(--board-dark);
+  --sketchbook-unwashed: var(--unwashed-dark);
+}
+
+.sketchbook-card-rest[data-away] .sketchbook-card-rest-book {
+  visibility: hidden;
+}
+
+@property --sketchbook-card-ajar {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.sketchbook-card-rest {
+  transition: --sketchbook-card-ajar 250ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-input='pointer']) .sketchbook-card-rest:has(:focus-visible):not([data-away]),
+  .sketchbook-card-rest:hover:not([data-away]) {
+    --sketchbook-card-ajar: -16deg;
+  }
+}
+
+/* laid out as large as the dialog's book and scaled back, so the two are drawn alike */
+.sketchbook-card-rest-book {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: calc(var(--cover) * 2 / var(--rest-scale));
+  transform: scale(var(--rest-scale));
+  transform-origin: 0 0;
+}
+
+/* stays flat as the book turns under the pointer */
+.sketchbook-card-rest-button {
+  --rim: calc(var(--cover) * var(--overhang));
+
+  position: absolute;
+  inset: calc(-1 * var(--rim)) calc(-1 * var(--rim)) calc(-1 * var(--rim)) 0;
+  cursor: pointer;
+}
+
+.sketchbook-card-rest-button:focus-visible {
+  outline: none;
+}
+
+.sketchbook-card-rest:has(> .sketchbook-card-rest-button:focus-visible):not([data-away]) {
+  --sketchbook-ring: var(--theme-1);
+}
+
+.sketchbook-card-flyer[data-flying] {
+  pointer-events: none;
+}
+
+.sketchbook-card-flyer .sketchbook-block:focus-visible {
+  outline: none;
+}
+
+.sketchbook-card-close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  opacity: 0;
+}

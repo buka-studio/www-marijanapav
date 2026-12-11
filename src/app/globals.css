@@ -1,3 +1,8 @@
+@import '@ui-sdk/core/layer.css';
+
+/* the book sits below components and utilities, so tailwind classes on its parts win */
+@layer theme, base, book, components, utilities;
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin 'tailwind-scrollbar';
@@ -102,6 +107,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
+
+  button {
+    cursor: pointer;
+  }
 }
 
 @theme {
@@ -148,8 +157,4 @@
 
 * {
   -webkit-font-smoothing: antialiased;
-}
-
-button {
-  cursor: pointer;
 }

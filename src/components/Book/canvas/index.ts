@@ -1,0 +1,27 @@
+'use client';
+
+import type { BookRenderer } from '../renderer';
+import { createCanvasRenderer } from './render';
+import { canCurl } from './support';
+
+const curl: BookRenderer = {
+  name: 'curl',
+  can: canCurl,
+  create: ({ canvas, paper, page, faces, hard, borne, board, columns, blanks, drawn, failed }) =>
+    createCanvasRenderer({
+      canvas,
+      paper,
+      page,
+      faces,
+      hard,
+      borne,
+      board,
+      columns,
+      blanks,
+      drawn,
+      failed,
+    }),
+};
+
+export { curl };
+export type { BookRenderer };
