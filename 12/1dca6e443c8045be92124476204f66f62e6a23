@@ -1,0 +1,11 @@
+src/components/Book/gl/strip.frag
+  ai_agent 58
+src/app/(main)/components/SketchbookCard/SketchbookCard.css
+  ai_agent 71-74,78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "121dca6e443c8045be92124476204f66f62e6a23",
+  "prompts": {}
+}
