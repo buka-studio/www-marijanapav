@@ -68,10 +68,14 @@
 
   /* a 3x phone hasn't the memory for more */
   --book-canvas-max-density: 2;
+  --sketchbook-ribbon: oklch(from var(--text-muted) l c h / 1);
+}
+
+.theme-blue-light :is(.sketchbook-card-slot, .sketchbook-card-flyer, .sketchbook-card-rest) {
   --sketchbook-ribbon: color-mix(in oklab, var(--theme-1) 80%, white);
 }
 
-:is(.theme-red-light, .theme-green-light, .theme-dark)
+:is(.theme-red-light, .theme-green-light, .theme-red-dark, .theme-blue-dark, .theme-green-dark)
   :is(.sketchbook-card-slot, .sketchbook-card-flyer, .sketchbook-card-rest) {
   --sketchbook-ribbon: var(--theme-1);
 }

@@ -55,7 +55,7 @@ void main() {
   float selvedge = 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.1, edge));
   float twill = sin((along * 7.0 + across * 3.0) * 2.0 * PI);
   float fine = fwidth(along * 7.0);
-  float weave = 1.0 + 0.05 * twill * (1.0 - smoothstep(0.25, 0.6, fine));
+  float weave = 1.0 + 0.09 * twill * (1.0 - smoothstep(0.25, 0.6, fine));
   vec3 seen = (uColour * (0.74 + 0.2 * lit) + sheen) * selvedge * weave;
 
   float cover = smoothstep(0.0, 1.5 * max(fwidth(across), 1e-4), edge) * uOpacity;
