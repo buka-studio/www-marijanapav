@@ -18,6 +18,8 @@ import offsiteLettering from '~/public/home/sketchbook/sketch_8_left.webp';
 import beachLaptop from '~/public/home/sketchbook/sketch_8_right.webp';
 import handGrinder from '~/public/home/sketchbook/sketch_9_left.webp';
 import espressoMachine from '~/public/home/sketchbook/sketch_9_right.webp';
+import seasideCafe from '~/public/home/sketchbook/sketch_10_left.webp';
+import coffeeBySea from '~/public/home/sketchbook/sketch_10_right.webp';
 
 type Side = 'left' | 'right';
 
@@ -44,6 +46,11 @@ const sketchSpreads = [
     left: handGrinder,
     right: espressoMachine,
     alt: 'Coffee gear: an AeroPress, a hand grinder, a latte and an espresso machine',
+  },
+  {
+    left: seasideCafe,
+    right: coffeeBySea,
+    alt: 'A man in sunglasses at a seaside café on Rab, Croatia, and a coffee on a table by the water',
   },
 ];
 
