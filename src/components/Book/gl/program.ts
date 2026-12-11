@@ -42,6 +42,8 @@ function colourOf(text: string): Vec3 | undefined {
     scratch ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     if (scratch) {
       scratch.clearRect(0, 0, 1, 1);
+      // text that is no colour leaves the fill as it was: clear, so nothing is read
+      scratch.fillStyle = 'transparent';
       scratch.fillStyle = text;
       scratch.fillRect(0, 0, 1, 1);
       const [r, g, b, a] = scratch.getImageData(0, 0, 1, 1).data;

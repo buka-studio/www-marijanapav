@@ -85,6 +85,7 @@ export default class CoverSheet {
       this.painted = false;
       this.arrived = false;
       this.printed = undefined;
+      this.grid = { width: 0, height: 0 };
       this.watch();
     };
   };
