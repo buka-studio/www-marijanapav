@@ -8,6 +8,16 @@ import portrait from '~/public/home/sketchbook/sketch_3_left.webp';
 import outfits from '~/public/home/sketchbook/sketch_3_right.webp';
 import kettle from '~/public/home/sketchbook/sketch_4_left.webp';
 import mokaPot from '~/public/home/sketchbook/sketch_4_right.webp';
+import markerPortrait from '~/public/home/sketchbook/sketch_5_left.webp';
+import markerTesting from '~/public/home/sketchbook/sketch_5_right.webp';
+import jug from '~/public/home/sketchbook/sketch_6_left.webp';
+import curls from '~/public/home/sketchbook/sketch_6_right.webp';
+import housePlants from '~/public/home/sketchbook/sketch_7_left.webp';
+import orchids from '~/public/home/sketchbook/sketch_7_right.webp';
+import offsiteLettering from '~/public/home/sketchbook/sketch_8_left.webp';
+import beachLaptop from '~/public/home/sketchbook/sketch_8_right.webp';
+import handGrinder from '~/public/home/sketchbook/sketch_9_left.webp';
+import espressoMachine from '~/public/home/sketchbook/sketch_9_right.webp';
 
 type Side = 'left' | 'right';
 
@@ -18,6 +28,23 @@ const sketchSpreads = [
   { left: figuresInBlue, right: figuresInPink, alt: 'Figure studies in blue and pink pen' },
   { left: portrait, right: outfits, alt: 'A portrait and outfit studies in blue and orange' },
   { left: kettle, right: mokaPot, alt: 'A kettle, a moka pot and a mug' },
+  {
+    left: markerPortrait,
+    right: markerTesting,
+    alt: 'Marker portraits of a woman in pink and blue',
+  },
+  { left: jug, right: curls, alt: 'A man drinking from a jug and a portrait with curly hair' },
+  { left: housePlants, right: orchids, alt: 'House plants on stands and bathroom orchids' },
+  {
+    left: offsiteLettering,
+    right: beachLaptop,
+    alt: 'Lettering for a Supabase offsite in Thailand and a laptop on a beach',
+  },
+  {
+    left: handGrinder,
+    right: espressoMachine,
+    alt: 'Coffee gear: an AeroPress, a hand grinder, a latte and an espresso machine',
+  },
 ];
 
 export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) => [
@@ -32,4 +59,6 @@ export const blankPages = blankLeaves * 2;
 
 const pagesBefore = ['cover', 'endpaper', 'owner'].length;
 
-export const defaultBookmark = pagesBefore + 3;
+const bookmarked = sketches.findIndex((sketch) => sketch.image === markerTesting);
+
+export const defaultBookmark = pagesBefore + bookmarked;
