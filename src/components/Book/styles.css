@@ -35,8 +35,6 @@
   initial-value: 0;
 }
 
-/* how the canvas is drawn: set on the book or on anything around it.
-   its bleed past the pages in page widths, and how finely it is drawn */
 @property --book-bleed-inline {
   syntax: '<number>';
   inherits: true;
@@ -55,8 +53,6 @@
   initial-value: 1;
 }
 
-/* what its covers are made of, under whatever they wear: their faces, their edges and the
-   boards under the book are all this one colour */
 @property --book-board {
   syntax: '<color>';
   inherits: true;
@@ -118,8 +114,6 @@
     --book-page-curve: 0;
     --book-thread: transparent;
     --book-page-radius: 0;
-    /* the ribbon hanging still, in page widths: as wide, as far from the spine, as long and
-       as slanted at its end as the one that sways */
     --book-ribbon-width: 0.032;
     --book-ribbon-inset: 0.006;
     --book-ribbon-tail: 0.15;
@@ -172,9 +166,7 @@
     position: relative;
   }
 
-  /* aloft: turned in space about its own middle, on a body with a back and sides. the pages
-     and each half turn on their own and are painted in the order they are seen from where
-     the eye is, so no browser has to sort them by depth */
+  /* painted in the order they are seen from the eye: no browser has to sort them by depth */
   [data-slot='book-case'][data-aloft] {
     --eye-out: calc(var(--book-eye) + var(--book-depth) / 2);
     --book-eye-x: calc(var(--book-pivot, 0) - var(--eye-out) * sin(var(--book-turn, 0deg)));
@@ -183,7 +175,6 @@
     isolation: isolate;
   }
 
-  /* laid over the pages and turned with them: an outline, a mark */
   [data-name='book-overlay'] {
     position: absolute;
     inset: 0;
@@ -258,7 +249,6 @@
     left: calc(100% - 2 * var(--book-page-width));
   }
 
-  /* lying, it is under the pages, and the half on the eye's side of the gutter is the nearer */
   [data-slot='book-case'][data-aloft] > [data-name='book-half']:is([data-lies], [data-swung]) {
     visibility: inherit;
     z-index: calc(-2.5 + 0.5 * var(--way) * var(--right-of-gutter));
@@ -268,8 +258,6 @@
     --lid: 1;
   }
 
-  /* a cover in the air: its board alone, hinged at the gutter. over the pages seen from its
-     outside, under them from its lining, and under everything from behind */
   [data-slot='book-case'][data-aloft] > [data-name='book-half'][data-swung] {
     --boards: 1;
     --thick: var(--board);
@@ -293,7 +281,6 @@
       translate3d(calc(-1 * var(--hinge)), 0, calc(var(--book-deep) / -2));
   }
 
-  /* its inside, pasted with paper. both faces darken as it stands up into the air */
   [data-name='book-half'][data-swung]::after,
   [data-name='book-half'][data-swung] > [data-name='book-board']::after {
     --swing: sin(var(--book-swing, 0deg));
@@ -360,9 +347,7 @@
     border-radius: var(--hinged) var(--rounded) var(--rounded) var(--hinged);
   }
 
-  /* a side: placed and faced in page widths, so how squarely it is seen can be worked out,
-     swung about the gutter with its half. seen nearly edge-on it is under a pixel wide and
-     draws as dashes, so it fades instead */
+  /* seen nearly edge-on a side is under a pixel wide and draws as dashes: it fades instead */
   [data-name='book-wall'] {
     --book-turn: inherit;
     --book-pivot: inherit;
@@ -414,7 +399,6 @@
     --faces: 90deg;
   }
 
-  /* the fore-edge corners, each turned in a few flat steps */
   [data-name='book-wall'][data-at='bend'] {
     --step: calc(90deg / var(--bends));
     --faces: calc(
@@ -431,7 +415,6 @@
     --long: calc(2 * var(--round) * sin(var(--step) / 2));
   }
 
-  /* only as much spine as stands clear of the half beside it */
   [data-name='book-wall'][data-at='spine'] {
     --x: calc(0.5 - var(--way) * 0.5);
     --y: calc(var(--book-page-aspect) / 2);
@@ -449,7 +432,6 @@
     background: var(--book-board);
   }
 
-  /* scrolls sideways once the book in it is laid out wider than it: how wide is its user's to say */
   [data-name='book-scroller'] {
     container: book-scroller / inline-size;
     display: flex;
@@ -1295,7 +1277,6 @@
     display: block;
   }
 
-  /* the ribbon's own canvas: the renderer sizes it to the ribbon and moves it about */
   [data-name='book-strip'] > canvas {
     position: absolute;
     display: block;
@@ -1399,7 +1380,6 @@
     visibility: hidden;
   }
 
-  /* what a cover wears: a sheet over its whole board, out over the overhang */
   [data-slot='book-page']:has(> [data-name='book-cover-sheet']) {
     --book-cover-bled: 1;
     --bleed: calc(var(--book-cover-overhang) * 100cqw);
@@ -1412,7 +1392,6 @@
     display: block;
     width: calc(100% + var(--bleed));
     height: calc(100% + 2 * var(--bleed));
-    /* the canvas pictures the page alone and stretches that back over the board */
     transform-origin: 0 50%;
     scale: calc(1 / (1 + var(--book-cover-overhang)))
       calc(1 / (1 + 2 * var(--book-cover-overhang) / var(--book-page-aspect)));
@@ -1423,7 +1402,6 @@
     transform-origin: 100% 50%;
   }
 
-  /* folding pages: laid at its full size, under the hinge the book shades onto its covers */
   [data-slot='book-block']:not(:has(> [data-slot='book-canvas']))
     [data-slot='book-page']:has(> [data-name='book-cover-sheet']) {
     --round: var(--hinged) var(--rounded) var(--rounded) var(--hinged);
@@ -1450,7 +1428,6 @@
     scale: none;
   }
 
-  /* a swinging cover darkens out to the board's edge, as its sheet reaches */
   [data-slot='book-block']:not(:has(> [data-slot='book-canvas']))
     [data-turning='hard']
     [data-slot='book-page']:has(> [data-name='book-cover-sheet'])
@@ -1468,7 +1445,6 @@
     left: calc(-1 * var(--bleed));
   }
 
-  /* the boards under the book wear the same sheets, laid at their full size */
   [data-name='book-board'] > [data-name='book-cover-sheet'] {
     --bleed: calc(-1 * var(--overhang));
 

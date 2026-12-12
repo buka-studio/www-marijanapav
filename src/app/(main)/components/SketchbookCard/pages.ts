@@ -59,7 +59,6 @@ export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) =
   { image: right, side: 'right', alt: '' },
 ]);
 
-// leaves left empty between the last sketch and the pocket
 const blankLeaves = 4;
 
 export const blankPages = blankLeaves * 2;

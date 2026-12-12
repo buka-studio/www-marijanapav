@@ -26,7 +26,6 @@ import SketchbookVolume from './SketchbookVolume';
 const SWUNG = 0.36;
 const SPREADS_AHEAD = 2;
 
-// the canvas bleeds as far past the pages as there is room around them
 function measureCanvasBleed(slot: HTMLDivElement) {
   const measure = () => {
     const style = getComputedStyle(slot);

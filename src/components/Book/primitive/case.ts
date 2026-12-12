@@ -12,8 +12,6 @@ interface CaseOptions {
 
 type Side = 'left' | 'right';
 
-// held in the air on its own back and sides: turned about an upright axis that stands
-// a share of a page out from the gutter. the turn in degrees, or any css angle
 interface BookPose {
   turn: number | string;
   pivot?: number;
@@ -153,13 +151,11 @@ function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
       );
       if (half) halves.set(side, half);
     }
-    // taking off or landing, what stands on the pages is drawn again within the frame
     const watch = new MutationObserver(() => {
       land();
       redraw();
     });
     watch.observe(bound, { attributes: true, attributeFilter: ['data-aloft'] });
-    // the inside of its covers is pasted with the pages' paper
     const lining = paper();
     const unlined = lining && layPaper(bound, lining, '--book-lining');
     return () => {
@@ -175,7 +171,6 @@ function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
     };
   }
 
-  // the pages leave out a cover the case is swinging itself
   const bears = (leaf: number) => borne.has(leaf);
 
   function pose(next: BookPose | null) {

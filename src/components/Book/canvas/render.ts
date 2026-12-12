@@ -272,7 +272,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     );
   }
 
-  // whether every picture it needed was at hand: asked to draw wholly, it draws nothing when one is not
   function render(wholly = false) {
     if (!scene || lost || grid.width === 0 || grid.height === 0) return true;
     const { turns, h, ribbon } = scene;
@@ -589,7 +588,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     });
 
     for (const { el } of piles) if (el) take(el);
-    // a borne leaf's are kept at hand for when it lands
     for (const { front, back, covered } of turning) {
       for (const el of [front, back]) if (el) (covered ? keep : take)(el);
     }
@@ -879,8 +877,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
   function draw(turns: Turns, h: number, ribbon?: Strip) {
     scene = { turns, h, ribbon };
-    // drawn at once, to be seen in the same frame as what moves around it:
-    // what is drawn while painting is seen a frame later
+    // drawn at once: what is drawn while painting is seen a frame later
     if (!render(true)) canvas.requestPaint();
   }
 

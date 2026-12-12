@@ -35,7 +35,6 @@ function layStrip(strip: Strip, out?: Laid) {
   return layOf(strip, { slant: SLANT }, out);
 }
 
-// how far it and its shadow are seen to reach, in pages from the head of the spine
 function reachOf(laid: Laid, h: number): Reach | undefined {
   const { places, runs } = laid;
   let left = Infinity;
@@ -65,8 +64,6 @@ function reachOf(laid: Laid, h: number): Reach | undefined {
   };
 }
 
-// the ribbon's own shader: woven cloth and the shadow it throws, into whichever buffer is bound.
-// on a canvas with nothing drawn beneath to take the shadow, ground says where it may fall
 function createStripPainter(gl: WebGL2RenderingContext) {
   const program = link(gl, stripVertex, stripFragment, ['aPlace', 'aPaper', 'aAlong']);
   const at = (name: string) => gl.getUniformLocation(program, name);

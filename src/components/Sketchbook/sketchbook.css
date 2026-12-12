@@ -1,5 +1,3 @@
-/* its covers until they are painted: set on the sketchbook or on anything around it.
-   once it has a look they are that look's own */
 @property --sketchbook-board {
   syntax: '<color>';
   inherits: true;
@@ -12,8 +10,6 @@
   initial-value: #d7d7d7;
 }
 
-/* --sketchbook-scale: the scale a transform around it shows it at. its canvas is drawn with
-   as few pixels as that needs, and its outline as much thicker */
 .sketchbook {
   --book-canvas-scale: min(1, var(--sketchbook-scale, 1) * 2);
   --book-page-curve: 0.75;
@@ -47,7 +43,6 @@
   content: '';
 }
 
-/* never turned: its canvas need not reach far past it */
 .sketchbook[data-shut] {
   --book-bleed-block: 0.25;
 }
@@ -56,7 +51,6 @@
   background: var(--sketchbook-board);
 }
 
-/* until its sheet is painted a cover is the tone its wash starts from */
 @media (prefers-reduced-motion: no-preference) {
   .sketchbook:not([data-dry]) .sketchbook-cover {
     background: var(--sketchbook-unwashed);
@@ -69,7 +63,6 @@
   --book-block-line: #d7cebc;
 }
 
-/* the colour of the text around it, unless it is given its own */
 .sketchbook-ribbon {
   color: var(--sketchbook-ribbon, currentColor);
 }
@@ -79,8 +72,6 @@
   color: color-mix(in oklab, var(--sketchbook-ribbon, currentColor) 72%, white);
 }
 
-/* a shut sketchbook's outline, around its cover and its ribbon's tail and turned with them:
-   unseen until it is given a colour */
 .sketchbook-ring {
   --gap: calc(0.25rem / var(--sketchbook-scale, 1));
   --line: calc(1px / var(--sketchbook-scale, 1));
@@ -141,7 +132,6 @@
   );
 }
 
-/* the turn from under the cover down the ribbon's side */
 .sketchbook-ring-bend {
   position: absolute;
   top: 100%;

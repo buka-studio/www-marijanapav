@@ -163,7 +163,6 @@ function createTurns(options: TurnsOptions) {
 
   function launch(index: number, target: 0 | 1, now: number, corner: Corner) {
     const hard = stiff(index);
-    // paper lets a board lead, and a board slower than paper lets it land
     const clear =
       hard === lastStiff ? 0 : hard ? (heft > 1 ? HOLD_TIME * haste : 0) : LEAD_TIME * haste * heft;
     const wait = Math.max(stagger * haste, clear * response * 1000);
@@ -339,7 +338,6 @@ function createTurns(options: TurnsOptions) {
     if (next === turned) return;
     haste = 1;
     heft = weighs;
-    // against the clock paper is riffled, and a board swung after it slowly enough to be seen
     if (within !== undefined && within < lasting(next, weighs)) {
       heft = Math.max(weighs, HEFT);
       haste = Math.min(1, Math.max(HASTE, within / Math.max(1, lasting(next, heft))));

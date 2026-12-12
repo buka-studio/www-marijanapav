@@ -16,16 +16,14 @@ export interface FlightOptions {
   ajar?(): number;
   ready(): void;
   open(): void;
-  // 0 open at its front cover, 1 at its back: it shuts on the nearer
+  // 0 at its front cover, 1 at its back
   read(): number;
-  // the pages fall shut within this long
   shut(onto: 'front' | 'back', within: number): void;
   front(): void;
-  // 0 shut on its front, 1 open, 2 shut on its back. live, a cover in the air counts as far as it leans
+  // 0 shut on its front, 1 open, 2 shut on its back
   lies(live?: boolean): number;
   columns(): 1 | 2;
   turning(): boolean;
-  // held turned in the air, a share of a page from its gutter: null once it lies flat
   pose(pose: { turn: number; pivot: number } | null): void;
   away?(away: boolean): void;
 }
@@ -45,8 +43,6 @@ function prefersStill() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// carries the book between the card and the dialog, turning it once round on the way.
-// the book has its own back and sides, so it turns open or shut
 export default class Flight {
   private options: FlightOptions;
 
@@ -90,10 +86,8 @@ export default class Flight {
     const angle = this.angle();
     this.heading = -1;
     const still = prefersStill();
-    // shut on its back it flies home face down
     this.faceDown = !still && this.options.columns() === 2 && this.options.read() > 0.5;
     this.waits = !still;
-    // waited for, it has that much longer to shut than the flight home alone would give it
     const lingers = this.waits ? LINGERS : 1;
     this.options.shut(this.faceDown ? 'back' : 'front', Math.max(0, this.at - LANDS) * lingers);
     this.aim('near', this.faceDown ? -180 : 360, angle);
@@ -129,7 +123,6 @@ export default class Flight {
     this.say(false);
   }
 
-  // shut it shows one cover: the half of its box the other would lie on is bare
   public shows(x: number) {
     const { flyer, options } = this;
     if (!flyer || options.columns() === 1) return true;
@@ -168,7 +161,6 @@ export default class Flight {
     this.flyer?.style.removeProperty('opacity');
   }
 
-  // the angle it leaves from: a hovered book has already begun its turn
   private rested() {
     return 360 + (prefersStill() ? 0 : (this.options.ajar?.() ?? 0));
   }
@@ -177,7 +169,6 @@ export default class Flight {
     return clamp(this.at / FLIGHT);
   }
 
-  // how much of its turn is left: on the way out it is round early, to open facing us
   private round() {
     const progress = this.progress();
 
@@ -200,7 +191,6 @@ export default class Flight {
     }
   }
 
-  // shut and edge-on, back cover up is front cover up turned half round: it lands on its front
   private turnFaceUp() {
     this.faceDown = false;
     this.spin = { far: this.spin.far - 180, near: this.spin.near - 180 };
@@ -289,7 +279,6 @@ export default class Flight {
 
     const passed = this.lastFrameAt === 0 ? 0 : Math.min(50, now - this.lastFrameAt);
     this.lastFrameAt = now;
-    // it stays where it is until the cover it shuts on is over the top, and only then turns for home
     if (this.waits && options.lies(true) === (this.faceDown ? 2 : 0)) this.waits = false;
     if (prefersStill()) this.at = leaving ? FLIGHT : 0;
     else if (!this.waits) this.at = clamp(this.at + (leaving ? passed : -passed), 0, FLIGHT);
@@ -301,7 +290,6 @@ export default class Flight {
     if (this.faceDown && !leaving && this.angle() <= -90) this.turnFaceUp();
     if (this.faceDown && leaving && this.at >= FLIGHT) this.faceDown = false;
 
-    // in the dialog it slides to where its covers are headed; going home it follows them as they fall
     const live = !leaving && !this.waits;
     const lies = options.lies(live);
     if (live !== this.slide.live || (!live && lies !== this.slide.to)) {

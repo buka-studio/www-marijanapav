@@ -31,7 +31,6 @@ export default class RestingBook {
     return this.el?.querySelector<HTMLElement>('.sketchbook-card-rest-button') ?? null;
   }
 
-  // pressed before its dialog has loaded, it opens as soon as that is in
   public press = () => {
     this.hold();
     if (this.open) this.open();
@@ -48,7 +47,6 @@ export default class RestingBook {
     };
   }
 
-  // how far hovering has turned it, in degrees
   public get ajar() {
     if (!this.el) return 0;
 

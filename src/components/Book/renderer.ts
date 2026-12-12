@@ -1,7 +1,6 @@
 import type { Columns, Eye, Strip, Turns } from './core';
 import type { BookPaper } from './paper';
 
-// draws the pages in a canvas of its own, laid around them
 interface BookRenderer {
   readonly name: string;
   can(): boolean;

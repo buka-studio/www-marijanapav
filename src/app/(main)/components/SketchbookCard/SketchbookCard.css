@@ -73,7 +73,6 @@
   --sketchbook-ribbon: var(--theme-1);
 }
 
-/* the book is as the card sizes it */
 .sketchbook-card-volume {
   --book-page-aspect: var(--aspect);
   --book-cover-overhang: var(--overhang);
@@ -131,7 +130,6 @@
   initial-value: 0px;
 }
 
-/* the room around the open book, for its canvas to bleed into */
 .sketchbook-card-slot {
   --book-bleed-inline: 0.6;
   --sketchbook-card-page: var(--page-width);
@@ -153,11 +151,9 @@
   --cover-height: min(66cqh, 15rem);
   --cover: calc(var(--cover-height) / var(--aspect));
   --sketchbook-card-page: var(--page-width);
-  /* at its own size until it is measured against the dialog's */
   --rest-scale: 1;
   --sketchbook-scale: var(--rest-scale);
 
-  /* its covers until the theme is read */
   --sketchbook-board: var(--board-light);
   --sketchbook-unwashed: var(--unwashed-light);
 
@@ -202,7 +198,6 @@
   transform-origin: 0 0;
 }
 
-/* stays flat as the book turns under the pointer */
 .sketchbook-card-rest-button {
   --rim: calc(var(--cover) * var(--overhang));
 

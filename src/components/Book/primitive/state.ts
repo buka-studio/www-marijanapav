@@ -38,7 +38,6 @@ type BookOptions = PrimitiveOptions & {
   pageCount?: number;
   layout?: BookLayout;
   drag?: boolean;
-  // a wheel or a trackpad turns its leaves: for a book that has the screen to itself
   wheel?: boolean;
   maxLeaves?: number;
   turnBack?: TurnBack;
@@ -98,14 +97,13 @@ type BookActions = {
 };
 
 type BookController = BookActions & {
-  // its pages: what takes the keys, and so the focus
   getElement: () => HTMLElement | undefined;
   getPage: () => number;
   getPages: () => number[];
   getPageCount: () => number | null;
   getColumns: () => Columns;
   getBookmark: () => number | null;
-  // 0 shut on its front, 1 open, 2 shut on its back. live, a cover in the air counts as far as it leans
+  // 0 shut on its front, 1 open, 2 shut on its back
   getLie: (live?: boolean) => number;
   isTurning: () => boolean;
   readyBookmark: () => void;

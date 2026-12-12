@@ -27,8 +27,6 @@ type SketchbookVolumeProps = Omit<
   drawn?: number;
 };
 
-// the site's own sketchbook: its covers, its pages, in the site's theme.
-// shut, nobody sees inside: its pages are left empty
 export default function SketchbookVolume({
   shut,
   drawn = sketches.length,
