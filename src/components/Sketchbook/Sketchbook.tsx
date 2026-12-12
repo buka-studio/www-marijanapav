@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 import {
   Book,
@@ -17,6 +17,7 @@ import { curl } from '~/src/components/Book/curl';
 import { cn } from '~/src/util';
 
 import { bare, Cover, sheetOf, srgb, type CoverLabel, type CoverLook } from './cover';
+import { ShutContext } from './page/SketchbookPage';
 import { paperOf } from './paper';
 
 import '~/src/components/Book/styles.css';
@@ -42,7 +43,7 @@ function useChanges(look: CoverLook | undefined) {
   return seen.changes;
 }
 
-type SketchbookCover = { label?: CoverLabel; className?: string };
+type SketchbookCover = Omit<ComponentProps<'canvas'>, 'ref'> & { label?: CoverLabel };
 
 type SketchbookProps = Omit<BookProps, 'children' | 'renderer' | 'paper'> & {
   front?: SketchbookCover;
@@ -85,16 +86,13 @@ export default function Sketchbook({
       aria-hidden={shut}
       renderer={curl}
       paper={paper}
-      className={cn('sketchbook', className)}
-      style={
-        flat
-          ? ({
-              ...style,
-              '--sketchbook-board': flat.board,
-              '--sketchbook-unwashed': flat.unwashed,
-            } as CSSProperties)
-          : style
+      className={(state) =>
+        cn('sketchbook', typeof className === 'function' ? className(state) : className)
       }
+      style={(state) => ({
+        ...(typeof style === 'function' ? style(state) : style),
+        ...(flat && { '--sketchbook-board': flat.board, '--sketchbook-unwashed': flat.unwashed }),
+      })}
       data-dry={dry ? '' : undefined}
       data-shut={shut ? '' : undefined}
     >
@@ -105,15 +103,17 @@ export default function Sketchbook({
           front={!shut && <Cover look={look} late {...front} />}
           back={!shut && <Cover look={look} late {...back} />}
         >
-          <BookBlock className="sketchbook-block">
-            <BookPage hard className="sketchbook-cover">
-              <Cover {...cover} {...front} />
-            </BookPage>
-            {children}
-            <BookPage hard className="sketchbook-cover">
-              <Cover {...cover} late={shut} {...back} />
-            </BookPage>
-          </BookBlock>
+          <ShutContext value={!!shut}>
+            <BookBlock className="sketchbook-block">
+              <BookPage hard className="sketchbook-cover">
+                <Cover {...cover} {...front} />
+              </BookPage>
+              {children}
+              <BookPage hard className="sketchbook-cover">
+                <Cover {...cover} late={shut} {...back} />
+              </BookPage>
+            </BookBlock>
+          </ShutContext>
           {shut && (
             <BookOverlay>
               <span className="sketchbook-ring">

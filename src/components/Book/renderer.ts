@@ -1,5 +1,6 @@
 import type { Columns, Eye, Strip, Turns } from './core';
 import type { BookPaper } from './paper';
+import type { BookPagePicture } from './picture';
 
 interface BookRenderer {
   readonly name: string;
@@ -18,6 +19,7 @@ interface BookRendererHost {
   canvas: HTMLCanvasElement;
   paper?: BookPaper;
   page(index: number): HTMLElement | undefined;
+  picture(page: HTMLElement): BookPagePicture | undefined;
   faces(leaf: number): { front: number; back: number };
   hard(leaf: number): boolean;
   borne(leaf: number): boolean;

@@ -14,6 +14,7 @@ uniform float uVeil;
 uniform vec3 uPaper;
 uniform vec3 uGutter;
 uniform float uFold;
+uniform float uRound;
 uniform vec4 uThread;
 uniform vec3 uShade;
 uniform int uSide;
@@ -106,6 +107,14 @@ void main() {
     float twist = sin(2.0 * PI * (plies + 0.35 * round_)) * (1.0 - smoothstep(0.25, 0.5, fwidth(plies)));
     float lit = (1.0 - 0.22 * smoothstep(-0.2, 1.0, round_)) * (1.0 + 0.07 * twist) * (1.0 - 0.4 * end);
     ink = mix(ink, vec4(uThread.rgb * lit, 1.0), uThread.a * (1.0 - smoothstep(-soft, soft, thread)));
+  }
+
+  if (uRound > 0.0) {
+    vec2 past = vec2(from - 1.0, abs(along - 0.5 * uHeight) - 0.5 * uHeight) + uRound;
+    if (past.x > 0.0 && past.y > 0.0) {
+      float edge = length(past) - uRound;
+      ink.a *= clamp(0.5 - edge / max(fwidth(edge), 1e-5), 0.0, 1.0);
+    }
   }
 
   float light = 1.0;

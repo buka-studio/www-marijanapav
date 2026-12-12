@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState, type ComponentProps } from 'react';
 
 import { BookCoverSheet } from '~/src/components/Book';
 
@@ -8,7 +8,7 @@ import CoverSheet from './CoverSheet';
 import type { CoverLabel, CoverLook } from './look';
 import type { Reveal } from './reveal';
 
-type CoverProps = {
+type CoverProps = Omit<ComponentProps<'canvas'>, 'ref'> & {
   look?: CoverLook;
   label?: CoverLabel;
   reveal?: Reveal;
@@ -18,17 +18,14 @@ type CoverProps = {
   dry?: boolean;
   // nobody is looking: painted when the page is idle, never washed in
   late?: boolean;
-  className?: string;
 };
 
 // a book cover's sheet, pressed and lettered
-export default function Cover({ look, label, reveal, wash, dry, late, className }: CoverProps) {
+export default function Cover({ look, label, reveal, wash, dry, late, ...props }: CoverProps) {
   const [sheet] = useState(() => new CoverSheet());
   useLayoutEffect(() => {
     if (look) sheet.dress({ look, label, reveal, wash, dry, late });
   }, [sheet, look, label, reveal, wash, dry, late]);
 
-  return (
-    <BookCoverSheet ref={sheet.bind} className={className} role="img" aria-label={label?.text} />
-  );
+  return <BookCoverSheet role="img" aria-label={label?.text} {...props} ref={sheet.bind} />;
 }

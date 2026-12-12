@@ -1,5 +1,6 @@
 import { facesOf, type Eye } from '../core';
 import { createRenderer, layPaper, type PageElements } from '../dom';
+import type { BookPagePicture } from '../picture';
 import type { BookDrawer, BookRenderer } from '../renderer';
 import { createTakeover, type Takeover } from '../takeover';
 import type { Scene } from './scene';
@@ -11,6 +12,7 @@ interface HostOptions {
   hard(leaf: number): boolean;
   borne(leaf: number): boolean;
   eye(): Eye;
+  picture(page: HTMLElement): BookPagePicture | undefined;
   refresh(): void;
   still(): void;
   letDown(renderer: BookRenderer): void;
@@ -18,7 +20,17 @@ interface HostOptions {
 
 const SPARES = '[data-name="book-page-frame"][data-blank] [data-name="book-blank"]';
 
-function createHost({ scene, state, hard, borne, eye, refresh, still, letDown }: HostOptions) {
+function createHost({
+  scene,
+  state,
+  hard,
+  borne,
+  eye,
+  picture,
+  refresh,
+  still,
+  letDown,
+}: HostOptions) {
   let drawer: BookDrawer | undefined;
   let canvas: { el: HTMLCanvasElement; renderer: BookRenderer } | undefined;
   let kept: Takeover | undefined;
@@ -50,6 +62,7 @@ function createHost({ scene, state, hard, borne, eye, refresh, still, letDown }:
           canvas: el,
           paper: state().paper,
           page: (index) => scene.papers.get(index),
+          picture,
           faces,
           hard,
           borne,
