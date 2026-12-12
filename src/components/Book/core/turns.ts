@@ -318,13 +318,11 @@ function createTurns(options: TurnsOptions) {
     return now;
   }
 
-  // of a riffle of more leaves than are in the air at once, only the first and the last are lifted
   function lifted(count: number, position: number) {
     const head = Math.ceil(maxActive / 2);
     return count <= maxActive || position < head || position >= count - (maxActive - head);
   }
 
-  // the leaves a turn to there would lift
   function lifts(next: number) {
     next = clampTurned(next);
     const forward = next > turned;

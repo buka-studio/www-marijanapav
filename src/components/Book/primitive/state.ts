@@ -71,6 +71,7 @@ type BookPageState = {
   index: number;
   side: 'left' | 'right' | undefined;
   current: boolean;
+  far: boolean;
   hard: boolean;
   markable: boolean;
 };
@@ -107,7 +108,6 @@ type BookController = BookActions & {
   // 0 shut on its front, 1 open, 2 shut on its back. live, a cover in the air counts as far as it leans
   getLie: (live?: boolean) => number;
   isTurning: () => boolean;
-  // has at hand what the turn to its ribbon lifts, ahead of that turn
   readyBookmark: () => void;
   // null: lying flat again
   setPose: (pose: BookPose | null) => void;

@@ -88,6 +88,7 @@ const stepAttrs = (disabled: boolean, id: string) => ({
 });
 
 const LEAVES = 12;
+const NEAR = 6;
 const LEFT = 1e-3;
 
 type Kept = { live: boolean; peeking: boolean; letDown: readonly BookRenderer[] };
@@ -488,7 +489,6 @@ const book = /* @__PURE__ */ definePrimitive({
 
     const measure = () => {
       const { el, turns } = scene;
-      // put away unseen, it has no size to take
       if (!el || el.getClientRects().length === 0) return;
       const style = getComputedStyle(el);
       const columns: Columns = style.getPropertyValue('--book-columns').trim() === '1' ? 1 : 2;
@@ -768,6 +768,7 @@ const book = /* @__PURE__ */ definePrimitive({
         index: props.index,
         side: sideOf(props.index, state.page, state.columns),
         current: props.index === state.page - 1,
+        far: Math.abs(props.index - (state.page - 1)) > NEAR,
         hard: props.hard === true,
         markable: props.markable !== false,
       }),

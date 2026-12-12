@@ -22,7 +22,6 @@
   --book-paper: #f6f0e4;
   --book-paper-grain-image: none;
   --book-thread: #f0e4d0;
-  /* half a pixel of the screen: an edge that soft either side is as smooth as it can be shown */
   --sketchbook-half-pixel: 0.5px;
 }
 
@@ -32,9 +31,7 @@
   }
 }
 
-/* a page printed with dots, a pitch in from every edge. the tile is a hair under the pitch:
-   a whole number of them always fits, and none is cut. a gradient, not a picture of a dot:
-   a picture is painted again whenever its page is restyled */
+/* a gradient, not a picture of a dot: a picture is painted again whenever its page is restyled */
 .sketchbook-dotted::before {
   --pitch: calc(100cqw / 30);
 

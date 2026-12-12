@@ -72,7 +72,6 @@ float stitch(float from, float along, out float end) {
 void main() {
   float across = mix(vPaper.x, 1.0 - vPaper.x, uMirror);
   float from = uGutter.z > 0.0 ? 1.0 - across : across;
-  // at the fold a page has no edge: the first texel its picture is sure to cover is drawn out to it
   float held = max(from, (uFold + 0.5) / (uFit.x * float(textureSize(uPage, 0).x)));
   vec4 ink = texture(uPage, vec2(uGutter.z > 0.0 ? 1.0 - held : held, vPaper.y) * uFit);
   ink.rgb = mix(ink.rgb, uPaper, uVeil);

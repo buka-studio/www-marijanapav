@@ -63,9 +63,7 @@
   initial-value: #888;
 }
 
-/* where a book held in the air is seen from, in page widths: across from its gutter and out
-   from its pages. numbers, for the pages to be drawn as they look from there, and kept off
-   the pages themselves, which would be styled again at every turn of it */
+/* not inherited: the pages would be styled again at every turn of the book */
 @property --book-eye-x {
   syntax: '<number>';
   inherits: false;
@@ -78,7 +76,6 @@
   initial-value: 0;
 }
 
-/* worked out from the pose and the eye on what is turned by them, and kept off the pages too */
 @property --turned {
   syntax: '*';
   inherits: false;
@@ -271,9 +268,8 @@
     --lid: 1;
   }
 
-  /* a cover in the air the case carries: its board alone, hinged at the gutter. the pages are
-     all on the side its lining faces: seen from its outside it is over them, from its lining
-     under them, and from behind the book under everything */
+  /* a cover in the air: its board alone, hinged at the gutter. over the pages seen from its
+     outside, under them from its lining, and under everything from behind */
   [data-slot='book-case'][data-aloft] > [data-name='book-half'][data-swung] {
     --boards: 1;
     --thick: var(--board);
@@ -578,6 +574,12 @@
     translate: -100% 0;
   }
 
+  /* folded, a far page is not laid out: showing the book or beginning a turn would style every one */
+  [data-slot='book-block']
+    > [data-name='book-page-frame'][data-far]:not([data-under], [data-turning]) {
+    display: none;
+  }
+
   /* a swinging cover's soft edge lets the page under it show as a line along the hinge */
   [data-slot='book-block'][data-live]
     > [data-name='book-page-frame'][data-under][data-hinged]
@@ -591,7 +593,6 @@
     clip-path: inset(0 1px 0 0);
   }
 
-  /* under a board swung over it, a leaf is seen on the board's side of the gutter alone, clear of that edge */
   [data-slot='book-block'][data-live] > [data-name='book-page-frame'][data-kept='left'] {
     clip-path: inset(-100vmax calc(100% + 1px) -100vmax -100vmax);
   }

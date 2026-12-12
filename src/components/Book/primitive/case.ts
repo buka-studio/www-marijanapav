@@ -4,10 +4,8 @@ import type { BookPaper } from '../paper';
 
 interface CaseOptions {
   hard(leaf: number): boolean;
-  // whether the pages' picture can hold a board swung this far, as it looks from there
   held(leaf: number, t: number, eye: Eye): boolean;
   redraw(): void;
-  // a turn in the air is drawing the pages every frame
   turning(): boolean;
   paper(): BookPaper | undefined;
 }
@@ -21,7 +19,6 @@ interface BookPose {
   pivot?: number;
 }
 
-// where a book turned so is seen from: as styles.css works it out for a pose set in css
 function eyeOf(turn: number, pivot: number, eye: number, depth: number): Eye {
   const out = eye + depth / 2;
   const angle = (turn * Math.PI) / 180;
@@ -42,7 +39,6 @@ interface Half {
 }
 
 const SIDES: readonly Side[] = ['left', 'right'];
-// the eye is this long in gliding home once the book is down, and no nearer the paper than this
 const SETTLE = 280;
 const LOW = 0.02;
 
@@ -67,13 +63,11 @@ function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
     }
   };
 
-  // in the air the pages are seen from where the book is seen: what stands on them is drawn
-  // as it looks from there. down, they are seen from home, and the eye glides back to it
   function eye(): Eye {
     if (el && aloft()) {
       const at = (name: string) =>
         Number.parseFloat(getComputedStyle(el!).getPropertyValue(name)) || 0;
-      // posed from script, its turn is known: nothing is asked of the styles in the middle of a frame
+      // posed from script, no style is read in the middle of a frame
       if (posed) stance ??= { eye: at('--book-eye'), depth: at('--book-depth') };
       const from = posed
         ? eyeOf(posed.turn, posed.pivot, stance!.eye, stance!.depth)
@@ -91,9 +85,6 @@ function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
     return { x: seen.x + (HOME.x - seen.x) * home, z: seen.z + (HOME.z - seen.z) * home };
   }
 
-  // the pages are all on the side a cover's lining faces. seen from its outside it is over every
-  // one of them, at any lean, and the case's own. seen from its lining the leaves that follow it
-  // pass over it: it is the pages' to draw, while their picture can hold it
   function carries(index: number, t: number, from: Eye) {
     if (from.z <= LOW) return true;
     const faced = from.z * Math.cos(Math.PI * t) - from.x * Math.sin(Math.PI * t);
@@ -203,7 +194,6 @@ function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
       }
     }
     land();
-    // what stands on the pages is seen from somewhere new: a turn in the air draws it anyway
     if (stood && !turning()) redraw();
   }
 

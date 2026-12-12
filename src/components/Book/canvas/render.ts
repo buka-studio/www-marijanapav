@@ -133,8 +133,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   let shiny = false;
   let gliding = 0;
   let glided = 0;
-  // the pages a turn is about to lift
   let coming: readonly number[] = [];
+  let comingAt: number | undefined;
 
   const face = createFaceProgram(gl, options.paper?.shader);
   const stock = options.paper?.press(gl, () => canvas.requestPaint());
@@ -185,7 +185,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     resize.observe(canvas);
   }
 
-  // not laid out, it is not seen: what it held of the pages is let go
   function forget() {
     for (const held of pictures.values()) gl.deleteTexture(held.texture);
     pictures.clear();
@@ -255,8 +254,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     return readLook(page(outside ?? sides.front) ?? page(sides.back), bleed);
   }
 
-  // the pages are a flat picture: a board is held when all of it is lower than the eye and is
-  // seen inside the canvas. it is seen furthest out at its far edge
   function holds(leaf: number, t: number, eye: Eye) {
     if (!scene) return true;
     const { h } = scene;
@@ -339,7 +336,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (!held) missing = true;
       return held;
     };
-    // kept if it has one, and not made anew
     const keep = (el: HTMLElement) => {
       if (pictures.has(el)) used.add(el);
     };
@@ -376,8 +372,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       const verso = el.matches(VERSO);
       const dip = look.gutter ? GUTTER : verso ? dips.verso : dips.recto;
       gl.uniform3f(face.gutter, dip.shade, dip.width, verso ? 1 : 0);
-      // the texels at the fold its picture may miss: the browser lays it on whole css pixels,
-      // half of one off at most, and the last texel is part covered
+      // the browser lays a page on whole css pixels: its picture may miss the texels at the fold
       gl.uniform1f(face.fold, look.hard ? 0 : scale / 2 + 1);
       gl.uniform4f(
         face.thread,
@@ -572,7 +567,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           board: options.hard?.(pile.bottom) ? lookOf(pile.bottom) : undefined,
         };
       });
-    // of the turn's leaves lying flat on a side only the top one shows
     const top = { left: -Infinity, right: Infinity };
     for (const leaf of active) {
       if (leaf.held) continue;
@@ -595,7 +589,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     });
 
     for (const { el } of piles) if (el) take(el);
-    // a borne leaf's are kept at hand for when it lands. a covered one's are not made until it shows
+    // a borne leaf's are kept at hand for when it lands
     for (const { front, back, covered } of turning) {
       for (const el of [front, back]) if (el) (covered ? keep : take)(el);
     }
@@ -651,7 +645,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         const { run, out } = swing(leaf.t);
         const inward: Vec3 = [-out[0], 0, -out[2]];
         const half = look.depth / 2;
-        // how far the eye is out from its front: behind it, the board is seen lying over to the left
         const faced = out[0] * eye[0] + out[2] * eye[2];
         const lifted = (leaf.from === 'right') === faced <= 0;
         const layer =
@@ -668,7 +661,6 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           lies: (leaf.from === 'right') === lifted ? -1 : 1,
           run: () => {
             shade(look, run);
-            // carried by the case, its shadow still lies on the pages
             if (borne) return;
             if (faced > half) {
               side(front, sides.front, look, { right: run, out, back: false, lift: half });
@@ -794,8 +786,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         if (el) take(el);
       }
     }
-    // what a coming turn lifts is pictured one page a paint, to be at hand when it begins
-    if (active.length > 0) coming = [];
+    comingAt ??= turns.turned;
+    if (active.length > 0 || turns.turned !== comingAt) coming = [];
     let pictured = wholly;
     let wanting = false;
     for (const index of coming) {
@@ -894,6 +886,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
   function ready(pages: readonly number[]) {
     coming = pages;
+    comingAt = scene?.turns.turned;
     canvas.requestPaint();
   }
 

@@ -11,8 +11,7 @@ interface Point3 extends Point {
   z: number;
 }
 
-// where the pages are seen from, in page widths: across from the spine and out from the paper,
-// level with their middle
+// in page widths, level with the pages' middle
 interface Eye {
   x: number;
   z: number;

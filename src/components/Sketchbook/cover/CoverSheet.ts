@@ -101,7 +101,7 @@ export default class CoverSheet {
     this.paint(!!before && next.wash !== before.wash);
   }
 
-  // only a look that follows the light has to hear where it is, and only while it is laid out
+  // only a look that follows the light has to hear where it is
   private watch() {
     const laid = this.grid.width > 0 && this.grid.height > 0;
     const follows = !!this.canvas && laid && (this.dressed?.look.dials.follow ?? 0) > 0;

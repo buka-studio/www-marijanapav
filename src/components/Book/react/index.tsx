@@ -240,6 +240,7 @@ function BookPage({ hard, markable, children, render, ...props }: BookPageProps)
           data-name="book-page-frame"
           data-rest={state.side}
           data-current={state.current ? '' : undefined}
+          data-far={!canvas && state.far ? '' : undefined}
         >
           {canvas ? (
             renderElement('div', part, render, state)

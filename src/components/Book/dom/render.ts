@@ -44,7 +44,6 @@ interface RendererOptions {
 const SHADE_STRETCH = 120;
 const CAST_STRETCH = 10;
 const OVER = 'translate(100cqw,0) scaleX(-1)';
-// a board is no longer than this from its hinge, overhang and all, in page widths
 const BOARD = 1.1;
 
 function createRenderer(options: RendererOptions) {
@@ -314,7 +313,6 @@ function createRenderer(options: RendererOptions) {
     );
     const borne = active.map((leaf) => options.borne?.(leaf.index) === true);
     const kept = keptUnder(active, (leaf) => options.hard?.(leaf) === true, eye);
-    // the side a board in the air leans over: its soft edge would let the page under it show
     const hinged = { left: false, right: false };
 
     const last = turns.leafCount - 1;
@@ -344,7 +342,6 @@ function createRenderer(options: RendererOptions) {
       if (back && faces.back < 0) show(back, lone && f ? front : undefined);
 
       if (!f) {
-        // the eye behind its front, the board is seen from its back, lying over to the left
         const turned = leans(leaf.t, eye) === 'left';
         const facing = turned ? back : front;
         const right = leaf.from === 'right';
@@ -447,10 +444,8 @@ function createRenderer(options: RendererOptions) {
     unlay();
   }
 
-  // the pages are a flat picture: what stands higher over them than the eye is lost to it
   const holds = (_leaf: number, t: number, eye: Eye) => eye.z > BOARD * Math.sin(Math.PI * t);
 
-  // folded pages are the browser's to draw
   const ready = () => {};
 
   return { draw, holds, ready, clear };

@@ -10,9 +10,7 @@ interface BookRenderer {
 
 interface BookDrawer {
   draw(turns: Turns, h: number, ribbon?: Strip): void;
-  // whether its picture can hold a board swung this far, as it looks from there
   holds(leaf: number, t: number, eye: Eye): boolean;
-  // has at hand what it needs to draw these pages, before a turn lifts them
   ready(pages: readonly number[]): void;
   clear(): void;
 }
