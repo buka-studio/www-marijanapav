@@ -20,6 +20,8 @@ import seasideCafe from '~/public/home/sketchbook/sketch_9_left.webp';
 import coffeeBySea from '~/public/home/sketchbook/sketch_9_right.webp';
 import catInBag from '~/public/home/sketchbook/sketch_10_left.webp';
 import catsOnCushions from '~/public/home/sketchbook/sketch_10_right.webp';
+import gooseneckKettle from '~/public/home/sketchbook/sketch_11_left.webp';
+import waterFilter from '~/public/home/sketchbook/sketch_11_right.webp';
 
 export type Sketch = { image: StaticImageData; alt: string };
 
@@ -50,6 +52,11 @@ const sketchSpreads = [
     right: catsOnCushions,
     alt: 'A cat peeking out of a paper bag and another asleep on a pile of cushions, lettered “do not disturb”',
   },
+  {
+    left: gooseneckKettle,
+    right: waterFilter,
+    alt: 'A gooseneck kettle and a fried egg with bacon, a water filter jug, a glass of water and a milk pitcher, lettered “stuff in the kitchen”',
+  },
 ];
 
 export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) => [
@@ -57,7 +64,7 @@ export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) =
   { image: right, alt: '' },
 ]);
 
-const blankLeaves = 4;
+const blankLeaves = 3;
 
 export const blankPages = blankLeaves * 2;
 
