@@ -77,6 +77,7 @@ interface Order {
   width: number;
   height: number;
   bitmap?: ImageBitmap;
+  came?: boolean;
 }
 
 interface Look {
@@ -133,6 +134,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   let scene: { turns: Turns; h: number; ribbon: Strip | undefined } | undefined;
   let lost = false;
   let told = false;
+  // a page stands in for its own picture
+  let awaited = false;
   let box = { width: 0, height: 0 };
   let grid = { width: 0, height: 0 };
   let bleed = { x: 0, y: 0 };
@@ -233,7 +236,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       .then((bitmap) => {
         if (cleared || orders.get(el) !== made) return bitmap?.close();
         made.bitmap = bitmap;
-        if (bitmap) canvas.requestPaint();
+        made.came = true;
+        canvas.requestPaint();
       });
     return made;
   }
@@ -268,6 +272,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (made.bitmap) return lay(el, made);
       if (ours?.drawn) return ours;
       if (ahead) return undefined;
+      if (!made.came) awaited = true;
     }
     const kept = pictures.get(el);
     if (kept?.drawn) {
@@ -400,6 +405,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     const fit = [size / texels.width, (size * h) / texels.height] as const;
     const used = new Set<HTMLElement>();
     let missing = false;
+    awaited = false;
     const take = (el: HTMLElement) => {
       used.add(el);
       const held = picture(el, texels.width, texels.height, scale);
@@ -845,7 +851,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       placed.delete(el);
       canvas.clearElementGeometry(el);
     }
-    if (!missing && !told) {
+    if (!missing && !awaited && !told) {
       told = true;
       options.drawn?.();
     }

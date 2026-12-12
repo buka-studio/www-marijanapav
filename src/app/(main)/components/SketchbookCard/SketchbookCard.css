@@ -156,6 +156,8 @@
 
   --sketchbook-board: var(--board-light);
   --sketchbook-unwashed: var(--unwashed-light);
+  --sketchbook-ink: var(--ink-light);
+  --sketchbook-unwashed-ink: var(--unwashed-ink-light);
 
   position: relative;
   height: min(66%, 15rem);
@@ -165,10 +167,13 @@
 .theme-dark .sketchbook-card-rest {
   --sketchbook-board: var(--board-dark);
   --sketchbook-unwashed: var(--unwashed-dark);
+  --sketchbook-ink: var(--ink-dark);
+  --sketchbook-unwashed-ink: var(--unwashed-ink-dark);
 }
 
 .sketchbook-card-rest[data-away] .sketchbook-card-rest-book {
   visibility: hidden;
+  opacity: 0;
 }
 
 @property --sketchbook-card-ajar {
@@ -227,4 +232,26 @@
   top: max(1rem, env(safe-area-inset-top));
   right: max(1rem, env(safe-area-inset-right));
   opacity: 0;
+}
+
+:is(.sketchbook-card-backdrop, .sketchbook-card-flyer, .sketchbook-card-close)[data-arrived] {
+  opacity: 1;
+}
+
+:is(.sketchbook-card-backdrop, .sketchbook-card-modal)[data-inline] {
+  z-index: 100;
+}
+
+.sketchbook-card-flyer[data-arrived] {
+  --sketchbook-board: var(--board-light);
+  --sketchbook-unwashed: var(--unwashed-light);
+  --sketchbook-ink: var(--ink-light);
+  --sketchbook-unwashed-ink: var(--unwashed-ink-light);
+}
+
+.theme-dark .sketchbook-card-flyer[data-arrived] {
+  --sketchbook-board: var(--board-dark);
+  --sketchbook-unwashed: var(--unwashed-dark);
+  --sketchbook-ink: var(--ink-dark);
+  --sketchbook-unwashed-ink: var(--unwashed-ink-dark);
 }

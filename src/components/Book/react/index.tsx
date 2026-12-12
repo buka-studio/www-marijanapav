@@ -362,10 +362,26 @@ function BookNext(props: BookStepProps) {
   return useStep('next', '<BookNext>', props);
 }
 
-type BookRibbonProps = PartProps<'button', BookRibbonState>;
+type BookRibbonProps = PartProps<'button', BookRibbonState> & {
+  drops?: boolean;
+};
 
+const here = () => true;
+const nowhere = () => false;
+
+// only a browser can lay it
 function BookRibbon(props: BookRibbonProps) {
-  return usePart(useHandle('<BookRibbon>'), 'ribbon', { make: createRibbon }, props, 'button');
+  return useSyncExternalStore(never, here, nowhere) ? <Ribbon {...props} /> : null;
+}
+
+function Ribbon({ drops, ...props }: BookRibbonProps) {
+  return usePart(
+    useHandle('<BookRibbon>'),
+    'ribbon',
+    { make: createRibbon, drops },
+    props,
+    'button',
+  );
 }
 
 type BookRibbonMarkProps = PartProps<'button', BookRibbonMarkState>;

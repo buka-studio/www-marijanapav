@@ -16,7 +16,7 @@ import {
 import { curl } from '~/src/components/Book/curl';
 import { cn } from '~/src/util';
 
-import { bare, Cover, sheetOf, srgb, type CoverLabel, type CoverLook } from './cover';
+import { bare, Cover, inkOf, sheetOf, srgb, type CoverLabel, type CoverLook } from './cover';
 import { ShutContext } from './page/SketchbookPage';
 import { paperOf } from './paper';
 
@@ -28,8 +28,9 @@ const paper = paperOf('natural');
 // a look's covers before they are painted: its sheet's flat colour, and that before its pigment has come
 function unpainted(look: CoverLook) {
   const board = sheetOf(look);
+  const ink = inkOf(look);
 
-  return { board, unwashed: bare(srgb(board)) };
+  return { board, unwashed: bare(srgb(board)), ink, unwashedInk: bare(srgb(ink)) };
 }
 
 // how many times its look has been changed for another
@@ -41,6 +42,25 @@ function useChanges(look: CoverLook | undefined) {
   }
 
   return seen.changes;
+}
+
+// a cover's label in type, until its sheet is painted
+function Lettered({ label, className }: { label: CoverLabel; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('sketchbook-lettered', className)}
+      style={
+        {
+          '--size': label.size,
+          '--across': label.across ?? 0.5,
+          '--down': label.height,
+        } as CSSProperties
+      }
+    >
+      {label.text}
+    </span>
+  );
 }
 
 type SketchbookCover = Omit<ComponentProps<'canvas'>, 'ref'> & { label?: CoverLabel };
@@ -56,6 +76,8 @@ type SketchbookProps = Omit<BookProps, 'children' | 'renderer' | 'paper'> & {
   shut?: boolean;
   // held turned in the air
   pose?: BookPose;
+  // none, or one that falls into place as it appears
+  ribbon?: boolean | 'drops';
   // the pages between the covers
   children?: ReactNode;
 };
@@ -67,6 +89,7 @@ export default function Sketchbook({
   dry,
   shut,
   pose,
+  ribbon = true,
   drag,
   className,
   style,
@@ -91,7 +114,12 @@ export default function Sketchbook({
       }
       style={(state) => ({
         ...(typeof style === 'function' ? style(state) : style),
-        ...(flat && { '--sketchbook-board': flat.board, '--sketchbook-unwashed': flat.unwashed }),
+        ...(flat && {
+          '--sketchbook-board': flat.board,
+          '--sketchbook-unwashed': flat.unwashed,
+          '--sketchbook-ink': flat.ink,
+          '--sketchbook-unwashed-ink': flat.unwashedInk,
+        }),
       })}
       data-dry={dry ? '' : undefined}
       data-shut={shut ? '' : undefined}
@@ -106,6 +134,7 @@ export default function Sketchbook({
           <ShutContext value={!!shut}>
             <BookBlock className="sketchbook-block">
               <BookPage hard className="sketchbook-cover">
+                {front?.label && <Lettered label={front.label} className={front.className} />}
                 <Cover {...cover} {...front} />
               </BookPage>
               {children}
@@ -123,7 +152,9 @@ export default function Sketchbook({
           )}
         </BookCase>
         {/* a new look comes with new colours: the ribbon takes its own again */}
-        <BookRibbon key={changes} className="sketchbook-ribbon" />
+        {ribbon && (
+          <BookRibbon key={changes} className="sketchbook-ribbon" drops={ribbon === 'drops'} />
+        )}
       </BookStage>
     </Book>
   );

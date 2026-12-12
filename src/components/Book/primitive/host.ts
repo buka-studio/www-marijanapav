@@ -15,6 +15,7 @@ interface HostOptions {
   picture(page: HTMLElement): BookPagePicture | undefined;
   refresh(): void;
   still(): void;
+  showing(): void;
   letDown(renderer: BookRenderer): void;
 }
 
@@ -29,6 +30,7 @@ function createHost({
   picture,
   refresh,
   still,
+  showing,
   letDown,
 }: HostOptions) {
   let drawer: BookDrawer | undefined;
@@ -36,6 +38,7 @@ function createHost({
   let kept: Takeover | undefined;
   let takeover: Takeover | undefined;
   let unlaid: (() => void) | undefined;
+  let presented = false;
   const spent = new Set<BookRenderer>();
 
   const fail = (renderer: BookRenderer) => {
@@ -50,6 +53,7 @@ function createHost({
   const mount = () => {
     drawer?.clear();
     drawer = undefined;
+    presented = false;
     unlaid?.();
     unlaid = undefined;
     const pages = scene.el;
@@ -70,7 +74,11 @@ function createHost({
           board,
           columns: () => state().columns,
           blanks: () => Array.from(el.querySelectorAll<HTMLElement>(`:scope > ${SPARES}`)),
-          drawn: () => takeover?.reveal(),
+          drawn: () => {
+            takeover?.reveal();
+            presented = true;
+            showing();
+          },
           failed: () => {
             if (canvas?.el === el) fail(renderer);
           },
@@ -120,6 +128,10 @@ function createHost({
       return canvas === undefined;
     },
 
+    get presents() {
+      return drawer !== undefined && (!canvas || (presented && !takeover?.active));
+    },
+
     holds: (leaf: number, t: number, eye: Eye) => drawer?.holds(leaf, t, eye) ?? true,
 
     mount,
@@ -136,7 +148,10 @@ function createHost({
       kept = undefined;
       if (!scene.el || canvas) return;
       still();
-      kept = createTakeover(scene.el);
+      kept = createTakeover(scene.el, () => {
+        presented = true;
+        showing();
+      });
     },
 
     arrived: mount,

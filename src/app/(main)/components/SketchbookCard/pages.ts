@@ -64,6 +64,8 @@ export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) =
   { image: right, alt: '' },
 ]);
 
+export const SKETCHBOOK_PATH = '/sketchbook';
+
 const blankLeaves = 3;
 
 export const blankPages = blankLeaves * 2;

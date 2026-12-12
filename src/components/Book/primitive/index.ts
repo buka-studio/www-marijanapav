@@ -434,6 +434,7 @@ const book = /* @__PURE__ */ definePrimitive({
       locate: where,
       wake,
       peeking: () => gestures.peeking,
+      seen: () => host.presents,
       onDestroy: context.onDestroy,
     });
 
@@ -481,6 +482,7 @@ const book = /* @__PURE__ */ definePrimitive({
         ribbon.sway(performance.now());
         draw();
       },
+      showing: () => ribbon.settle(),
       letDown: (renderer) => {
         const { letDown } = state();
         if (!letDown.includes(renderer)) store.set({ letDown: [...letDown, renderer] });
@@ -823,8 +825,8 @@ const book = /* @__PURE__ */ definePrimitive({
         api.next({ reason: 'next-press', event });
       },
     }),
-    ribbon: slot<{ make?: () => Ribbon }, BookRibbonState>({
-      props: { make: 'value' },
+    ribbon: slot<{ make?: () => Ribbon; drops?: boolean }, BookRibbonState>({
+      props: { make: 'value', drops: 'value' },
       state: (state) => {
         const gap = ribbonAt(state);
         return { page: gap === null ? null : pageFor(gap, state.columns), here: ribbonHere(state) };
@@ -850,7 +852,7 @@ const book = /* @__PURE__ */ definePrimitive({
       on: {
         pointerdown: (event, { api, el }) => api.internal.tug(event as PointerEvent, el),
       },
-      bind: (el, { api, props }) => api.internal.bindRibbon(el, props.make),
+      bind: (el, { api, props }) => api.internal.bindRibbon(el, props.make, props.drops),
     }),
     'ribbon-mark': slot<{}, BookRibbonMarkState>({
       state: (state) => ({ marked: ribbonHere(state) }),

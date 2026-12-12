@@ -1,7 +1,7 @@
 const ARRIVE = 200;
 const LEAVE = 240;
 const WAIT = 100;
-const LATEST = 1500;
+const LATEST = 5000;
 const EASE = 'cubic-bezier(0.215, 0.61, 0.355, 1)';
 
 const LIVELY = 'iframe, video, audio, object, embed, script';
@@ -25,7 +25,7 @@ interface Takeover {
   readonly active: boolean;
 }
 
-function createTakeover(stage: HTMLElement): Takeover {
+function createTakeover(stage: HTMLElement, gone?: () => void): Takeover {
   const doc = stage.ownerDocument;
   const view = doc.defaultView;
   const ghost = doc.createElement('div');
@@ -75,6 +75,7 @@ function createTakeover(stage: HTMLElement): Takeover {
     ghost.remove();
     for (const animation of running) animation.cancel();
     running = [];
+    gone?.();
   }
 
   return {
