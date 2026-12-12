@@ -1,0 +1,27 @@
+pnpm-lock.yaml
+  ai_agent 65-67,4689-4714,11903-11907
+src/app/demo/photos/page.tsx
+  s_268ffc5f0796f0::t_2d60fff5cb17a8 1-12
+src/app/demo/photos/DemoPhotos.tsx
+  s_268ffc5f0796f0::t_2d60fff5cb17a8 1-25
+src/app/demo/layout.tsx
+  s_268ffc5f0796f0::t_2d60fff5cb17a8 1-3
+package.json
+  s_268ffc5f0796f0::t_2d60fff5cb17a8 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "e216f7fca26d68170c944a7f3cd576592b2e5301",
+  "prompts": {},
+  "sessions": {
+    "s_268ffc5f0796f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be8736d0-e084-436b-ae56-2a82405a9375",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
