@@ -31,6 +31,7 @@ export default function WorkspaceCard() {
             src="/home/workspace.jpg"
             alt="workspaces.xyz"
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 480px"
             className="object-cover transition-all duration-300 group-hover:scale-105"
           />
           <div className="bg-panel-overlay absolute top-0 left-0 h-full w-full transition-colors duration-200" />
