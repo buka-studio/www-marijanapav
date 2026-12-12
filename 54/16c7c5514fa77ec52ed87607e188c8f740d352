@@ -1,0 +1,36 @@
+src/app/(main)/components/SketchbookCard/SketchbookDialog.tsx
+  s_fbe4591a5a6ed8::t_b4081105535c6e 69,145
+  s_268ffc5f0796f0::t_34ea966d3976dc 22,27,70,108-110,146-149
+src/app/(main)/components/SketchbookCard/pages.ts
+  s_fbe4591a5a6ed8::t_208f395cc50aba 21-22,50-53
+  s_268ffc5f0796f0::t_34ea966d3976dc 72-79
+src/app/(main)/components/SketchbookCard/SketchbookVolume.tsx
+  s_268ffc5f0796f0::t_34ea966d3976dc 26-28,32-36,51,53
+src/app/(main)/components/SketchbookCard/RestingBook.ts
+  s_268ffc5f0796f0::t_34ea966d3976dc 3-10,16,70-71,77-80
+  s_268ffc5f0796f0::t_ec59ee3ac18faa 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "5416c7c5514fa77ec52ed87607e188c8f740d352",
+  "prompts": {},
+  "sessions": {
+    "s_268ffc5f0796f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be8736d0-e084-436b-ae56-2a82405a9375",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    },
+    "s_fbe4591a5a6ed8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83dcb6ae-4e26-41d7-afd0-98115846b0ae",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
