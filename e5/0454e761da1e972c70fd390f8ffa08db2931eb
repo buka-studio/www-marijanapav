@@ -1,0 +1,19 @@
+src/components/Sketchbook/cover/reveal.ts
+  s_268ffc5f0796f0::t_427f74a4ea725d 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "e50454e761da1e972c70fd390f8ffa08db2931eb",
+  "prompts": {},
+  "sessions": {
+    "s_268ffc5f0796f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be8736d0-e084-436b-ae56-2a82405a9375",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
