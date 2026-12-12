@@ -43,6 +43,24 @@
   content: '';
 }
 
+.sketchbook-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sketchbook-image[data-spine='left'] {
+  object-position: left;
+}
+
+.sketchbook-image[data-spine='right'] {
+  object-position: right;
+}
+
 .sketchbook[data-shut] {
   --book-bleed-block: 0.25;
 }

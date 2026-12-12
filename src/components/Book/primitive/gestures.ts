@@ -178,6 +178,15 @@ function createGestures({
     return cornerLifted && Math.abs(dy) <= Math.abs(dx) * LIFTED_CORNER_SLANT;
   };
 
+  // a page is only taken up while what is in the air came off the same side and is going over
+  // the same way: a riffle. anything else would be two pages in hand at once
+  const pullsAgainst = (side: Side) => {
+    const turnsOver = side === 'right' ? 1 : 0;
+    return (scene.turns?.active ?? []).some(
+      (leaf) => leaf.index !== peek.index && (leaf.from !== side || leaf.target !== turnsOver),
+    );
+  };
+
   const begin = (event: PointerEvent, from: { x: number; y: number; point: Point }) => {
     const { turns, aspect } = scene;
     if (!turns) return false;
@@ -193,6 +202,8 @@ function createGestures({
     if (drag.scrolls?.[pulled]) return false;
     const side = (columns === 1 || drag.scrolls) && across ? pulled : placed;
     if (!mouse && side !== pulled) return false;
+
+    if (pullsAgainst(side)) return false;
 
     drag.loose = columns === 1 || scroller.active;
     drag.base = columns === 2 && side === 'left' ? 1 : 0;

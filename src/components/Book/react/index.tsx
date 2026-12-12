@@ -24,6 +24,7 @@ import {
 } from 'react';
 
 import { createRibbon } from '../core';
+import type { BookPagePicture } from '../picture';
 import {
   book,
   createBookController,
@@ -208,10 +209,14 @@ function BookBlock({ children, ...props }: BookBlockProps) {
 type BookPageProps = Omit<PartProps<'div', BookPageState>, 'children'> & {
   hard?: boolean;
   markable?: boolean;
+  picture?: BookPagePicture;
   children?: ReactNode;
 };
 
-function BookPage({ hard, markable, children, render, ...props }: BookPageProps) {
+const useBookPageIndex = () => use(PageContext);
+const useBookCanvas = () => use(CanvasContext);
+
+function BookPage({ hard, markable, picture, children, render, ...props }: BookPageProps) {
   const handle = useHandle('<BookPage>');
   const index = use(PageContext);
   const canvas = use(CanvasContext);
@@ -221,7 +226,7 @@ function BookPage({ hard, markable, children, render, ...props }: BookPageProps)
   return usePart(
     handle,
     'page',
-    { index, id, hard, markable },
+    { index, id, hard, markable, picture },
     {
       ...props,
       ...(canvas ? DRAWABLE : undefined),
@@ -411,6 +416,8 @@ export {
   BookScroller,
   BookStage,
   createBookController,
+  useBookCanvas,
+  useBookPageIndex,
 };
 export type {
   BookCaseProps,

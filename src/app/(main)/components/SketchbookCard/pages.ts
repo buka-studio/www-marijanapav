@@ -21,9 +21,7 @@ import coffeeBySea from '~/public/home/sketchbook/sketch_9_right.webp';
 import catInBag from '~/public/home/sketchbook/sketch_10_left.webp';
 import catsOnCushions from '~/public/home/sketchbook/sketch_10_right.webp';
 
-type Side = 'left' | 'right';
-
-type Sketch = { image: StaticImageData; side: Side; alt: string };
+export type Sketch = { image: StaticImageData; alt: string };
 
 const sketchSpreads = [
   { left: wineGlass, right: armchair, alt: 'A glass of red wine and a bentwood armchair' },
@@ -55,8 +53,8 @@ const sketchSpreads = [
 ];
 
 export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) => [
-  { image: left, side: 'left', alt },
-  { image: right, side: 'right', alt: '' },
+  { image: left, alt },
+  { image: right, alt: '' },
 ]);
 
 const blankLeaves = 4;

@@ -20,6 +20,7 @@ import {
   type Columns,
   type Ribbon,
 } from '../core';
+import type { BookPagePicture } from '../picture';
 import type { BookRenderer } from '../renderer';
 import { createCase, poseStyle, type BookPose } from './case';
 import { createEngine } from './engine';
@@ -470,6 +471,7 @@ const book = /* @__PURE__ */ definePrimitive({
       hard,
       borne: boards.bears,
       eye: boards.eye,
+      picture: (page) => pictured.get(page)?.(),
       refresh: () => {
         ribbon.dress();
         draw();
@@ -548,9 +550,15 @@ const book = /* @__PURE__ */ definePrimitive({
     };
 
     const bound = new Map<HTMLElement, () => number>();
+    const pictured = new Map<HTMLElement, () => BookPagePicture | undefined>();
 
-    const bindPage = (el: HTMLElement, place: () => number) => {
+    const bindPage = (
+      el: HTMLElement,
+      place: () => number,
+      picture: () => BookPagePicture | undefined,
+    ) => {
       bound.set(el, place);
+      pictured.set(el, picture);
       const index = place();
       if (!scene.papers.has(index)) {
         scene.papers.set(index, el);
@@ -559,6 +567,7 @@ const book = /* @__PURE__ */ definePrimitive({
       }
       return () => {
         bound.delete(el);
+        pictured.delete(el);
         for (const [at, paper] of scene.papers) {
           if (paper === el) scene.papers.delete(at);
         }
@@ -761,9 +770,18 @@ const book = /* @__PURE__ */ definePrimitive({
       }),
       bind: (el, { api, props }) => api.internal.bindCanvas(el, props.renderer),
     }),
-    page: slot<{ index: number; id?: string; hard?: boolean; markable?: boolean }, BookPageState>({
+    page: slot<
+      { index: number; id?: string; hard?: boolean; markable?: boolean; picture?: BookPagePicture },
+      BookPageState
+    >({
       role: 'group',
-      props: { index: 'number', id: 'id', hard: 'boolean', markable: 'boolean' },
+      props: {
+        index: 'number',
+        id: 'id',
+        hard: 'boolean',
+        markable: 'boolean',
+        picture: 'value',
+      },
       state: (state, { props }) => ({
         index: props.index,
         side: sideOf(props.index, state.page, state.columns),
@@ -784,7 +802,12 @@ const book = /* @__PURE__ */ definePrimitive({
           'aria-hidden': shown ? undefined : 'true',
         };
       },
-      bind: (el, part) => part.api.internal.bindPage(el, () => part.props.index),
+      bind: (el, part) =>
+        part.api.internal.bindPage(
+          el,
+          () => part.props.index,
+          () => part.props.picture,
+        ),
     }),
     previous: slot<{}, BookStepState>({
       state: (state) => ({ disabled: !canTurn(state, -1), label: state.labels.previous }),

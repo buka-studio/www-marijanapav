@@ -21,11 +21,13 @@ import shadowFragment from '../gl/shadow.frag';
 import shadowVertex from '../gl/shadow.vert';
 import { createStripPainter } from '../gl/strip';
 import type { BookPaper } from '../paper';
+import type { BookPagePicture } from '../picture';
 
 interface CanvasRendererOptions {
   canvas: HTMLCanvasElement;
   paper?: BookPaper;
   page: (index: number) => HTMLElement | undefined;
+  picture?: (page: HTMLElement) => BookPagePicture | undefined;
   faces: (leaf: number) => { front: number; back: number };
   blanks?: () => readonly HTMLElement[];
   hard?: (leaf: number) => boolean;
@@ -67,6 +69,14 @@ interface Picture {
   height: number;
   stale: boolean;
   taken: boolean;
+  drawn?: BookPagePicture;
+}
+
+interface Order {
+  from: BookPagePicture;
+  width: number;
+  height: number;
+  bitmap?: ImageBitmap;
 }
 
 interface Look {
@@ -97,6 +107,7 @@ const GUTTER = { shade: 0.22, width: 0.07 };
 const CURVE = { shade: 0.3, width: 0.16, lit: 0.6 };
 const VERSO = "[data-face='back'], [data-name='book-blank']";
 const PAPER: Vec3 = [0.99, 0.99, 0.98];
+const WHOLE = [1, 1] as const;
 
 function createCanvasRenderer(options: CanvasRendererOptions) {
   const canvas = options.canvas as DrawableCanvas;
@@ -112,6 +123,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
   const mesh = createMesh();
   const pictures = new Map<HTMLElement, Picture>();
+  const orders = new Map<HTMLElement, Order>();
+  let cleared = false;
   const placed = new Map<HTMLElement, string>();
   const standIns = new Map<number, HTMLElement>();
   const seeds = new WeakMap<HTMLElement, number>();
@@ -188,18 +201,14 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   function forget() {
     for (const held of pictures.values()) gl.deleteTexture(held.texture);
     pictures.clear();
+    for (const made of orders.values()) made.bitmap?.close();
+    orders.clear();
     placed.clear();
     coming = [];
   }
 
-  function picture(
-    el: HTMLElement,
-    width: number,
-    height: number,
-    scale: number,
-  ): Picture | undefined {
+  function textured(el: HTMLElement) {
     let held = pictures.get(el);
-    if (held && !held.stale && held.width === width && held.height === height) return held;
     if (!held) {
       held = { texture: gl.createTexture(), width: 0, height: 0, stale: true, taken: false };
       pictures.set(el, held);
@@ -210,6 +219,64 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
     gl.bindTexture(gl.TEXTURE_2D, held.texture);
+    return held;
+  }
+
+  function order(el: HTMLElement, from: BookPagePicture, width: number, height: number) {
+    const asked = orders.get(el);
+    if (asked?.from === from && asked.width === width && asked.height === height) return asked;
+    asked?.bitmap?.close();
+    const made: Order = { from, width, height };
+    orders.set(el, made);
+    void from({ width, height })
+      .catch(() => undefined)
+      .then((bitmap) => {
+        if (cleared || orders.get(el) !== made) return bitmap?.close();
+        made.bitmap = bitmap;
+        if (bitmap) canvas.requestPaint();
+      });
+    return made;
+  }
+
+  function lay(el: HTMLElement, made: Order) {
+    const held = textured(el);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, made.bitmap!);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    made.bitmap!.close();
+    made.bitmap = undefined;
+    held.width = made.width;
+    held.height = made.height;
+    held.stale = false;
+    held.taken = true;
+    held.drawn = made.from;
+    return held;
+  }
+
+  // ahead of its turn a page drawn for us is only asked for: nothing is made of it as it is laid out
+  function picture(
+    el: HTMLElement,
+    width: number,
+    height: number,
+    scale: number,
+    ahead = false,
+  ): Picture | undefined {
+    const from = options.picture?.(el);
+    if (from) {
+      const ours = pictures.get(el);
+      if (ours?.drawn === from && ours.width === width && ours.height === height) return ours;
+      const made = order(el, from, width, height);
+      if (made.bitmap) return lay(el, made);
+      if (ours?.drawn) return ours;
+      if (ahead) return undefined;
+    }
+    const kept = pictures.get(el);
+    if (kept?.drawn) {
+      kept.drawn = undefined;
+      kept.stale = true;
+      kept.width = 0;
+    }
+    if (kept && !kept.stale && kept.width === width && kept.height === height) return kept;
+    const held = textured(el);
     if (held.width !== width || held.height !== height) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       held.width = width;
@@ -325,6 +392,10 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       recto: { shade: CURVE.shade * CURVE.lit * curve, width: CURVE.width * CURVE.lit },
     };
     const thread = colourOf(styled.getPropertyValue('--book-thread').trim());
+    const corner = Math.max(
+      0,
+      Number.parseFloat(styled.getPropertyValue('--book-page-radius')) || 0,
+    );
     const texels = { width: Math.ceil(size), height: Math.ceil(size * h) };
     const fit = [size / texels.width, (size * h) / texels.height] as const;
     const used = new Set<HTMLElement>();
@@ -337,6 +408,11 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     };
     const keep = (el: HTMLElement) => {
       if (pictures.has(el)) used.add(el);
+    };
+    const foresee = (el: HTMLElement) => {
+      used.add(el);
+      const held = picture(el, texels.width, texels.height, scale, true);
+      if (!held && !options.picture?.(el)) missing = true;
     };
 
     const paint = (
@@ -353,6 +429,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     ) => {
       const held = take(el);
       if (!held || mesh.count === 0) return;
+      const whole = held.drawn !== undefined;
       let seed = seeds.get(el);
       if (seed === undefined) {
         seed = (sheets++ * 37.31) % 997;
@@ -364,7 +441,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform2fv(face.unit, view.unit);
       gl.uniform2f(face.centre, seen.x, h / 2);
       gl.uniform1f(face.eye, seen.z);
-      gl.uniform2fv(face.fit, fit);
+      gl.uniform2fv(face.fit, whole ? WHOLE : fit);
+      gl.uniform1f(face.round, whole ? corner : 0);
       gl.uniform1f(face.mirror, look.mirror ? 1 : 0);
       gl.uniform1f(face.dim, look.dim ?? 0);
       gl.uniform1f(face.veil, look.veil ?? 0);
@@ -372,7 +450,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       const dip = look.gutter ? GUTTER : verso ? dips.verso : dips.recto;
       gl.uniform3f(face.gutter, dip.shade, dip.width, verso ? 1 : 0);
       // the browser lays a page on whole css pixels: its picture may miss the texels at the fold
-      gl.uniform1f(face.fold, look.hard ? 0 : scale / 2 + 1);
+      gl.uniform1f(face.fold, look.hard || whole ? 0 : scale / 2 + 1);
       gl.uniform4f(
         face.thread,
         ...(thread ?? PAPER),
@@ -781,7 +859,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       ];
       for (const index of next) {
         const el = index < turns.leafCount * 2 ? page(index) : undefined;
-        if (el) take(el);
+        if (el) foresee(el);
       }
     }
     comingAt ??= turns.turned;
@@ -792,6 +870,10 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       const el = page(index);
       if (!el) continue;
       used.add(el);
+      if (options.picture?.(el)) {
+        picture(el, texels.width, texels.height, scale, true);
+        continue;
+      }
       const held = pictures.get(el);
       if (held && !held.stale && held.width === texels.width && held.height === texels.height) {
         continue;
@@ -804,6 +886,11 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (used.has(el)) continue;
       gl.deleteTexture(held.texture);
       pictures.delete(el);
+    }
+    for (const [el, made] of orders) {
+      if (used.has(el)) continue;
+      made.bitmap?.close();
+      orders.delete(el);
     }
     return !missing;
   }
@@ -862,7 +949,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     const changed = (event as Event & { changedElements?: readonly Element[] }).changedElements;
     for (const el of changed ?? []) {
       const held = pictures.get(el as HTMLElement);
-      if (held) held.stale = true;
+      if (held && !held.drawn) held.stale = true;
     }
     render();
   };
@@ -888,6 +975,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   }
 
   function clear() {
+    cleared = true;
     resize.disconnect();
     canvas.removeEventListener('paint', onPaint);
     canvas.removeEventListener('webglcontextlost', onLost);
@@ -928,6 +1016,7 @@ function createFaceProgram(gl: WebGL2RenderingContext, paper?: string) {
     veil: at('uVeil'),
     gutter: at('uGutter'),
     fold: at('uFold'),
+    round: at('uRound'),
     thread: at('uThread'),
     shade: at('uShade'),
     paper: at('uPaper'),
