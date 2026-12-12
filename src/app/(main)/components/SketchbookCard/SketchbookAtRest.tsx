@@ -1,21 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties, type Ref, type RefObject } from 'react';
-
-import { unpainted } from '~/src/components/Sketchbook';
-import { plainPulp } from '~/src/hooks/useThemedPulp';
+import { useLayoutEffect, useRef, type Ref, type RefObject } from 'react';
 
 import SketchbookVolume from './SketchbookVolume';
-
-const light = unpainted(plainPulp.light);
-const dark = unpainted(plainPulp.dark);
-// its covers until the theme is read: the stylesheet picks between them
-const unthemed = {
-  '--board-light': light.board,
-  '--unwashed-light': light.unwashed,
-  '--board-dark': dark.board,
-  '--unwashed-dark': dark.unwashed,
-} as CSSProperties;
+import { unthemed } from './unthemed';
 
 // turned as the flyer turns, so that can take over mid-pose
 const pose = { turn: 'var(--sketchbook-card-ajar)', pivot: 0.5 };
@@ -64,7 +52,7 @@ export default function SketchbookAtRest({ ref, onOpen, bookmark }: SketchbookAt
   return (
     <div ref={ref} className="sketchbook-card-rest" style={unthemed}>
       <div ref={bookRef} className="sketchbook-card-rest-book">
-        <SketchbookVolume shut pose={pose} bookmark={bookmark} />
+        <SketchbookVolume shut pose={pose} bookmark={bookmark} ribbon="drops" />
       </div>
       <button
         type="button"

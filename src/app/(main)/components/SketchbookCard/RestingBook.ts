@@ -14,9 +14,11 @@ export default class RestingBook {
   private open?: () => void;
   private pressed = false;
   private stilled: Animation[] = [];
+  private away = false;
 
   public bind = (el: HTMLElement | null) => {
     this.el = el;
+    el?.toggleAttribute('data-away', this.away);
 
     return () => {
       this.el = null;
@@ -64,6 +66,7 @@ export default class RestingBook {
 
   // paused one by one: a rule for the whole page behind would restyle all of it
   public leave() {
+    this.away = true;
     this.el?.setAttribute('data-away', '');
     this.stilled = playingBehind();
     for (const animation of this.stilled) animation.pause();
@@ -71,6 +74,7 @@ export default class RestingBook {
   }
 
   public land() {
+    this.away = false;
     this.el?.removeAttribute('data-away');
     for (const animation of this.stilled) {
       if (animation.playState === 'paused') animation.play();

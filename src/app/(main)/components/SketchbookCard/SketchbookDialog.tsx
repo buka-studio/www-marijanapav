@@ -10,18 +10,21 @@ import {
   DialogTitle,
   type DialogController,
 } from '@ui-sdk/react/dialog';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
 import { createSketchbookController, SketchbookScroller } from '~/src/components/Sketchbook';
 import Button from '~/src/components/ui/Button';
 import useInputSource from '~/src/hooks/useInputSource';
 import { whenIdle } from '~/src/util';
 
+import { HOME_TITLE, SKETCHBOOK_TITLE } from '../../titles';
 import { clamp } from './easing';
 import Flight from './Flight';
-import { sketchesBy } from './pages';
+import { SKETCHBOOK_PATH, sketchesBy } from './pages';
 import type RestingBook from './RestingBook';
 import SketchbookVolume from './SketchbookVolume';
+import { unthemed } from './unthemed';
 
 const SWUNG = 0.36;
 const SPREADS_AHEAD = 2;
@@ -54,23 +57,61 @@ function useBuiltAhead() {
   return built;
 }
 
+// the dialog and the address follow each other: open at the sketchbook's own, shut anywhere else
+function useAddress(dialog: DialogController, rest: RestingBook, arrived: boolean) {
+  const there = usePathname() === SKETCHBOOK_PATH;
+  const followed = useRef(arrived);
+  const stepped = useRef(false);
+
+  useEffect(() => {
+    document.title = there ? SKETCHBOOK_TITLE : HOME_TITLE;
+    if (followed.current === there) return;
+    followed.current = there;
+    if (there === dialog.isOpen()) return;
+    if (there) rest.press();
+    else void dialog.close();
+  }, [there, dialog, rest]);
+
+  return (open: boolean) => {
+    const at = window.location.pathname === SKETCHBOOK_PATH;
+    if (open && !at) {
+      window.history.pushState(null, '', SKETCHBOOK_PATH);
+      stepped.current = true;
+    } else if (!open && at) {
+      if (stepped.current) window.history.back();
+      else window.history.pushState(null, '', '/');
+      stepped.current = false;
+    }
+  };
+}
+
 type Props = {
+  arrived?: boolean;
   bookmark: number;
   rest: RestingBook;
   controller: DialogController;
 };
 
-export default function SketchbookDialog({ bookmark, rest, controller: dialog }: Props) {
+export default function SketchbookDialog({
+  arrived = false,
+  bookmark,
+  rest,
+  controller: dialog,
+}: Props) {
   const [controller] = useState(() => createSketchbookController());
   useInputSource();
   useEffect(() => rest.opens(() => void dialog.open()), [rest, dialog]);
   const builtAhead = useBuiltAhead();
   const [reached, setReached] = useState(0);
   const [opened, setOpened] = useState(false);
+  const [landed, setLanded] = useState(arrived);
+  const address = useAddress(dialog, rest, arrived);
+  const shown = landed ? '' : undefined;
 
   const [flight] = useState(
     () =>
       new Flight({
+        arrived,
         from: () => rest.element,
         ajar: () => rest.ajar,
         ready: () => controller.readyBookmark(),
@@ -94,7 +135,10 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
   return (
     <Dialog
       controller={dialog}
+      defaultOpen={arrived}
       onOpenChange={(open) => {
+        address(open);
+        setLanded(false);
         if (open) {
           flight.out();
           return;
@@ -111,10 +155,17 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
         }
       }}
     >
-      <DialogBackdrop ref={flight.fade} className="sketchbook-card-backdrop" />
+      <DialogBackdrop
+        ref={flight.fade}
+        className="sketchbook-card-backdrop"
+        data-arrived={shown}
+        data-inline={arrived ? '' : undefined}
+      />
       <DialogContent
         className="sketchbook-card-modal"
         keepMounted={builtAhead}
+        inline={arrived}
+        data-inline={arrived ? '' : undefined}
         initialFocus={() => controller.getElement()}
         finalFocus={() => rest.button}
       >
@@ -135,13 +186,23 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
           }}
         >
           <div ref={measureCanvasBleed} className="sketchbook-card-slot">
-            <div ref={flight.bind} className="sketchbook-card-flyer">
+            <div
+              ref={flight.bind}
+              className="sketchbook-card-flyer"
+              data-arrived={shown}
+              style={arrived ? unthemed : undefined}
+            >
               <SketchbookVolume
                 dry
                 wheel
+                defaultPage={arrived ? bookmark : undefined}
+                ribbon={arrived ? 'drops' : true}
                 controller={controller}
                 bookmark={bookmark}
-                drawn={sketchesBy(Math.max(bookmark, reached), opened ? SPREADS_AHEAD : 0)}
+                drawn={sketchesBy(
+                  Math.max(bookmark, reached),
+                  opened || (arrived && builtAhead) ? SPREADS_AHEAD : 0,
+                )}
                 onPageChange={(page) => {
                   flight.wake();
                   setReached((before) => Math.max(before, page));
@@ -151,7 +212,7 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
           </div>
         </SketchbookScroller>
 
-        <div ref={flight.fade} className="sketchbook-card-close">
+        <div ref={flight.fade} className="sketchbook-card-close" data-arrived={shown}>
           <DialogClose
             render={
               <Button

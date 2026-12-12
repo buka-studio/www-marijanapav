@@ -12,6 +12,8 @@ const LINGERS = 1.4;
 const HELD = 4000;
 
 export interface FlightOptions {
+  // starts out, open: nothing flew
+  arrived?: boolean;
   from(): HTMLElement | null;
   ajar?(): number;
   ready(): void;
@@ -66,12 +68,15 @@ export default class Flight {
   private slide = { live: false, to: 0, gap: 0, at: 0 };
   private spin = { far: 0, near: 360 };
   private faceDown = false;
+  private arrived: boolean;
 
   constructor(options: FlightOptions) {
     this.options = options;
+    this.arrived = options.arrived ?? false;
   }
 
   public out() {
+    this.arrived = false;
     if (!this.away) this.reset();
     const angle = this.angle();
     this.heading = 1;
@@ -83,6 +88,8 @@ export default class Flight {
   }
 
   public back() {
+    this.arrived = false;
+    this.say(true);
     const angle = this.angle();
     this.heading = -1;
     const still = prefersStill();
@@ -105,6 +112,7 @@ export default class Flight {
     this.scroller = el.closest<HTMLElement>('.sketchbook-card-scroller') ?? undefined;
     this.scroller?.addEventListener('scroll', this.wake, { passive: true });
     this.reset();
+    if (this.arrived) this.land();
     window.addEventListener('resize', this.measureAgain);
     if (this.heading === 1) this.wake();
 
@@ -161,6 +169,15 @@ export default class Flight {
     this.flyer?.style.removeProperty('opacity');
   }
 
+  private land() {
+    this.heading = 1;
+    this.at = FLIGHT;
+    this.framesLain = WAITS;
+    this.opened = true;
+    this.lying = 1;
+    this.slide.to = 1;
+  }
+
   private rested() {
     return 360 + (prefersStill() ? 0 : (this.options.ajar?.() ?? 0));
   }
@@ -212,6 +229,7 @@ export default class Flight {
     const box = flyer.getBoundingClientRect();
     if (box.width === 0) return undefined;
     const from = options.from()?.getBoundingClientRect();
+    if (!from && this.heading === -1) return undefined;
 
     return {
       width: box.width,
@@ -266,7 +284,7 @@ export default class Flight {
     const leaving = this.heading === 1;
     this.geometry ??= this.measure();
     if (!this.geometry) {
-      if (leaving) this.frame = requestAnimationFrame(this.tick);
+      if (leaving || this.away) this.frame = requestAnimationFrame(this.tick);
       return;
     }
     if (leaving && this.framesLain < WAITS) {
