@@ -75,10 +75,39 @@
   }
 }
 
+.sketchbook-lettered {
+  position: absolute;
+  top: calc(var(--down) * 100%);
+  left: calc(var(--across) * 100%);
+  color: color-mix(in srgb, var(--sketchbook-ink, transparent) 50%, transparent);
+  font-size: calc(var(--size) * 100cqw);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.sketchbook-lettered:has(+ [data-arrived]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketchbook:not([data-dry]) .sketchbook-lettered {
+    color: color-mix(in srgb, var(--sketchbook-unwashed-ink, transparent) 50%, transparent);
+  }
+}
+
 .sketchbook-case {
   --book-board: var(--sketchbook-board);
   --book-block: #efe7d8;
   --book-block-line: #d7cebc;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketchbook:not([data-dry]):not(:has(.sketchbook-cover > [data-arrived])) .sketchbook-case {
+    --book-board: var(--sketchbook-unwashed);
+  }
 }
 
 .sketchbook-ribbon {

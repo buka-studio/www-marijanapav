@@ -65,10 +65,10 @@ export default class CoverSheet {
       resize.disconnect();
       sight.disconnect();
       this.settle();
+      this.arrive(false);
       this.canvas = undefined;
       this.pen = undefined;
       this.painted = false;
-      this.arrived = false;
       this.printed = undefined;
       this.grid = { width: 0, height: 0 };
       this.watch();
@@ -148,10 +148,15 @@ export default class CoverSheet {
     canvas.width = width;
     canvas.height = height;
     this.lettering.fade();
-    if (this.wet && !this.wet.under) this.arrived = false;
+    if (this.wet && !this.wet.under) this.arrive(false);
     this.painted = false;
     this.printed = undefined;
     this.paint(false);
+  }
+
+  private arrive(arrived: boolean) {
+    this.arrived = arrived;
+    this.canvas?.toggleAttribute('data-arrived', arrived);
   }
 
   private pause() {
@@ -238,7 +243,7 @@ export default class CoverSheet {
 
   private show(print: Print) {
     this.painted = true;
-    this.arrived = true;
+    this.arrive(true);
     this.printed = print;
   }
 
@@ -285,7 +290,7 @@ export default class CoverSheet {
       return;
     }
     this.painted = true;
-    this.arrived = true;
+    this.arrive(true);
     if (share(last) < 1) {
       this.frame = requestAnimationFrame(this.step);
       return;
