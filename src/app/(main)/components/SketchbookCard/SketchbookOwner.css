@@ -9,7 +9,6 @@
   line-height: 1;
 }
 
-/* a row of dots along its foot, whole ones from end to end */
 .sketchbook-card-owner-line {
   height: var(--row);
   background: radial-gradient(

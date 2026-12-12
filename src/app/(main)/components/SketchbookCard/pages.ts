@@ -18,6 +18,8 @@ import offsiteLettering from '~/public/home/sketchbook/sketch_8_left.webp';
 import beachLaptop from '~/public/home/sketchbook/sketch_8_right.webp';
 import seasideCafe from '~/public/home/sketchbook/sketch_9_left.webp';
 import coffeeBySea from '~/public/home/sketchbook/sketch_9_right.webp';
+import catInBag from '~/public/home/sketchbook/sketch_10_left.webp';
+import catsOnCushions from '~/public/home/sketchbook/sketch_10_right.webp';
 
 type Side = 'left' | 'right';
 
@@ -45,6 +47,11 @@ const sketchSpreads = [
     right: coffeeBySea,
     alt: 'A man in sunglasses at a seaside café on Rab, Croatia, and a coffee on a table by the water',
   },
+  {
+    left: catInBag,
+    right: catsOnCushions,
+    alt: 'A cat peeking out of a paper bag and another asleep on a pile of cushions, lettered “do not disturb”',
+  },
 ];
 
 export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) => [
@@ -62,3 +69,11 @@ const pagesBefore = ['cover', 'endpaper', 'owner'].length;
 const bookmarked = sketches.findIndex((sketch) => sketch.image === markerTesting);
 
 export const defaultBookmark = pagesBefore + bookmarked;
+
+const firstSketchPage = pagesBefore + 1;
+
+export function sketchesBy(page: number, spreadsPast = 0) {
+  const spread = Math.floor((page - firstSketchPage) / 2);
+
+  return Math.max(0, (spread + 1 + spreadsPast) * 2);
+}

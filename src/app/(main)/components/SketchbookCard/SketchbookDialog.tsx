@@ -19,11 +19,12 @@ import { whenIdle } from '~/src/util';
 
 import { clamp } from './easing';
 import Flight from './Flight';
+import { sketchesBy } from './pages';
 import type RestingBook from './RestingBook';
 import SketchbookVolume from './SketchbookVolume';
 
-// a cover standing on end in flight is seen to reach this far past the pages, in page widths
 const SWUNG = 0.36;
+const SPREADS_AHEAD = 2;
 
 // the canvas bleeds as far past the pages as there is room around them
 function measureCanvasBleed(slot: HTMLDivElement) {
@@ -47,7 +48,6 @@ function measureCanvasBleed(slot: HTMLDivElement) {
   return () => window.removeEventListener('resize', measure);
 }
 
-// the book is built while the page idles: a press then has only to show it
 function useBuiltAhead() {
   const [built, setBuilt] = useState(false);
   useEffect(() => whenIdle(() => setBuilt(true)), []);
@@ -66,6 +66,8 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
   useInputSource();
   useEffect(() => rest.opens(() => void dialog.open()), [rest, dialog]);
   const builtAhead = useBuiltAhead();
+  const [reached, setReached] = useState(0);
+  const [opened, setOpened] = useState(false);
 
   const [flight] = useState(
     () =>
@@ -103,7 +105,9 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
         flight.back();
       }}
       onOpenChangeComplete={(open) => {
-        if (!open) {
+        if (open) {
+          setOpened(true);
+        } else {
           flight.home();
         }
       }}
@@ -138,7 +142,11 @@ export default function SketchbookDialog({ bookmark, rest, controller: dialog }:
                 wheel
                 controller={controller}
                 bookmark={bookmark}
-                onPageChange={flight.wake}
+                drawn={sketchesBy(Math.max(bookmark, reached), opened ? SPREADS_AHEAD : 0)}
+                onPageChange={(page) => {
+                  flight.wake();
+                  setReached((before) => Math.max(before, page));
+                }}
               />
             </div>
           </div>

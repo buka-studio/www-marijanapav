@@ -23,11 +23,17 @@ const spineEdge = { left: 'object-right', right: 'object-left' };
 type SketchbookVolumeProps = Omit<
   SketchbookProps,
   'front' | 'back' | 'look' | 'layout' | 'children'
->;
+> & {
+  drawn?: number;
+};
 
 // the site's own sketchbook: its covers, its pages, in the site's theme.
 // shut, nobody sees inside: its pages are left empty
-export default function SketchbookVolume({ shut, ...props }: SketchbookVolumeProps) {
+export default function SketchbookVolume({
+  shut,
+  drawn = sketches.length,
+  ...props
+}: SketchbookVolumeProps) {
   const look = useThemedPulp();
 
   return (
@@ -42,9 +48,9 @@ export default function SketchbookVolume({ shut, ...props }: SketchbookVolumePro
     >
       <SketchbookPage />
       <SketchbookPage>{!shut && <SketchbookOwner />}</SketchbookPage>
-      {sketches.map((sketch) => (
+      {sketches.map((sketch, index) => (
         <SketchbookPage key={sketch.image.src} className="sketchbook-dotted">
-          {!shut && (
+          {!shut && index < drawn && (
             <Image
               src={sketch.image}
               alt={sketch.alt}
