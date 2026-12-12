@@ -1,10 +1,19 @@
 const AJAR = '--sketchbook-card-ajar';
-const OUT = 'data-sketchbook-out';
+
+function playingBehind() {
+  return document.getAnimations().filter((animation) => {
+    if (!(animation instanceof CSSAnimation) || animation.playState !== 'running') return false;
+    const { effect } = animation;
+
+    return effect instanceof KeyframeEffect && !!effect.target?.closest('[inert]');
+  });
+}
 
 export default class RestingBook {
   private el: HTMLElement | null = null;
   private open?: () => void;
   private pressed = false;
+  private stilled: Animation[] = [];
 
   public bind = (el: HTMLElement | null) => {
     this.el = el;
@@ -22,7 +31,6 @@ export default class RestingBook {
     return this.el?.querySelector<HTMLElement>('.sketchbook-card-rest-button') ?? null;
   }
 
-  // pressed before its dialog has loaded, it opens as soon as that is in
   public press = () => {
     this.hold();
     if (this.open) this.open();
@@ -39,7 +47,6 @@ export default class RestingBook {
     };
   }
 
-  // how far hovering has turned it, in degrees
   public get ajar() {
     if (!this.el) return 0;
 
@@ -55,15 +62,19 @@ export default class RestingBook {
     this.el?.style.removeProperty(AJAR);
   }
 
-  // the page hears of it on its root: a :has() up there would restyle everything at each turn
+  // paused one by one: a rule for the whole page behind would restyle all of it
   public leave() {
     this.el?.setAttribute('data-away', '');
-    document.documentElement.setAttribute(OUT, '');
+    this.stilled = playingBehind();
+    for (const animation of this.stilled) animation.pause();
     this.settle();
   }
 
   public land() {
     this.el?.removeAttribute('data-away');
-    document.documentElement.removeAttribute(OUT);
+    for (const animation of this.stilled) {
+      if (animation.playState === 'paused') animation.play();
+    }
+    this.stilled = [];
   }
 }

@@ -1,7 +1,6 @@
-import type { Columns, Strip, Turns } from './core';
+import type { Columns, Eye, Strip, Turns } from './core';
 import type { BookPaper } from './paper';
 
-// draws the pages in a canvas of its own, laid around them
 interface BookRenderer {
   readonly name: string;
   can(): boolean;
@@ -10,6 +9,8 @@ interface BookRenderer {
 
 interface BookDrawer {
   draw(turns: Turns, h: number, ribbon?: Strip): void;
+  holds(leaf: number, t: number, eye: Eye): boolean;
+  ready(pages: readonly number[]): void;
   clear(): void;
 }
 
@@ -20,6 +21,7 @@ interface BookRendererHost {
   faces(leaf: number): { front: number; back: number };
   hard(leaf: number): boolean;
   borne(leaf: number): boolean;
+  eye(): Eye;
   board(index: number): boolean;
   columns(): Columns;
   blanks(): HTMLElement[];

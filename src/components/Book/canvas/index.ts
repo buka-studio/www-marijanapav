@@ -7,7 +7,20 @@ import { canCurl } from './support';
 const curl: BookRenderer = {
   name: 'curl',
   can: canCurl,
-  create: ({ canvas, paper, page, faces, hard, borne, board, columns, blanks, drawn, failed }) =>
+  create: ({
+    canvas,
+    paper,
+    page,
+    faces,
+    hard,
+    borne,
+    eye,
+    board,
+    columns,
+    blanks,
+    drawn,
+    failed,
+  }) =>
     createCanvasRenderer({
       canvas,
       paper,
@@ -15,6 +28,7 @@ const curl: BookRenderer = {
       faces,
       hard,
       borne,
+      eye,
       board,
       columns,
       blanks,

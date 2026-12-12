@@ -1,4 +1,15 @@
-import { curl, EYE, overRibbon, type Columns, type Curl, type Strip, type Turns } from '../core';
+import {
+  curl,
+  HOME,
+  keptUnder,
+  overRibbon,
+  type Columns,
+  type Curl,
+  type Eye,
+  type Side,
+  type Strip,
+  type Turns,
+} from '../core';
 import boardShadowFragment from '../gl/board-shadow.frag';
 import coverFragment from '../gl/cover.frag';
 import { faceFragment } from '../gl/face';
@@ -19,6 +30,7 @@ interface CanvasRendererOptions {
   blanks?: () => readonly HTMLElement[];
   hard?: (leaf: number) => boolean;
   borne?: (leaf: number) => boolean;
+  eye?: () => Eye;
   board?: (index: number) => boolean;
   columns: () => Columns;
   drawn?: () => void;
@@ -121,6 +133,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   let shiny = false;
   let gliding = 0;
   let glided = 0;
+  let coming: readonly number[] = [];
+  let comingAt: number | undefined;
 
   const face = createFaceProgram(gl, options.paper?.shader);
   const stock = options.paper?.press(gl, () => canvas.requestPaint());
@@ -162,12 +176,20 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     shade_ = [0, 1, 2].map((index) => (channels[index] ?? 0) / 255) as [number, number, number];
     if (canvas.width !== grid.width) canvas.width = grid.width;
     if (canvas.height !== grid.height) canvas.height = grid.height;
+    if (grid.width === 0 || grid.height === 0) forget();
     canvas.requestPaint();
   });
   try {
     resize.observe(canvas, { box: 'device-pixel-content-box' });
   } catch {
     resize.observe(canvas);
+  }
+
+  function forget() {
+    for (const held of pictures.values()) gl.deleteTexture(held.texture);
+    pictures.clear();
+    placed.clear();
+    coming = [];
   }
 
   function picture(
@@ -224,7 +246,32 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     return el && canvas.contains(el) ? el : undefined;
   }
 
-  // whether every picture it needed was at hand: asked to draw wholly, it draws nothing when one is not
+  const looks = new Map<number, Look>();
+
+  function boardOf(leaf: number): Look {
+    const sides = options.faces(leaf);
+    const outside = [sides.front, sides.back].find((index) => index >= 0 && options.board?.(index));
+    return readLook(page(outside ?? sides.front) ?? page(sides.back), bleed);
+  }
+
+  function holds(leaf: number, t: number, eye: Eye) {
+    if (!scene) return true;
+    const { h } = scene;
+    const { reach } = looks.get(leaf) ?? boardOf(leaf);
+    const long = 1 + reach;
+    const x = long * Math.cos(Math.PI * t);
+    const z = long * Math.sin(Math.PI * t);
+    if (eye.z <= z) return false;
+    const nearer = eye.z / (eye.z - z);
+    const across = eye.x + (x - eye.x) * nearer;
+    const beside = options.columns() === 1 ? verso : 1;
+    return (
+      across >= -beside - bleed.x &&
+      across <= 1 + bleed.x &&
+      (h / 2 + reach) * nearer - h / 2 <= bleed.y
+    );
+  }
+
   function render(wholly = false) {
     if (!scene || lost || grid.width === 0 || grid.height === 0) return true;
     const { turns, h, ribbon } = scene;
@@ -240,6 +287,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       x: Math.round((bleed.x + beside) * size),
       y: Math.round(bleed.y * size),
     };
+    const seen = options.eye?.() ?? HOME;
     const view = {
       origin: [(spine.x / grid.width) * 2 - 1, 1 - (spine.y / grid.height) * 2] as const,
       unit: [(2 * size) / grid.width, (-2 * size) / grid.height] as const,
@@ -252,7 +300,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       (grid.width - spine.x) / size,
       (grid.height - spine.y) / size,
     ] as const;
-    const eye: Vec3 = [0, h / 2, EYE];
+    const eye: Vec3 = [seen.x, h / 2, seen.z];
     const light = lamp ?? home();
     const styled = getComputedStyle(canvas);
     const grain = Math.min(
@@ -287,6 +335,9 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (!held) missing = true;
       return held;
     };
+    const keep = (el: HTMLElement) => {
+      if (pictures.has(el)) used.add(el);
+    };
 
     const paint = (
       el: HTMLElement,
@@ -297,6 +348,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         side?: 1 | 2;
         veil?: number;
         gutter?: boolean;
+        hard?: boolean;
       },
     ) => {
       const held = take(el);
@@ -310,8 +362,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform2fv(face.origin, view.origin);
       gl.uniform2fv(face.unit, view.unit);
-      gl.uniform2f(face.centre, 0, h / 2);
-      gl.uniform1f(face.eye, EYE);
+      gl.uniform2f(face.centre, seen.x, h / 2);
+      gl.uniform1f(face.eye, seen.z);
       gl.uniform2fv(face.fit, fit);
       gl.uniform1f(face.mirror, look.mirror ? 1 : 0);
       gl.uniform1f(face.dim, look.dim ?? 0);
@@ -319,6 +371,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       const verso = el.matches(VERSO);
       const dip = look.gutter ? GUTTER : verso ? dips.verso : dips.recto;
       gl.uniform3f(face.gutter, dip.shade, dip.width, verso ? 1 : 0);
+      // the browser lays a page on whole css pixels: its picture may miss the texels at the fold
+      gl.uniform1f(face.fold, look.hard ? 0 : scale / 2 + 1);
       gl.uniform4f(
         face.thread,
         ...(thread ?? PAPER),
@@ -351,8 +405,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform2fv(cover.origin, view.origin);
       gl.uniform2fv(cover.unit, view.unit);
-      gl.uniform2f(cover.centre, 0, h / 2);
-      gl.uniform1f(cover.eye, EYE);
+      gl.uniform2f(cover.centre, seen.x, h / 2);
+      gl.uniform1f(cover.eye, seen.z);
       gl.uniform2fv(cover.fit, fit);
       gl.uniform2f(cover.texel, 1 / texels.width, 1 / texels.height);
       gl.uniform1f(cover.density, density);
@@ -404,8 +458,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform2f(shadow.leaf, c.fold.flat.x, h);
       gl.uniform1f(shadow.round, round);
       gl.uniform2f(shadow.lean, LIGHT[0], LIGHT[1]);
-      gl.uniform2f(shadow.centre, 0, h / 2);
-      gl.uniform1f(shadow.eye, EYE);
+      gl.uniform2f(shadow.centre, seen.x, h / 2);
+      gl.uniform1f(shadow.eye, seen.z);
       gl.uniform3fv(shadow.shade, shade_);
       gl.uniform1f(shadow.strength, SHADOW * Math.sqrt(lifted));
       gl.uniform1f(shadow.near, NEAR.shade * Math.min(1, lifted / NEAR.comes));
@@ -451,15 +505,11 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
     const lay = (cloth_: Strip) => strip.paint(cloth_, view, shade_);
 
-    const looks = new Map<number, Look>();
+    looks.clear();
     const lookOf = (leaf: number): Look => {
       let held = looks.get(leaf);
       if (!held) {
-        const sides = options.faces(leaf);
-        const outside = [sides.front, sides.back].find(
-          (index) => index >= 0 && options.board?.(index),
-        );
-        held = readLook(page(outside ?? sides.front) ?? page(sides.back), bleed);
+        held = boardOf(leaf);
         looks.set(leaf, held);
       }
       return held;
@@ -483,7 +533,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       dress(undefined, look, { right: at.right, out: at.out, shape: 2, stack: at.stack });
       if (!el) return;
       panel(mesh, origin, at.right, [0, 1], [0, h], h);
-      paint(el, { mirror: at.back, dim: 1 - lit(at.out) });
+      paint(el, { mirror: at.back, dim: 1 - lit(at.out), hard: true });
     };
 
     for (const leaf of standIns.keys()) {
@@ -516,6 +566,12 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           board: options.hard?.(pile.bottom) ? lookOf(pile.bottom) : undefined,
         };
       });
+    const top = { left: -Infinity, right: Infinity };
+    for (const leaf of active) {
+      if (leaf.held) continue;
+      if (leaf.t === 0) top.right = Math.min(top.right, leaf.index);
+      if (leaf.t === 1) top.left = Math.max(top.left, leaf.index);
+    }
     const turning = active.map((leaf) => {
       const sides = options.faces(leaf.index);
       const front = page(sides.front);
@@ -524,12 +580,17 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       const far = lone && sides.back < 0 && !hard ? front : undefined;
       const back =
         sides.back >= 0 ? page(sides.back) : far || borne ? undefined : standIn(leaf.index);
-      return { leaf, sides, front, back, far, hard, borne };
+      const covered =
+        !hard &&
+        !leaf.held &&
+        ((leaf.t === 0 && leaf.index > top.right) || (leaf.t === 1 && leaf.index < top.left));
+      return { leaf, sides, front, back, far, hard, borne, covered };
     });
 
     for (const { el } of piles) if (el) take(el);
-    // a borne leaf's are kept at hand for when it lands
-    for (const { front, back } of turning) for (const el of [front, back]) if (el) take(el);
+    for (const { front, back, covered } of turning) {
+      for (const el of [front, back]) if (el) (covered ? keep : take)(el);
+    }
     if (missing && wholly) return false;
 
     shiny = false;
@@ -572,16 +633,18 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       if (el && !pile.turned) resting.set(el, pile.left ? -1 : 0);
     }
 
-    const steps: { layer: number; leaf: number; lies: -1 | 1; run: () => void }[] = [];
-    turning.forEach(({ leaf, sides, front, back, far, hard, borne }, index) => {
-      if (borne) return;
+    const kept = keptUnder(active, (leaf) => options.hard?.(leaf) === true, seen);
+    const steps: { layer: number; leaf: number; lies: -1 | 1; kept?: Side; run: () => void }[] = [];
+    turning.forEach(({ leaf, sides, front, back, far, hard, borne, covered }, index) => {
+      if (covered || (borne && !hard)) return;
 
       if (hard) {
         const look = lookOf(leaf.index);
         const { run, out } = swing(leaf.t);
         const inward: Vec3 = [-out[0], 0, -out[2]];
         const half = look.depth / 2;
-        const lifted = leaf.from === 'right' ? leaf.t >= 0.5 : leaf.t <= 0.5;
+        const faced = out[0] * eye[0] + out[2] * eye[2];
+        const lifted = (leaf.from === 'right') === faced <= 0;
         const layer =
           leaf.from === 'right'
             ? lifted
@@ -596,10 +659,11 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           lies: (leaf.from === 'right') === lifted ? -1 : 1,
           run: () => {
             shade(look, run);
-            if (EYE * out[2] > half) {
+            if (borne) return;
+            if (faced > half) {
               side(front, sides.front, look, { right: run, out, back: false, lift: half });
             }
-            if (EYE * inward[2] > half) {
+            if (-faced > half) {
               side(back, sides.back, look, {
                 right: run,
                 out: inward,
@@ -639,7 +703,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         return;
       }
 
-      const c = curl(leaf.point, leaf.corner, h, leaf.from, { eye: EYE });
+      const c = curl(leaf.point, leaf.corner, h, leaf.from, { eye: seen });
       const fromRight = leaf.from === 'right';
       const lower = fromRight ? front : (back ?? far);
       const upper = fromRight ? (back ?? far) : front;
@@ -649,6 +713,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           layer: fromRight ? 1000 - index : 1000 + index,
           leaf: leaf.index,
           lies: fromRight ? 1 : -1,
+          kept: kept[index],
           run: () => {
             bands(mesh, c, h, 'under');
             paint(
@@ -662,6 +727,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         layer: fromRight ? 2000 + index : 3000 - index,
         leaf: leaf.index,
         lies: fromRight ? -1 : 1,
+        kept: kept[index],
         run: () => {
           cast(c);
           if (!upper) return;
@@ -679,7 +745,13 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         lay(ribbon!);
         laid = true;
       }
+      if (step.kept) {
+        gl.enable(gl.SCISSOR_TEST);
+        if (step.kept === 'left') gl.scissor(0, 0, spine.x, grid.height);
+        else gl.scissor(spine.x, 0, grid.width - spine.x, grid.height);
+      }
       step.run();
+      if (step.kept) gl.disable(gl.SCISSOR_TEST);
     }
     if (!laid) lay(ribbon!);
 
@@ -712,6 +784,22 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         if (el) take(el);
       }
     }
+    comingAt ??= turns.turned;
+    if (active.length > 0 || turns.turned !== comingAt) coming = [];
+    let pictured = wholly;
+    let wanting = false;
+    for (const index of coming) {
+      const el = page(index);
+      if (!el) continue;
+      used.add(el);
+      const held = pictures.get(el);
+      if (held && !held.stale && held.width === texels.width && held.height === texels.height) {
+        continue;
+      }
+      if (pictured || !picture(el, texels.width, texels.height, scale)) wanting = true;
+      else pictured = true;
+    }
+    if (wanting) canvas.requestPaint();
     for (const [el, held] of pictures) {
       if (used.has(el)) continue;
       gl.deleteTexture(held.texture);
@@ -751,7 +839,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
   };
 
   const onPointerMove = (event: PointerEvent) => {
-    if (event.pointerType === 'touch' || still()) return;
+    if (event.pointerType === 'touch' || still() || grid.width === 0) return;
     const rect = canvas.getBoundingClientRect();
     const h = scene?.h ?? 1;
     const zoom = box.width > 0 && rect.width > 0 ? rect.width / box.width : 1;
@@ -789,9 +877,14 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
 
   function draw(turns: Turns, h: number, ribbon?: Strip) {
     scene = { turns, h, ribbon };
-    // drawn at once, to be seen in the same frame as what moves around it:
-    // what is drawn while painting is seen a frame later
+    // drawn at once: what is drawn while painting is seen a frame later
     if (!render(true)) canvas.requestPaint();
+  }
+
+  function ready(pages: readonly number[]) {
+    coming = pages;
+    comingAt = scene?.turns.turned;
+    canvas.requestPaint();
   }
 
   function clear() {
@@ -802,9 +895,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     root.removeEventListener('pointerleave', onPointerGone);
     cancelAnimationFrame(gliding);
     for (const el of placed.keys()) canvas.clearElementGeometry(el);
-    placed.clear();
-    for (const held of pictures.values()) gl.deleteTexture(held.texture);
-    pictures.clear();
+    forget();
     standIns.clear();
     stock?.release();
     gl.deleteProgram(face.program);
@@ -817,7 +908,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
     releaseWhenGone(canvas, gl);
   }
 
-  return { draw, clear };
+  return { draw, holds, ready, clear };
 }
 
 const COVER = new Float32Array([-1, -1, 3, -1, -1, 3]);
@@ -836,6 +927,7 @@ function createFaceProgram(gl: WebGL2RenderingContext, paper?: string) {
     dim: at('uDim'),
     veil: at('uVeil'),
     gutter: at('uGutter'),
+    fold: at('uFold'),
     thread: at('uThread'),
     shade: at('uShade'),
     paper: at('uPaper'),

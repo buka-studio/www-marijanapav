@@ -1,3 +1,5 @@
+import { whenIdle } from '~/src/util';
+
 import { srgb } from './colour';
 import { press } from './CoverPress';
 import Lettering from './Lettering';
@@ -14,13 +16,9 @@ export type Dress = {
   late?: boolean;
 };
 
-// a finished picture is its look and its cut: size and lettering
 type Print = { look: CoverLook; cut: string };
-// a first wash waits, unstarted, until its sheet is in view
 type Wash = { to: WebGLTexture; started?: number; print: Print };
-// washes still coming in, oldest first, each over the ones before it,
-// and those over what was there: nothing, on a bare sheet.
-// their time is their own, moved on by shown frames only: a stalled page uses none of a wash up
+// a wash's time is moved on by shown frames only: a stalled page uses none of it up
 type Wet = { washes: Wash[]; under?: WebGLTexture; epoch: number; time: number; shown?: number };
 
 const MOST_DENSE = 2;
@@ -28,23 +26,10 @@ const TALLEST = 1536;
 const HOME: Light = { x: -0.5, y: -0.65 };
 const UNSEEN = 0.015;
 const IN_VIEW = 0.2;
-// a frame held longer counts as this long
 const LONGEST_FRAME = 50;
 
 const hung = new Set<CoverSheet>();
 
-function whenIdle(work: () => void) {
-  if (typeof requestIdleCallback === 'function') {
-    const waited = requestIdleCallback(work, { timeout: 2000 });
-    return () => cancelIdleCallback(waited);
-  }
-  const waited = setTimeout(work, 300);
-  return () => clearTimeout(waited);
-}
-
-// one cover's canvas: it asks the shared press for its picture and keeps a plain 2d copy,
-// or copies a sheet already showing the same one.
-// laid past its page with negative offsets, it bleeds there and the label stays on the page
 export default class CoverSheet {
   private canvas?: HTMLCanvasElement;
   private pen?: CanvasRenderingContext2D | null;
@@ -108,9 +93,9 @@ export default class CoverSheet {
     this.paint(!!before && next.wash !== before.wash);
   }
 
-  // only a look that follows the light has to hear where it is
   private watch() {
-    const follows = !!this.canvas && (this.dressed?.look.dials.follow ?? 0) > 0;
+    const laid = this.grid.width > 0 && this.grid.height > 0;
+    const follows = !!this.canvas && laid && (this.dressed?.look.dials.follow ?? 0) > 0;
     if (follows === !!this.unwatch) return;
     if (!follows) {
       this.unwatch?.();
@@ -128,7 +113,6 @@ export default class CoverSheet {
 
   private sighted = (entries: IntersectionObserverEntry[]) => {
     this.inView = entries.at(-1)!.isIntersecting;
-    // seen before its idle turn came: it is painted now
     if (this.inView && this.unwait && !this.dressed?.late) this.paint(false);
     const wet = this.wet;
     const waiting = wet?.washes[0];
@@ -150,6 +134,7 @@ export default class CoverSheet {
     const height = Math.round(blockSize * dense);
     if (width === this.grid.width && height === this.grid.height) return;
     this.grid = { width, height };
+    this.watch();
     const style = getComputedStyle(canvas);
     const past = (edge: string) => Math.max(0, -Number.parseFloat(edge) || 0) * dense;
     const left = past(style.left);
@@ -214,7 +199,6 @@ export default class CoverSheet {
       return;
     }
 
-    // a change comes in over the washes still wet, not in their place
     const wet = sweeps && !arriving && this.wet?.epoch === press.epoch ? this.wet : undefined;
     if (wet) this.pause();
     else this.settle();
@@ -258,7 +242,6 @@ export default class CoverSheet {
     this.printed = print;
   }
 
-  // a sheet whose finished picture is the one wanted: its light is the fixed one, like ours
   private twin(print: Print) {
     if (print.look.dials.follow > 0) return undefined;
     for (const other of hung) {
@@ -287,7 +270,6 @@ export default class CoverSheet {
     wet.shown = now;
     const share = ({ started }: Wash) =>
       started === undefined ? 0 : (wet.time - started) / reveal.duration;
-    // one that is over, or one too many, is what the rest come in over
     while (washes.length > 1 && (share(washes[0]!) >= 1 || washes.length > MOST_WET)) {
       press.drop(wet.under, wet.epoch);
       wet.under = washes.shift()!.to;
@@ -312,8 +294,6 @@ export default class CoverSheet {
     this.show(last.print);
   };
 
-  // no webgl, or not painted yet: the flat sheet colour and the label in ink.
-  // unwashed: as its wash will start, so the colour only ever comes in once
   private plain(unwashed = false) {
     const { pen, dressed } = this;
     if (!pen || !dressed) return;

@@ -146,7 +146,6 @@ function BookBlock({ children, ...props }: BookBlockProps) {
   const { renderer } = handle.state;
   const failed = () => handle.instance.get().letDown;
   const letDown = useSyncExternalStore(handle.instance.subscribe, failed, failed);
-  // the server folds its pages: the canvas comes with the browser
   const drawing = useSyncExternalStore(never, () => usableRenderer(renderer, letDown), none);
   const inside = drawing !== undefined;
 
@@ -240,6 +239,7 @@ function BookPage({ hard, markable, children, render, ...props }: BookPageProps)
           data-name="book-page-frame"
           data-rest={state.side}
           data-current={state.current ? '' : undefined}
+          data-far={!canvas && state.far ? '' : undefined}
         >
           {canvas ? (
             renderElement('div', part, render, state)
@@ -289,7 +289,6 @@ function BookHalf({ side, children }: { side: 'left' | 'right'; children?: React
 }
 
 type BookCaseProps = Omit<PartProps<'div'>, 'children'> & {
-  // what its boards wear, seen once it is turned over
   front?: ReactNode;
   back?: ReactNode;
   pose?: BookPose;

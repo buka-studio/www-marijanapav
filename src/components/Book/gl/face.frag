@@ -13,6 +13,7 @@ uniform float uDim;
 uniform float uVeil;
 uniform vec3 uPaper;
 uniform vec3 uGutter;
+uniform float uFold;
 uniform vec4 uThread;
 uniform vec3 uShade;
 uniform int uSide;
@@ -70,12 +71,13 @@ float stitch(float from, float along, out float end) {
 
 void main() {
   float across = mix(vPaper.x, 1.0 - vPaper.x, uMirror);
-  vec4 ink = texture(uPage, vec2(across, vPaper.y) * uFit);
+  float from = uGutter.z > 0.0 ? 1.0 - across : across;
+  float held = max(from, (uFold + 0.5) / (uFit.x * float(textureSize(uPage, 0).x)));
+  vec4 ink = texture(uPage, vec2(uGutter.z > 0.0 ? 1.0 - held : held, vPaper.y) * uFit);
   ink.rgb = mix(ink.rgb, uPaper, uVeil);
 #ifdef SHEET
   ink.rgb = paperOver(ink.rgb, vec2(across, vPaper.y * uHeight) * uSheetAt.z + uSheetAt.xy);
 #endif
-  float from = uGutter.z > 0.0 ? 1.0 - across : across;
   float along = vPaper.y * uHeight;
   float end = 0.0;
   float thread = uThread.a > 0.0 ? stitch(from, along, end) : 1.0;

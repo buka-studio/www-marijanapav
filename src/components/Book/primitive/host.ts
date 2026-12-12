@@ -1,4 +1,4 @@
-import { facesOf } from '../core';
+import { facesOf, type Eye } from '../core';
 import { createRenderer, layPaper, type PageElements } from '../dom';
 import type { BookDrawer, BookRenderer } from '../renderer';
 import { createTakeover, type Takeover } from '../takeover';
@@ -10,6 +10,7 @@ interface HostOptions {
   state(): BookState;
   hard(leaf: number): boolean;
   borne(leaf: number): boolean;
+  eye(): Eye;
   refresh(): void;
   still(): void;
   letDown(renderer: BookRenderer): void;
@@ -17,7 +18,7 @@ interface HostOptions {
 
 const SPARES = '[data-name="book-page-frame"][data-blank] [data-name="book-blank"]';
 
-function createHost({ scene, state, hard, borne, refresh, still, letDown }: HostOptions) {
+function createHost({ scene, state, hard, borne, eye, refresh, still, letDown }: HostOptions) {
   let drawer: BookDrawer | undefined;
   let canvas: { el: HTMLCanvasElement; renderer: BookRenderer } | undefined;
   let kept: Takeover | undefined;
@@ -52,6 +53,7 @@ function createHost({ scene, state, hard, borne, refresh, still, letDown }: Host
           faces,
           hard,
           borne,
+          eye,
           board,
           columns: () => state().columns,
           blanks: () => Array.from(el.querySelectorAll<HTMLElement>(`:scope > ${SPARES}`)),
@@ -75,6 +77,7 @@ function createHost({ scene, state, hard, borne, refresh, still, letDown }: Host
         verso: () => scene.verso,
         hard,
         borne,
+        eye,
         blanks: () =>
           Array.from(pages.querySelectorAll<HTMLElement>(`:scope > ${SPARES}`), (paper) =>
             elementsOf(paper)!,
@@ -103,6 +106,8 @@ function createHost({ scene, state, hard, borne, refresh, still, letDown }: Host
     get folding() {
       return canvas === undefined;
     },
+
+    holds: (leaf: number, t: number, eye: Eye) => drawer?.holds(leaf, t, eye) ?? true,
 
     mount,
 

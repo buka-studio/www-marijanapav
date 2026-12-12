@@ -1,6 +1,6 @@
 .sketchbook-card-owner {
-  --rule: max(1px, 0.14cqw) solid color-mix(in oklab, var(--book-ink) 70%, transparent);
   --row: 6.4cqw;
+  --stitch: 0.8cqw;
 
   position: absolute;
   inset: 26cqw 13cqw auto 19cqw;
@@ -10,22 +10,13 @@
 }
 
 .sketchbook-card-owner-line {
-  border-bottom: var(--rule);
-}
-
-p.sketchbook-card-owner-line {
-  display: flex;
-  align-items: flex-end;
   height: var(--row);
-}
-
-.sketchbook-card-owner-line > span {
-  padding-left: 1.5cqw;
-  color: #2c3a8c;
-  font-size: 5.4cqw;
-  line-height: 0.82;
-  transform: rotate(-1.2deg);
-  transform-origin: 0 100%;
+  background: radial-gradient(
+      circle closest-side,
+      rgb(28 27 25 / 0.45) calc(28% - var(--sketchbook-half-pixel)),
+      rgb(28 27 25 / 0) calc(28% + var(--sketchbook-half-pixel))
+    )
+    0 100% / var(--stitch) var(--stitch) space no-repeat;
 }
 
 .sketchbook-card-owner-reward {

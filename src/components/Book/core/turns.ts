@@ -163,7 +163,6 @@ function createTurns(options: TurnsOptions) {
 
   function launch(index: number, target: 0 | 1, now: number, corner: Corner) {
     const hard = stiff(index);
-    // paper lets a board lead, and a board slower than paper lets it land
     const clear =
       hard === lastStiff ? 0 : hard ? (heft > 1 ? HOLD_TIME * haste : 0) : LEAD_TIME * haste * heft;
     const wait = Math.max(stagger * haste, clear * response * 1000);
@@ -318,12 +317,27 @@ function createTurns(options: TurnsOptions) {
     return now;
   }
 
+  function lifted(count: number, position: number) {
+    const head = Math.ceil(maxActive / 2);
+    return count <= maxActive || position < head || position >= count - (maxActive - head);
+  }
+
+  function lifts(next: number) {
+    next = clampTurned(next);
+    const forward = next > turned;
+    const lying: number[] = [];
+    for (let step = 0; step < Math.abs(next - turned); step++) {
+      const index = forward ? turned + step : turned - 1 - step;
+      if (!find(index) && !unseen.has(index)) lying.push(index);
+    }
+    return lying.filter((_, position) => lifted(lying.length, position));
+  }
+
   function turnTo(next: number, now: number, corner: Corner = 'bottom', within?: number) {
     next = clampTurned(next);
     if (next === turned) return;
     haste = 1;
     heft = weighs;
-    // against the clock paper is riffled, and a board swung after it slowly enough to be seen
     if (within !== undefined && within < lasting(next, weighs)) {
       heft = Math.max(weighs, HEFT);
       haste = Math.min(1, Math.max(HASTE, within / Math.max(1, lasting(next, heft))));
@@ -350,11 +364,9 @@ function createTurns(options: TurnsOptions) {
       }
     }
 
-    const head = Math.ceil(maxActive / 2);
-    const tail = lifting.length - (maxActive - head);
     lifting.forEach((index, position) => {
-      if (lifting.length > maxActive && position >= head && position < tail) unseen.add(index);
-      else launch(index, target, now, corner);
+      if (lifted(lifting.length, position)) launch(index, target, now, corner);
+      else unseen.add(index);
     });
 
     turned = next;
@@ -514,6 +526,7 @@ function createTurns(options: TurnsOptions) {
       turnBack = value;
     },
     turnTo,
+    lifts,
     step,
     grab,
     drag,

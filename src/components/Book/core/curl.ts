@@ -11,13 +11,19 @@ interface Point3 extends Point {
   z: number;
 }
 
+// in page widths, level with the pages' middle
+interface Eye {
+  x: number;
+  z: number;
+}
+
 interface CurlOptions {
   roundness?: number;
   limit?: number;
-  eye?: number;
+  eye?: Eye;
 }
 
-const EYE = 4.5;
+const HOME: Eye = { x: 0, z: 4.5 };
 
 const QUARTER = Math.PI / 2;
 
@@ -26,13 +32,16 @@ function curl(
   corner: Corner,
   h: number,
   from: Side = 'right',
-  { roundness = 0.7, limit = 0.3, eye = Infinity }: CurlOptions = {},
+  { roundness = 0.7, limit = 0.3, eye }: CurlOptions = {},
 ): Curl {
   let bent = round(fold(point, corner, h, from), h, roundness, limit);
-  if (!Number.isFinite(eye)) return bent;
+  if (!eye) return bent;
   for (let pass = 0; pass < 2; pass++) {
-    const scale = (eye - 2 * bent.radius) / eye;
-    const seen = { x: point.x * scale, y: h / 2 + (point.y - h / 2) * scale };
+    const scale = (eye.z - 2 * bent.radius) / eye.z;
+    const seen = {
+      x: eye.x + (point.x - eye.x) * scale,
+      y: h / 2 + (point.y - h / 2) * scale,
+    };
     bent = round(fold(seen, corner, h, from), h, roundness, limit);
   }
   return bent;
@@ -65,5 +74,5 @@ function lift(c: Curl, at: Point): Point3 {
   return { x: at.x + (reach - d) * c.across.x, y: at.y + (reach - d) * c.across.y, z };
 }
 
-export { along, curl, EYE, lift };
-export type { Curl, CurlOptions, Point3 };
+export { along, curl, HOME, lift };
+export type { Curl, CurlOptions, Eye, Point3 };

@@ -1,20 +1,26 @@
-import type { Columns, Turns } from '../core';
+import { HOME, type Columns, type Eye, type Turns } from '../core';
 import { layPaper } from '../dom/paper';
 import type { BookPaper } from '../paper';
 
 interface CaseOptions {
   hard(leaf: number): boolean;
+  held(leaf: number, t: number, eye: Eye): boolean;
   redraw(): void;
+  turning(): boolean;
   paper(): BookPaper | undefined;
 }
 
 type Side = 'left' | 'right';
 
-// held in the air on its own back and sides: turned about an upright axis that stands
-// a share of a page out from the gutter. the turn in degrees, or any css angle
 interface BookPose {
   turn: number | string;
   pivot?: number;
+}
+
+function eyeOf(turn: number, pivot: number, eye: number, depth: number): Eye {
+  const out = eye + depth / 2;
+  const angle = (turn * Math.PI) / 180;
+  return { x: pivot - out * Math.sin(angle), z: out * Math.cos(angle) - depth / 2 };
 }
 
 const poseStyle = ({ turn, pivot = 0 }: BookPose) => ({
@@ -27,36 +33,85 @@ interface Half {
   leaves: number;
   lid: boolean;
   swing: number | undefined;
+  ours: boolean;
 }
 
 const SIDES: readonly Side[] = ['left', 'right'];
+const SETTLE = 280;
+const LOW = 0.02;
 
-function createCase({ hard, redraw, paper }: CaseOptions) {
+function createCase({ hard, held, redraw, turning, paper }: CaseOptions) {
   let el: HTMLElement | undefined;
   const halves = new Map<Side, HTMLElement>();
   const written = new Map<Side, string>();
   const borne = new Set<number>();
+  let seen: Eye | undefined;
+  let landed = 0;
+  let stood = false;
+  let posed: { turn: number; pivot: number } | undefined;
+  let stance: { eye: number; depth: number } | undefined;
+
+  const aloft = () => el?.hasAttribute('data-aloft') === true;
+
+  const land = () => {
+    if (aloft()) landed = 0;
+    else {
+      landed ||= performance.now();
+      stance = undefined;
+    }
+  };
+
+  function eye(): Eye {
+    if (el && aloft()) {
+      const at = (name: string) =>
+        Number.parseFloat(getComputedStyle(el!).getPropertyValue(name)) || 0;
+      // posed from script, no style is read in the middle of a frame
+      if (posed) stance ??= { eye: at('--book-eye'), depth: at('--book-depth') };
+      const from = posed
+        ? eyeOf(posed.turn, posed.pivot, stance!.eye, stance!.depth)
+        : { x: at('--book-eye-x'), z: at('--book-eye-z') };
+      seen = { x: from.x, z: Math.max(LOW, from.z) };
+      return seen;
+    }
+    if (!seen) return HOME;
+    const gone = (performance.now() - landed) / SETTLE;
+    if (gone >= 1) {
+      seen = undefined;
+      return HOME;
+    }
+    const home = 1 - (1 - gone) ** 3;
+    return { x: seen.x + (HOME.x - seen.x) * home, z: seen.z + (HOME.z - seen.z) * home };
+  }
+
+  function carries(index: number, t: number, from: Eye) {
+    if (from.z <= LOW) return true;
+    const faced = from.z * Math.cos(Math.PI * t) - from.x * Math.sin(Math.PI * t);
+    return (index === 0 ? faced > 0 : faced < 0) || !held(index, t, from);
+  }
 
   function draw(turns: Turns, columns: Columns) {
     borne.clear();
+    stood = turns.active.length > 0;
     if (!el) return;
     const { active, leafCount, turned } = turns;
-    const lofted = columns === 2 && el.hasAttribute('data-aloft');
+    const lofted = columns === 2 && aloft();
+    let from: Eye | undefined;
     const last = leafCount - 1;
-    const aloft = new Map(active.map((leaf) => [leaf.index, leaf.t]));
+    const lifted = new Map(active.map((leaf) => [leaf.index, leaf.t]));
     const pile: Record<Side, Half> = {
-      left: { boards: 0, leaves: 0, lid: false, swing: undefined },
-      right: { boards: 0, leaves: 0, lid: false, swing: undefined },
+      left: { boards: 0, leaves: 0, lid: false, swing: undefined, ours: false },
+      right: { boards: 0, leaves: 0, lid: false, swing: undefined, ours: false },
     };
     let soft = 0;
     for (let index = 0; index <= last; index++) {
-      const t = aloft.get(index);
+      const t = lifted.get(index);
       const cover = (index === 0 || index === last) && hard(index);
       if (!cover) soft++;
       if (cover && t !== undefined && t > 0 && t < 1) {
-        if (index === 0) pile.left.swing = (1 - t) * 180;
-        else pile.right.swing = -t * 180;
-        if (lofted) borne.add(index);
+        const half = index === 0 ? pile.left : pile.right;
+        half.swing = index === 0 ? (1 - t) * 180 : -t * 180;
+        half.ours = lofted && carries(index, t, (from ??= eye()));
+        if (half.ours) borne.add(index);
         continue;
       }
       const side: Side = (t ?? (index < turned ? 1 : 0)) >= 0.5 ? 'left' : 'right';
@@ -70,19 +125,20 @@ function createCase({ hard, redraw, paper }: CaseOptions) {
     for (const side of SIDES) {
       const half = halves.get(side);
       if (!half) continue;
-      const { boards, leaves, lid, swing } = pile[side];
-      const swung = swing !== undefined;
-      const lies = !swung && boards + leaves > 0 && (side === 'right' || columns === 2);
+      const { boards, leaves, lid, swing, ours } = pile[side];
+      const lies =
+        swing === undefined && boards + leaves > 0 && (side === 'right' || columns === 2);
       const share = lies ? leaves / Math.max(1, soft) : 0;
-      const now = `${lies ? boards : 0} ${share.toFixed(4)} ${lid} ${swing?.toFixed(2)}`;
+      const swung = ours ? swing!.toFixed(2) : undefined;
+      const now = `${lies ? boards : 0} ${share.toFixed(4)} ${lid} ${swung}`;
       if (written.get(side) === now) continue;
       written.set(side, now);
       el.style.setProperty(`--book-${side}-boards`, String(lies ? boards : 0));
       el.style.setProperty(`--book-${side}-leaves`, share.toFixed(4));
       half.toggleAttribute('data-lies', lies);
       half.toggleAttribute('data-lid', lies && lid);
-      half.toggleAttribute('data-swung', swung && columns === 2);
-      if (swung) half.style.setProperty('--book-swing', `${swing.toFixed(2)}deg`);
+      half.toggleAttribute('data-swung', ours);
+      if (swung) half.style.setProperty('--book-swing', `${swung}deg`);
       else half.style.removeProperty('--book-swing');
     }
   }
@@ -95,10 +151,11 @@ function createCase({ hard, redraw, paper }: CaseOptions) {
       );
       if (half) halves.set(side, half);
     }
-    // taking off or landing mid-swing, the cover changes hands within the frame
-    const watch = new MutationObserver(redraw);
+    const watch = new MutationObserver(() => {
+      land();
+      redraw();
+    });
     watch.observe(bound, { attributes: true, attributeFilter: ['data-aloft'] });
-    // the inside of its covers is pasted with the pages' paper
     const lining = paper();
     const unlined = lining && layPaper(bound, lining, '--book-lining');
     return () => {
@@ -109,30 +166,40 @@ function createCase({ hard, redraw, paper }: CaseOptions) {
       halves.clear();
       written.clear();
       borne.clear();
+      seen = posed = stance = undefined;
+      stood = false;
     };
   }
 
-  // in the air a swinging cover is the case's own, hinged in space: the pages leave it out
   const bears = (leaf: number) => borne.has(leaf);
 
   function pose(next: BookPose | null) {
     if (!el) return;
     el.toggleAttribute('data-aloft', next !== null);
+    posed =
+      next && typeof next.turn === 'number'
+        ? { turn: next.turn, pivot: next.pivot ?? 0 }
+        : undefined;
     if (next === null) {
       el.style.removeProperty('--book-turn');
       el.style.removeProperty('--book-pivot');
-      return;
+    } else {
+      for (const [name, value] of Object.entries(poseStyle(next))) {
+        el.style.setProperty(name, value);
+      }
     }
-    for (const [name, value] of Object.entries(poseStyle(next))) el.style.setProperty(name, value);
+    land();
+    if (stood && !turning()) redraw();
   }
 
   return {
     get aloft() {
-      return el?.hasAttribute('data-aloft') === true;
+      return aloft();
     },
     draw,
     bind,
     bears,
+    eye,
     pose,
   };
 }
