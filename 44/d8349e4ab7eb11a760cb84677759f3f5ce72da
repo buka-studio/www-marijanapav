@@ -1,0 +1,31 @@
+src/components/Book/canvas/render.ts
+  s_268ffc5f0796f0::t_cdeb249079b649 5,481,517
+  s_268ffc5f0796f0::t_62c5cff9938d26 608-615,617-621,744,763,771,792-793
+  s_268ffc5f0796f0::t_e41fa04adacfca 712
+src/components/Book/dom/render.ts
+  s_268ffc5f0796f0::t_25b8d4a5b724f1 6,128
+  s_268ffc5f0796f0::t_f0561f21b47b79 433-435
+src/components/Book/core/boards.ts
+  s_268ffc5f0796f0::t_cdeb249079b649 3,22-27,32-36
+  s_268ffc5f0796f0::t_25b8d4a5b724f1 28-31
+src/components/Book/styles.css
+  s_268ffc5f0796f0::t_25b8d4a5b724f1 975,1043-1052,1112,1182
+src/components/Book/core/index.ts
+  s_268ffc5f0796f0::t_cdeb249079b649 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "44d8349e4ab7eb11a760cb84677759f3f5ce72da",
+  "prompts": {},
+  "sessions": {
+    "s_268ffc5f0796f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be8736d0-e084-436b-ae56-2a82405a9375",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
