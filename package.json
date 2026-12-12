@@ -41,6 +41,7 @@
     "clsx": "~2.1.1",
     "culori": "~4.0.2",
     "dayjs": "~1.11.23",
+    "dialkit": "~2.0.2",
     "dompurify": "~3.4.15",
     "drizzle-orm": "~0.45.2",
     "framer-motion": "~13.2.0",
