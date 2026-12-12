@@ -15,7 +15,7 @@ export type Reveal = {
 
 export const revealDefaults: Reveal = {
   duration: 1400,
-  angle: 35,
+  angle: -35,
   soft: 0.14,
   bleed: 0.3,
   turbulence: 0.7,

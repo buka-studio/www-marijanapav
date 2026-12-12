@@ -972,7 +972,7 @@
     --rim: calc(var(--book-cover-overhang) * 100cqw);
     --rim-left: 0px;
     --round: calc(var(--book-page-radius) * 100cqw + var(--rim));
-    --spine: calc(var(--book-spine-radius, 0) * 100cqw);
+    --spine: calc(var(--book-spine-radius, 0) * 100cqw * (1 - var(--book-open, 0)));
 
     content: '';
     position: absolute;
@@ -1040,6 +1040,16 @@
     --book-rest-left: calc(var(--book-columns) - 1);
   }
 
+  [data-slot='book-block']:not([data-live])[data-columns='2']:has(
+      > [data-name='book-page-frame'][data-rest='right']:not(:first-child)
+    ):has(
+      > [data-name='book-page-frame'][data-rest='left']:not(
+          :nth-last-child(1 of [data-name='book-page-frame']:not([data-blank]))
+        )
+    ) {
+    --book-open: 1;
+  }
+
   [data-slot='book-block']:not([data-live])
     > [data-name='book-page-frame'][data-rest]:not([data-current]) {
     --book-rest-seen: calc(var(--book-columns) - 1);
@@ -1099,7 +1109,7 @@
     --book-rim-left: calc(var(--book-rim) * var(--book-rest-left));
     --book-rim-right: calc(var(--book-rim) - var(--book-rim-left));
     --book-round: calc(var(--book-page-radius) * 100cqw + var(--book-rim));
-    --book-spine: calc(var(--book-spine-radius, 0) * 100cqw);
+    --book-spine: calc(var(--book-spine-radius, 0) * 100cqw * (1 - var(--book-open, 0)));
     --book-round-left: max(var(--book-spine), var(--book-round) * var(--book-rest-left));
     --book-round-right: max(var(--book-spine), var(--book-round) * (1 - var(--book-rest-left)));
 
@@ -1169,7 +1179,7 @@
     --book-rim-left: calc(var(--book-rim) * var(--book-rest-left));
     --book-rim-right: calc(var(--book-rim) - var(--book-rim-left));
     --book-round: calc(var(--book-page-radius) * 100cqw + var(--book-rim));
-    --book-spine: calc(var(--book-spine-radius, 0) * 100cqw);
+    --book-spine: calc(var(--book-spine-radius, 0) * 100cqw * (1 - var(--book-open, 0)));
     --book-round-left: max(var(--book-spine), var(--book-round) * var(--book-rest-left));
     --book-round-right: max(var(--book-spine), var(--book-round) * (1 - var(--book-rest-left)));
 

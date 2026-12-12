@@ -2,7 +2,7 @@ export { cornerPath, fold, progressOf } from './fold';
 export type { Corner, Fold, Point, Side } from './fold';
 export { along, curl, HOME, lift } from './curl';
 export type { Curl, CurlOptions, Eye, Point3 } from './curl';
-export { keptUnder, leans } from './boards';
+export { keptUnder, leans, openness } from './boards';
 export { createTurns } from './turns';
 export type { ActiveLeaf, Trailing, TurnBack, Turns, TurnsOptions, Under } from './turns';
 export { facesOf, leafCount, pageFor, sideOf, turnedFor, turnLimit } from './layout';
