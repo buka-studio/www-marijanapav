@@ -50,11 +50,29 @@ function fileOf({ image, srcSet = '', width }: PageRecipe) {
   return (offered.find(({ wide }) => wide >= width) ?? offered.at(-1))?.file ?? image;
 }
 
-async function sketchOf(image: string) {
+const files = new Map<string, Promise<Blob>>();
+
+async function download(image: string) {
   const response = await fetch(image, { headers: { Accept: ACCEPT } });
   if (!response.ok) throw new Error(`sketchbook: ${image} answered ${response.status}`);
 
-  return createImageBitmap(await response.blob());
+  return response.blob();
+}
+
+// a page is drawn again whenever its size changes: its file is only ever sent for once
+function fileFor(image: string) {
+  let file = files.get(image);
+  if (!file) {
+    file = download(image);
+    files.set(image, file);
+    file.catch(() => files.delete(image));
+  }
+
+  return file;
+}
+
+async function sketchOf(image: string) {
+  return createImageBitmap(await fileFor(image));
 }
 
 export async function drawPage(recipe: PageRecipe) {
