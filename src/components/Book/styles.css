@@ -474,6 +474,16 @@
     width: 100%;
   }
 
+  /* before it is live it can only rest on the side its page is on */
+  [data-name='book-scroller']:has(
+      [data-slot='book-block']:not([data-live]) > [data-rest='left'][data-current]
+    )::after,
+  [data-name='book-scroller']:has(
+      [data-slot='book-block']:not([data-live]) > [data-rest='right'][data-current]
+    )::before {
+    scroll-snap-align: none;
+  }
+
   [data-name='book-scroller']
     [data-slot='book'][data-layout='auto']
     :is([data-slot='book-block'], [data-slot='book-stage']) {
@@ -1056,6 +1066,7 @@
     ):not([data-rest]):has(> * > [data-slot='book-page'][data-hard]) {
     --book-rest-rim: 1;
 
+    display: block;
     visibility: visible;
     z-index: -1;
     pointer-events: none;
@@ -1073,6 +1084,7 @@
       --book-rest-rim: 1;
       --book-rest-left: 1;
 
+      display: block;
       visibility: visible;
       z-index: -1;
       translate: -100% 0;
@@ -1145,7 +1157,7 @@
   [data-slot='book-block']:not([data-live])
     > [data-name='book-page-frame']:not([data-rest])
     [data-slot='book-page'][data-hard]
-    > [data-name='book-page-shade'] {
+    > :is([data-name='book-page-shade'], [data-name='book-page-finish']) {
     background-image: none;
   }
 
@@ -1332,43 +1344,6 @@
   :is([data-name='book-scroller'], [data-slot='book']):has([data-slot='book-ribbon'][data-pulled])
     * {
     cursor: grabbing !important;
-  }
-
-  [data-slot='book-stage']:not(:has([data-live])) > [data-slot='book-ribbon'] {
-    --book-ribbon-cut: calc(var(--book-ribbon-slant) * var(--book-page-width));
-
-    height: calc(var(--book-ribbon-tail) * var(--book-page-width) + var(--book-ribbon-cut));
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2 * var(--book-ribbon-cut)), 0 100%);
-    background: linear-gradient(
-        to right,
-        rgb(255 255 255 / 0) 35%,
-        rgb(255 255 255 / 0.14) 35% 65%,
-        rgb(255 255 255 / 0) 65%
-      )
-      currentColor;
-  }
-
-  [data-slot='book-stage']:not(:has([data-live])):has(
-      > [data-slot='book-block']
-        > [data-name='book-page-frame'][data-current]:is(
-          :first-child,
-          :nth-last-child(1 of [data-name='book-page-frame']:not([data-blank]))
-        )
-        [data-slot='book-page'][data-hard]
-    )
-    > [data-slot='book-ribbon'] {
-    --book-rim: calc(var(--book-cover-overhang) * var(--book-page-width));
-
-    top: calc(100% + var(--book-rim));
-    height: calc(
-      var(--book-ribbon-tail) * var(--book-page-width) + var(--book-ribbon-cut) - var(--book-rim)
-    );
-  }
-
-  @container style(--book-columns: 1) {
-    [data-slot='book-stage']:not(:has([data-live])) > [data-slot='book-ribbon'][data-side='left'] {
-      left: calc(100cqw - (1 - var(--book-ribbon-inset)) * var(--book-page-width));
-    }
   }
 
   [data-slot='book-stage'] > [data-slot='book-ribbon-mark'][data-closed] {

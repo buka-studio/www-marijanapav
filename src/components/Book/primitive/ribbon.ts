@@ -15,13 +15,23 @@ interface RibbonOptions {
   locate(event: PointerEvent): Point;
   wake(quiet?: boolean): void;
   peeking(): boolean;
+  seen(): boolean;
   onDestroy(cleanup: () => void): void;
 }
 
-function createRibbonKeeper({ scene, state, locate, wake, peeking, onDestroy }: RibbonOptions) {
+function createRibbonKeeper({
+  scene,
+  state,
+  locate,
+  wake,
+  peeking,
+  seen,
+  onDestroy,
+}: RibbonOptions) {
   let ribbon: Ribbon | undefined;
   let el: HTMLElement | undefined;
   let shown = false;
+  let dropping = false;
 
   const piles = (): RibbonScene['under'] => {
     const { turns, aspect } = scene;
@@ -71,8 +81,16 @@ function createRibbonKeeper({ scene, state, locate, wake, peeking, onDestroy }: 
 
     sway(time: number) {
       const gap = scene.turns && el && ribbon ? ribbonAt(state()) : null;
-      shown = gap !== null;
-      return gap !== null && ribbon!.step(time, sceneOf(), gap);
+      const unseen = dropping && !seen();
+      shown = gap !== null && !unseen;
+      if (gap === null || unseen) return false;
+      const swaying = ribbon!.step(time, sceneOf(), gap);
+      if (!dropping) return swaying;
+      dropping = false;
+      ribbon!.lay(time, true);
+      ribbon!.step(time, sceneOf(), gap);
+
+      return true;
     },
 
     rouse() {
@@ -109,9 +127,12 @@ function createRibbonKeeper({ scene, state, locate, wake, peeking, onDestroy }: 
       settle();
     },
 
-    bind(button: HTMLElement, make: (() => Ribbon) | undefined) {
+    bind(button: HTMLElement, make: (() => Ribbon) | undefined, drops = false) {
       el = button;
-      ribbon ??= make?.();
+      if (!ribbon && make) {
+        ribbon = make();
+        dropping = drops && !reducedMotion();
+      }
       if (development() && !button.closest('[data-slot="book-stage"]')) {
         console.error('book: <BookRibbon> must be inside a <BookStage>, after its <BookBlock>.');
       }

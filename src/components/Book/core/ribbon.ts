@@ -327,6 +327,9 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
   let wave = 0;
   let left = 0;
   let root = 0;
+  let falls = false;
+  // a fall's time is moved on by shown frames only: a stalled page uses none of it up
+  let fallen = 0;
   let held = -1;
   let hand: Point = { x: 0, y: 0 };
   let swing = Math.PI / 2;
@@ -589,6 +592,7 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
     if (lies === 'rising' && (scene.still || now - since >= RISE.ms)) {
       lies = 'laid';
       since = now;
+      fallen = 0;
       landed = true;
     }
     const here = lies === 'rising' ? left : gap;
@@ -626,10 +630,12 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
     if (lies === 'laid') {
       if (!exposed && scene.turning && !scene.still) {
         since = now;
+        fallen = 0;
         waits = true;
       }
-      const time = now - since;
-      if (time >= DROP.ms || scene.still || (!exposed && !waits)) {
+      fallen += ms;
+      const time = falls ? fallen : now - since;
+      if (time >= DROP.ms || scene.still || (!exposed && !waits && !falls)) {
         lies = 'neat';
       } else {
         grown = Math.max(DROP.start, 1 + FALL.position(time));
@@ -668,12 +674,14 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
         }
       }
     } else if (lies === 'neat' || lies === 'laid') {
-      const whole = lengths[end]!;
+      const edge = lies === 'laid' && falls && !exposed ? made : 0;
+      const whole = lengths[end]! - edge;
       for (let index = 0; index <= end; index++) {
-        const share = lengths[index]! / whole;
+        const along = Math.max(0, lengths[index]! - edge);
+        const share = along / whole;
         const aside =
           sway === 0 ? 0 : sway * share * Math.sin(2 * Math.PI * (DROP.waves * share - wave));
-        put(index, head + aside, down(index));
+        put(index, head + aside, edge + along * grown);
       }
       if (waits) shown = end;
     } else {
@@ -805,7 +813,8 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
     carry(held, ax + dx * scale, ay + dy * scale, fast, true);
   }
 
-  function lay(now: number) {
+  // already risen, it only comes down
+  function lay(now: number, risen = false) {
     if (count === 0 || Number.isNaN(head)) return;
     held = -1;
     thrown = -1;
@@ -814,7 +823,8 @@ function createRibbon({ joint = JOINT }: { joint?: number } = {}) {
     since = now;
     left = strip.gap;
     root = shows();
-    if (strip.count < 2) since = now - RISE.ms;
+    falls = risen;
+    if (risen || strip.count < 2) since = now - RISE.ms;
     shape.set(points);
   }
 
