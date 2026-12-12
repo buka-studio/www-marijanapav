@@ -2,6 +2,7 @@ import {
   curl,
   HOME,
   keptUnder,
+  openness,
   overRibbon,
   type Columns,
   type Curl,
@@ -477,6 +478,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       triangles();
     };
 
+    const hinged = 1 - openness(turns, (leaf) => options.hard?.(leaf) === true);
     const dress = (
       el: HTMLElement | undefined,
       look: Look,
@@ -512,7 +514,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       gl.uniform1f(cover.deep, Math.min(1, look.depth / 0.02));
       gl.uniform1f(cover.stack, at.stack ?? 0);
       gl.uniform1f(cover.round, look.round);
-      gl.uniform1f(cover.spine, look.spine);
+      gl.uniform1f(cover.spine, look.spine * hinged);
       if (held) gl.bindTexture(gl.TEXTURE_2D, held.texture);
       triangles();
     };
@@ -603,9 +605,20 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
       el: HTMLElement | undefined,
       index: number,
       look: Look,
-      at: { right: Vec3; out: Vec3; back: boolean; lift?: number; stack?: number },
+      at: {
+        right: Vec3;
+        out: Vec3;
+        back: boolean;
+        lift?: number;
+        sink?: number;
+        stack?: number;
+      },
     ) => {
-      const origin: Vec3 = [at.out[0] * (at.lift ?? 0), 0, at.out[2] * (at.lift ?? 0)];
+      const origin: Vec3 = [
+        at.out[0] * (at.lift ?? 0),
+        0,
+        at.out[2] * (at.lift ?? 0) - (at.sink ?? 0),
+      ];
       const whole = () =>
         panel(mesh, origin, at.right, [0, 1 + look.reach], [-look.reach, h + look.reach], h);
       if (el && options.board?.(index)) {
@@ -696,6 +709,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
           lay(ribbon!);
           laid = true;
         }
+        shade(lookOf(pile.top), pile.right);
         side(el, index, lookOf(pile.top), { right: pile.right, out: UP, back: pile.left });
       } else {
         if (pile.board) {
@@ -727,6 +741,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
         const { run, out } = swing(leaf.t);
         const inward: Vec3 = [-out[0], 0, -out[2]];
         const half = look.depth / 2;
+        const sink = half * Math.abs(out[2]);
         const faced = out[0] * eye[0] + out[2] * eye[2];
         const lifted = (leaf.from === 'right') === faced <= 0;
         const layer =
@@ -745,7 +760,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
             shade(look, run);
             if (borne) return;
             if (faced > half) {
-              side(front, sides.front, look, { right: run, out, back: false, lift: half });
+              side(front, sides.front, look, { right: run, out, back: false, lift: half, sink });
             }
             if (-faced > half) {
               side(back, sides.back, look, {
@@ -753,6 +768,7 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
                 out: inward,
                 back: true,
                 lift: half,
+                sink,
                 stack: PASTED,
               });
             }
@@ -773,8 +789,8 @@ function createCanvasRenderer(options: CanvasRendererOptions) {
                 if (faces[0] * toEye[0] + faces[1] * toEye[1] + faces[2] * toEye[2] <= 0) continue;
                 slab(
                   mesh,
-                  [run[0] * a.u, a.v, run[2] * a.u],
-                  [run[0] * b.u, b.v, run[2] * b.u],
+                  [run[0] * a.u, a.v, run[2] * a.u - sink],
+                  [run[0] * b.u, b.v, run[2] * b.u - sink],
                   out,
                   [-half, half],
                   [a.along / h, b.along / h],

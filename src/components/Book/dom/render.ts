@@ -3,6 +3,7 @@ import {
   HOME,
   keptUnder,
   leans,
+  openness,
   overRibbon,
   type Columns,
   type Eye,
@@ -124,6 +125,7 @@ function createRenderer(options: RendererOptions) {
     if (!boards.delete(page)) return;
     page.slot.style.removeProperty('--book-board');
     page.slot.style.removeProperty('--book-board-sheen');
+    page.slot.style.removeProperty('--book-open');
     page.slot.removeAttribute('data-board');
   }
 
@@ -427,6 +429,9 @@ function createRenderer(options: RendererOptions) {
       if (!next.has(page)) reset(page);
     }
     drawn = next;
+
+    const open = openness(turns, (leaf) => options.hard?.(leaf) === true).toFixed(3);
+    for (const page of boards) page.slot.style.setProperty('--book-open', open);
 
     const shut =
       leftPage && !lone
