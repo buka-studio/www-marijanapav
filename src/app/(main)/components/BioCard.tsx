@@ -49,8 +49,9 @@ export default function BioCard() {
           placeholder="blur"
           className="h-full w-full rounded-md object-cover object-[60%_62%] md:absolute md:inset-0"
           loading="eager"
-          sizes="(max-width: 768px) 100vw, 768px"
+          sizes="(max-width: 768px) 100vw, 480px"
           priority
+          fetchPriority="high"
         />
         <div className="bg-panel-overlay absolute top-0 left-0 h-full w-full rounded-md transition-colors duration-200" />
       </div>

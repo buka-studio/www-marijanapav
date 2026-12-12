@@ -32,8 +32,8 @@ export async function withTimeout<T>(
   }
 }
 
-export function preloadImage(url: string) {
-  return ReactDOM.preload(url, { as: 'image' });
+export function preloadImage(url: string, crossOrigin?: 'anonymous') {
+  return ReactDOM.preload(url, { as: 'image', crossOrigin });
 }
 
 export function supportsHtmlInCanvas() {

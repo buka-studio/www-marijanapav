@@ -109,7 +109,7 @@ export default function PhotosCard() {
               src={p}
               alt=""
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1280px): 50vw, 478px"
+              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 478px"
               className="rounded-sm object-cover object-center"
             />
             <div className="bg-panel-overlay absolute top-0 left-0 h-full w-full rounded-sm transition-colors duration-200" />
