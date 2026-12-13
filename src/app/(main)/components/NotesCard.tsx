@@ -1,15 +1,17 @@
 'use client';
 
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import { ArrowUpRight } from 'lucide-react';
 
 import CardTitle from '~/src/components/ui/CardTitle';
 
 import Card from './Card';
 
+dayjs.extend(utc);
+
 const formatDate = (unixTimestamp: string) => {
-  const date = new Date(parseInt(unixTimestamp) * 1000);
-  return dayjs(date).format('DD/MMM/YYYY');
+  return dayjs.unix(parseInt(unixTimestamp)).utc().format('DD/MMM/YYYY');
 };
 
 export default function NotesCard() {
