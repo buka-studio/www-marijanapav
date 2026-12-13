@@ -41,6 +41,14 @@ export function eased(share: number, ease: number) {
   return 1 - (1 - Math.min(1, Math.max(0, share))) ** ease;
 }
 
+// the share of a wash gone by before its bleed shows on the sheet, as reveal.frag lays it out
+export function unseen({ turbulence, soft, bleed, ease }: Reveal) {
+  const margin = 0.25 * turbulence + soft + bleed + 0.05;
+  const progress = (margin - bleed / 2) / (1 + 2 * margin);
+
+  return 1 - (1 - progress) ** (1 / ease);
+}
+
 // washes still wet at once: any more and the oldest is taken as dry. reveal.frag takes as many
 export const MOST_WET = 8;
 
