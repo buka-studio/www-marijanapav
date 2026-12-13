@@ -22,6 +22,8 @@ import catInBag from '~/public/home/sketchbook/sketch_10_left.webp';
 import catsOnCushions from '~/public/home/sketchbook/sketch_10_right.webp';
 import gooseneckKettle from '~/public/home/sketchbook/sketch_11_left.webp';
 import waterFilter from '~/public/home/sketchbook/sketch_11_right.webp';
+import daisyPiggyBank from '~/public/home/sketchbook/sketch_12_left.webp';
+import piggyBanks from '~/public/home/sketchbook/sketch_12_right.webp';
 
 export type Sketch = { image: StaticImageData; alt: string };
 
@@ -57,6 +59,11 @@ const sketchSpreads = [
     right: waterFilter,
     alt: 'A gooseneck kettle and a fried egg with bacon, a water filter jug, a glass of water and a milk pitcher, lettered “stuff in the kitchen”',
   },
+  {
+    left: daisyPiggyBank,
+    right: piggyBanks,
+    alt: 'Piggy banks painted with daisies and flowers, lettered “štedionica” and “kasica prasica”',
+  },
 ];
 
 export const sketches: Sketch[] = sketchSpreads.flatMap(({ left, right, alt }) => [
@@ -72,7 +79,7 @@ export const blankPages = blankLeaves * 2;
 
 const pagesBefore = ['cover', 'endpaper', 'owner'].length;
 
-const bookmarked = sketches.findIndex((sketch) => sketch.image === markerTesting);
+const bookmarked = sketches.findIndex((sketch) => sketch.image === mokaPot);
 
 export const defaultBookmark = pagesBefore + bookmarked;
 
