@@ -5,7 +5,7 @@ import { press } from './CoverPress';
 import Lettering from './Lettering';
 import { watchLight, type Light } from './light';
 import { inkOf, sameLabel, sheetOf, type CoverLabel, type CoverLook } from './look';
-import { bare, eased, MOST_WET, revealDefaults, type Reveal } from './reveal';
+import { bare, eased, MOST_WET, revealDefaults, unseen, type Reveal } from './reveal';
 
 export type Dress = {
   look: CoverLook;
@@ -29,6 +29,8 @@ const IN_VIEW = 0.2;
 const LONGEST_FRAME = 50;
 
 const hung = new Set<CoverSheet>();
+
+const begun = (wet: Wet, reveal: Reveal) => wet.time - unseen(reveal) * reveal.duration;
 
 export default class CoverSheet {
   private canvas?: HTMLCanvasElement;
@@ -117,7 +119,7 @@ export default class CoverSheet {
     const wet = this.wet;
     const waiting = wet?.washes[0];
     if (!this.inView || !wet || !waiting || waiting.started !== undefined) return;
-    waiting.started = wet.time;
+    waiting.started = begun(wet, this.dressed?.reveal ?? revealDefaults);
     this.frame = requestAnimationFrame(this.step);
   };
 
@@ -236,7 +238,7 @@ export default class CoverSheet {
       epoch: press.epoch,
       time: 0,
     };
-    soaked.washes.push({ to, started: this.inView ? soaked.time : undefined, print });
+    soaked.washes.push({ to, started: this.inView ? begun(soaked, reveal) : undefined, print });
     this.wet = soaked;
     this.step(performance.now());
   }
