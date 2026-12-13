@@ -79,7 +79,7 @@ export const blankPages = blankLeaves * 2;
 
 const pagesBefore = ['cover', 'endpaper', 'owner'].length;
 
-const bookmarked = sketches.findIndex((sketch) => sketch.image === markerTesting);
+const bookmarked = sketches.findIndex((sketch) => sketch.image === mokaPot);
 
 export const defaultBookmark = pagesBefore + bookmarked;
 
