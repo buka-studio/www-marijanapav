@@ -1,0 +1,19 @@
+src/app/(main)/components/NotesCard.tsx
+  s_268ffc5f0796f0::t_4b02dac80da289 4,11-12,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "1da307be3750097e58ee81bb1b5d66e0aca6c246",
+  "prompts": {},
+  "sessions": {
+    "s_268ffc5f0796f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be8736d0-e084-436b-ae56-2a82405a9375",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
