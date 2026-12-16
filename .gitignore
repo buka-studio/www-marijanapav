@@ -47,5 +47,6 @@ next-env.d.ts
 /tokens/style/
 
 .scratchpad
-# Local Claude Code skills (not published)
-.claude/skills/
+# Local Claude Code skills (not published), except the ones listed
+.claude/skills/*
+!.claude/skills/add-sketchbook-spread/
