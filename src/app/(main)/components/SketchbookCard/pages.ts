@@ -24,6 +24,12 @@ import gooseneckKettle from '~/public/home/sketchbook/sketch_11_left.webp';
 import waterFilter from '~/public/home/sketchbook/sketch_11_right.webp';
 import daisyPiggyBank from '~/public/home/sketchbook/sketch_12_left.webp';
 import piggyBanks from '~/public/home/sketchbook/sketch_12_right.webp';
+import flaredCoat from '~/public/home/sketchbook/sketch_13_left.webp';
+import flaredOutfits from '~/public/home/sketchbook/sketch_13_right.webp';
+import oliveTiles from '~/public/home/sketchbook/sketch_14_left.webp';
+import muranoInventory from '~/public/home/sketchbook/sketch_14_right.webp';
+import sneakers from '~/public/home/sketchbook/sketch_15_left.webp';
+import sneakerShadows from '~/public/home/sketchbook/sketch_15_right.webp';
 
 export type Sketch = { image: StaticImageData; alt: string };
 
@@ -63,6 +69,21 @@ const sketchSpreads = [
     left: daisyPiggyBank,
     right: piggyBanks,
     alt: 'Piggy banks painted with daisies and flowers, lettered “štedionica” and “kasica prasica”',
+  },
+  {
+    left: flaredCoat,
+    right: flaredOutfits,
+    alt: 'Fashion sketches of flared coats and wide-brimmed hats in olive green and orange marker, lettered “flared fabrics are fun”, with swatches named “apricot peel” and “wasabi mist”',
+  },
+  {
+    left: oliveTiles,
+    right: muranoInventory,
+    alt: 'Olive branch tile designs in green, coral and black marker, with colour tests and swatches, lettered “murano tiles inventory”',
+  },
+  {
+    left: sneakers,
+    right: sneakerShadows,
+    alt: 'Looking down at light blue jeans and white sneakers with dark red trim, their shadows scribbled across the floor',
   },
 ];
 
