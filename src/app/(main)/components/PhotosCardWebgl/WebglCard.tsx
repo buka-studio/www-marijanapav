@@ -27,13 +27,14 @@ import Card from '../Card';
 import { photos } from '../photos';
 import { photosAtlas } from './atlas';
 import { setPhotoAtlasRect } from './atlasRect';
+import CameraRollOverlay from './CameraRollOverlay';
 import { defaultPhotoDistortParams, type PhotoDistortParams } from './params';
 import fragmentShader from './PhotoDistort.frag';
 import vertexShader from './PhotoDistort.vert';
 import PhotoPlaceholder from './PhotoPlaceholder';
 
 const GAP_PX = 16;
-const RADIUS_PX = 6;
+const RADIUS_PX = 0;
 const VISIBLE_SLOTS = 3;
 const PHOTO_COUNT = photos.length;
 const SNAP_SETTLE_MS = 160;
@@ -114,7 +115,7 @@ const PhotoDistortMaterial = shaderMaterial(
     uEnvelope: 0,
     uBlur: 0,
     uGap: 0,
-    uRadius: 6,
+    uRadius: 0,
     uOverlay: new THREE.Vector4(0, 0, 0, 0.1),
     uHasTexture: 1,
     uHasTexturePrev: 1,
@@ -825,7 +826,7 @@ const PhotosStage = memo(function PhotosStage({
       </Canvas>
 
       <ReactLenis
-        className="absolute inset-0 z-10 cursor-grab touch-pan-x overflow-hidden rounded-md select-none [&>div]:h-full [&>div]:w-max"
+        className="absolute inset-0 z-10 cursor-grab touch-pan-x overflow-hidden select-none [&>div]:h-full [&>div]:w-max"
         options={LENIS_OPTIONS}
         aria-hidden
       >
@@ -1080,7 +1081,7 @@ export default function PhotosCardWebgl({
             handleKeyNavigate(-1);
           }
         }}
-        className="focus-visible:ring-theme-1 relative aspect-square w-full rounded-md focus-visible:ring-2 focus-visible:outline-none"
+        className="group focus-visible:ring-theme-1 relative aspect-square w-full focus-visible:ring-2 focus-visible:outline-none"
       >
         <p id="camera-roll-keys" className="sr-only">
           Use left and right arrow keys to change photos.
@@ -1088,7 +1089,7 @@ export default function PhotosCardWebgl({
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {liveText}
         </div>
-        <div ref={containerRef} className="absolute inset-0 touch-pan-y overflow-hidden rounded-md">
+        <div ref={containerRef} className="absolute inset-0 touch-pan-y overflow-hidden">
           {canRender ? (
             <PhotosStage
               width={width}
@@ -1107,6 +1108,9 @@ export default function PhotosCardWebgl({
           ) : null}
         </div>
         {placeholderMounted ? <PhotoPlaceholder hidden={photoDrawn} /> : null}
+        <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+          <CameraRollOverlay />
+        </div>
       </div>
     </Card>
   );

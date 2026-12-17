@@ -50,7 +50,7 @@ export default function PantoneCard() {
   return (
     <Card containerClassName="z-3">
       <div className="flex min-h-[210px] w-full flex-col gap-3">
-        <div className="bg-theme-2 flex-1 rounded-md transition-all duration-250"></div>
+        <div className="bg-theme-2 flex-1 transition-all duration-250"></div>
         <div className="flex justify-between">
           <div className="flex-1 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>

@@ -12,7 +12,6 @@ import {
   projects,
   StaticProject,
 } from '../constants';
-
 import { SkyRecursion } from './components/sky-recursion/SkyRecursion';
 import { SpeechHighlight } from './components/SpeechHighlight';
 import { ProjectHeader } from './ProjectHeader';
@@ -90,7 +89,7 @@ const rowMediaSizes =
 function MediaCaption({ children }: { children: ReactNode }) {
   return (
     <figcaption className="pb-4">
-      <span className="media-caption border-text-muted text-text-secondary block border-l pl-2 text-left text-xs text-pretty">
+      <span className="media-caption border-text-muted text-text-secondary block border-l pl-3 text-left text-sm leading-[1.45] text-pretty">
         {children}
       </span>
     </figcaption>
@@ -231,7 +230,6 @@ export default async function Work({
         .media-backdrop { --bd-aspect-now: var(--bd-aspect); --bd-width-now: var(--bd-width); }
         @media (max-width: 639px) {
           .media-backdrop { --bd-aspect-now: var(--bd-aspect-mobile); --bd-width-now: var(--bd-width-mobile); }
-          .media-caption { font-size: 14px; line-height: 1.45; }
         }
       `}</style>
       <div className="grid flex-1 grid-cols-1 gap-8 px-5 py-10 pb-[200px] lg:grid-cols-[400px_1fr] [html:has(&)_footer>*:not(.nav)]:invisible">
@@ -263,9 +261,7 @@ export default async function Work({
               );
             }
 
-            return (
-              <ProjectMediaFigure key={i} item={item} priority={i === 0} />
-            );
+            return <ProjectMediaFigure key={i} item={item} priority={i === 0} />;
           })}
         </div>
       </div>

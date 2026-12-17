@@ -8,7 +8,7 @@ export default function PhotoPlaceholder({ hidden = false }: { hidden?: boolean 
   return (
     <div
       className={cn(
-        'pointer-events-none absolute inset-0 z-[1] overflow-hidden rounded-md transition-opacity duration-150 ease-out',
+        'pointer-events-none absolute inset-0 z-[1] overflow-hidden transition-opacity duration-150 ease-out',
         { 'opacity-0': hidden },
       )}
       aria-hidden

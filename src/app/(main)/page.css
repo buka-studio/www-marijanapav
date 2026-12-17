@@ -2,16 +2,17 @@
   display: grid;
   grid-gap: 20px;
   grid-template-columns: 300px minmax(auto, 480px) auto;
-  grid-template-rows: auto 1fr auto auto auto auto auto auto auto;
+  grid-template-rows: 1fr 1fr auto auto auto auto auto auto auto auto;
   grid-template-areas:
     '👋 👋 👔'
     '👋 👋 📌'
-    '👋 👋 💬'
+    '🎪 🎪 🎪'
     '🖌️ 🖼️ 👩‍💻'
     '🎨 🖼️ 👩‍💻'
     '🎨 🖼️ 💌'
     '👀 💯 💌'
     '👀 🧪 💌'
+    '👀 🧪 💬'
     '👀 🧪 📝';
 }
 
@@ -25,15 +26,16 @@
 @media (max-width: 1280px) {
   .home-cards {
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(8, auto);
+    grid-template-rows: repeat(9, auto);
     grid-template-areas:
       '👋 👋 👋 👋'
       '👔 👔 📌 📌'
-      '💬 💬 💬 💬'
+      '🎪 🎪 🎪 🎪'
       '🖌️ 🖌️ 🎨 🎨'
       '👀 👀 🖼️ 🖼️'
       '💯 💯 🧪 🧪'
       '👩‍💻 👩‍💻 💌 💌'
+      '👩‍💻 👩‍💻 💬 💬'
       '👩‍💻 👩‍💻 📝 📝';
   }
 }
@@ -46,7 +48,7 @@
       '👋'
       '👔'
       '📌'
-      '💬'
+      '🎪'
       '👀'
       '🖼️'
       '👩‍💻'
@@ -55,18 +57,7 @@
       '💯'
       '🧪'
       '💌'
+      '💬'
       '📝';
   }
-}
-
-.theme-red-light .what-i-do-chip {
-  background-color: oklch(0.95 0.026 48.56);
-}
-
-.theme-blue-light .what-i-do-chip {
-  background-color: oklch(0.945 0.026 269.99);
-}
-
-.theme-green-light .what-i-do-chip {
-  background-color: oklch(0.928 0.034 145.39);
 }

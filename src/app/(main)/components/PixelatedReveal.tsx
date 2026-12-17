@@ -12,8 +12,7 @@ import useColorTheme from './useColorTheme';
 
 const lerpFactor = 5;
 const rafFPS = 10;
-const factor = 10;
-const pixelSize = 50;
+const cellsOnLongSide = 50;
 
 type Pixels = Array<Array<number>>;
 
@@ -114,30 +113,31 @@ function advancePixels(pixels: Pixels, steps: number, maxStep: number) {
   return wipPixels;
 }
 
+// Draws the grid so it fills the canvas exactly: a whole number of cells across and down, each
+// cell's edges snapped to device pixels, so no half cells show at the edges.
 function drawPixels(
   pixels: Pixels,
   canvas: HTMLCanvasElement,
   getColor?: (r: number, c: number) => string,
-  shape: 'circle' | 'square' = 'square',
 ) {
-  const rowOffset = Math.floor((canvas.clientWidth * factor) / pixelSize);
-  const colOffset = Math.floor((canvas.clientHeight * factor) / pixelSize);
+  const rows = pixels.length;
+  const cols = pixels[0]?.length ?? 0;
+  if (!rows || !cols) return;
 
   const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  for (let r = 0; r < pixels.length; r++) {
-    for (let c = 0; c < pixels[r].length; c++) {
-      ctx.clearRect(r * rowOffset, c * colOffset, pixelSize * factor, pixelSize * factor);
-      if (shape === 'square') {
-        ctx.fillStyle = getColor?.(r, c) || getCurrColorsForSteps()[pixels[r][c]];
-        ctx.fillRect(r * rowOffset, c * colOffset, pixelSize * factor, pixelSize * factor);
-      } else if (shape === 'circle') {
-        ctx.beginPath();
-        ctx.arc(r * rowOffset, c * colOffset, rowOffset / 2, 0, 2 * Math.PI);
-        ctx.fillStyle = getColor?.(r, c) || getCurrColorsForSteps()[pixels[r][c]];
-        ctx.fill();
-        ctx.closePath();
-      }
+  const colors = getColor ? null : getCurrColorsForSteps();
+  const edge = (i: number, count: number, size: number) => Math.round((i * size) / count);
+
+  for (let r = 0; r < rows; r++) {
+    const y0 = edge(r, rows, canvas.height);
+    const y1 = edge(r + 1, rows, canvas.height);
+    for (let c = 0; c < cols; c++) {
+      const x0 = edge(c, cols, canvas.width);
+      const x1 = edge(c + 1, cols, canvas.width);
+      ctx.fillStyle = getColor?.(r, c) || colors![pixels[r][c]];
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
   }
 }
@@ -152,26 +152,20 @@ export default function PixelatedReveal({ step, maxSteps }: { step: number; maxS
   function initPixels() {
     const canvas = canvasRef.current!;
 
-    const height = canvas.clientHeight;
     const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
 
-    canvas.width = width * factor;
-    canvas.height = height * factor;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
 
-    const rows = (width * factor) / pixelSize;
-    const cols = (height * factor) / pixelSize;
+    // about the same density as before (50 cells along the longer side), rounded so the cells
+    // fit the card exactly in both directions
+    const cell = Math.max(width, height) / cellsOnLongSide;
+    const cols = Math.max(1, Math.round(width / cell));
+    const rows = Math.max(1, Math.round(height / cell));
 
-    const pixels = [];
-
-    for (let c = 0; c < cols; c++) {
-      const row = [];
-      for (let r = 0; r < rows; r++) {
-        row.push(0);
-      }
-      pixels.push(row);
-    }
-
-    pixelsRef.current = pixels;
+    pixelsRef.current = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
   }
 
   const currRaf = useRef<ReturnType<typeof requestAnimationFrame> | null>(null);
@@ -221,14 +215,6 @@ export default function PixelatedReveal({ step, maxSteps }: { step: number; maxS
       return;
     }
 
-    canvas.style.width = '';
-    canvas.style.height = '';
-    if (dimensions.width < dimensions.height) {
-      canvas.style.height = '100%';
-    } else {
-      canvas.style.width = '100%';
-    }
-
     initPixels();
 
     const newPixels = advancePixels(pixelsRef.current, step || 1, maxSteps);
@@ -274,15 +260,10 @@ export default function PixelatedReveal({ step, maxSteps }: { step: number; maxS
       />
       <canvas
         ref={canvasRef}
-        className={cn(
-          'absolute top-0 left-0 aspect-square rounded-md transition-all duration-300 ease-linear',
-          {
-            'opacity-0': revealed,
-            'opacity-100': !revealed,
-          },
-        )}
-        width={2000}
-        height={2000}
+        className={cn('absolute inset-0 h-full w-full transition-all duration-300 ease-linear', {
+          'opacity-0': revealed,
+          'opacity-100': !revealed,
+        })}
       />
     </div>
   );

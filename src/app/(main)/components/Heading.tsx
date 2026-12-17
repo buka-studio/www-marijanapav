@@ -33,7 +33,7 @@ export default function Hheading({ className, ...props }: ComponentProps<'h1'>) 
       {lines.map((l, i) => (
         <HighlightedText
           aria-hidden
-          className="font-archivo text-4xl lg:text-8xl"
+          className="font-archivo text-3xl md:text-5xl lg:text-6xl"
           ref={(e) => {
             textRefs.current.set(i, e!);
           }}

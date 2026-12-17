@@ -24,7 +24,7 @@ export default function SketchbookCardFrame({ rest, sceneRef, children }: Props)
         ref={sceneRef}
         className="sketchbook-card-scene relative grid h-full min-h-[300px] w-full place-items-center overflow-clip"
       >
-        <GridBackground className="absolute top-0 left-0 h-full w-full" n={300} />
+        <GridBackground className="absolute top-0 left-0 h-full w-full rounded-none" n={300} />
         <SketchbookAtRest ref={rest.bind} onOpen={rest.press} bookmark={defaultBookmark} />
       </div>
       {children}

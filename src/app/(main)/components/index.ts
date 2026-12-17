@@ -1,3 +1,4 @@
+import { default as AboutCard } from './AboutCard';
 import { default as BioCard } from './BioCard';
 import { default as BukaCard } from './BukaCard';
 import { default as CodeCard } from './CodeCard';
@@ -13,7 +14,6 @@ import { default as SketchbookDrawCard } from './SketchbookDrawCard';
 import { default as SkewedStampsCard } from './SkewedStampsCard';
 import { default as SneakPeekCard } from './SneakPeekCard';
 import { default as StatusCard } from './StatusCard';
-import { default as WorkspaceCard } from './WorkspaceCard';
 
 export {
   BioCard,
@@ -33,5 +33,5 @@ export {
   SkewedStampsCard,
   SneakPeekCard,
   StatusCard,
-  WorkspaceCard,
+  AboutCard,
 };

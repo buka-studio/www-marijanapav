@@ -160,7 +160,7 @@ export default function SneakPeekCard({ currentCount }: { currentCount: number }
         </div>
       </div>
 
-      <div className="relative h-full min-h-[284px] w-full overflow-hidden rounded-md">
+      <div className="relative h-full min-h-[284px] w-full overflow-hidden">
         <Image
           src={SneakPeekPhoto}
           // todo: better alt text

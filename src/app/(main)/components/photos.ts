@@ -12,6 +12,7 @@ import photo9 from '~/public/home/photos/photo_9.jpg';
 import photo10 from '~/public/home/photos/photo_10.jpg';
 
 export const photos = [
+  photo7,
   photo0,
   photo1,
   photo2,
@@ -20,7 +21,6 @@ export const photos = [
   photo4,
   photo5,
   photo6,
-  photo7,
   photo8,
   photo9,
   photo10,

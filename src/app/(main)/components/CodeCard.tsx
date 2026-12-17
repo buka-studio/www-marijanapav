@@ -63,6 +63,10 @@ const directoryData: DirectoryItem[] = [
         name: 'geist-impact',
         isPrivate: true,
       },
+      {
+        name: 'photo-gallery',
+        isLocked: true,
+      },
     ],
   },
 ];
