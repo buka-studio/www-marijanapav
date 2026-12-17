@@ -64,7 +64,7 @@ export default function AboutCard() {
                   <span className="truncate">{a.title}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                 </span>
-                <span className="text-text-primary/50 shrink-0">
+                <span className="text-text-primary/50 hidden shrink-0 md:inline">
                   {a.publication} · <span className="tabular-nums">{a.date}</span>
                 </span>
               </a>
