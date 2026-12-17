@@ -21,6 +21,7 @@ import {
 } from './components';
 import Header from './components/Header';
 import Heading from './components/Heading';
+import MouseGlow from './components/MouseGlow';
 import SectionDivider from './components/SectionDivider';
 
 import './page.css';
@@ -60,6 +61,7 @@ export default async function Home({ sketchbookOpen = false }: HomeProps) {
       <div>
         <Header />
         <MousePositionVarsSetter />
+        <MouseGlow />
         <div className="flex flex-col px-5 py-5 md:py-12">
           <main className="pb-12">
             <Heading className="mb-16 md:mb-20" />
