@@ -1,0 +1,31 @@
+src/app/(main)/components/AboutCard.tsx
+  s_da733eca96c420::t_8c1a1a90314ecc 12
+src/app/(main)/components/BioPhoto.tsx
+  s_da733eca96c420::t_8c1a1a90314ecc 5,9
+src/app/(main)/components/BioPhoto.css
+  s_da733eca96c420::t_8c1a1a90314ecc 1-21
+src/app/(main)/components/PhotosCardWebgl/CameraRollOverlay.tsx
+  s_da733eca96c420::t_8c1a1a90314ecc 4-8
+src/app/(main)/components/SkewedStampsCard.tsx
+  s_da733eca96c420::t_8c1a1a90314ecc 219
+src/components/GridBackground.css
+  s_da733eca96c420::t_8c1a1a90314ecc 1-8
+src/components/GridBackground.tsx
+  s_da733eca96c420::t_8c1a1a90314ecc 7-8,37,40-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "50ca4ea7d8720a082aeead3f965a86fac62762bc",
+  "prompts": {},
+  "sessions": {
+    "s_da733eca96c420": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73f952c7-fc1f-4c3d-b6d3-00832d9d7b6a",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
