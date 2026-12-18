@@ -54,7 +54,7 @@ export default function ExperienceCard() {
   return (
     <Card>
       <div className="flex flex-col justify-between px-2">
-        <CardTitle variant="mono" className="border-panel-border mb-10 pb-6">
+        <CardTitle variant="mono" className="mb-12">
           Work
         </CardTitle>
         <ul className="flex flex-col">

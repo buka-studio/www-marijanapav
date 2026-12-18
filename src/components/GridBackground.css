@@ -1,0 +1,8 @@
+.grid-background {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: var(--grid-cell-width, 16px) var(--grid-cell-height, 16px);
+  background-origin: border-box;
+  background-clip: border-box;
+}

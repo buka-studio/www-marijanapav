@@ -31,8 +31,8 @@ export default function ColorThemeCard() {
     <Card>
       <div className="flex h-full min-h-[210px] w-full flex-col content-center gap-3">
         <div className="relative h-full">
-          <GridBackground className="absolute top-0 left-0 h-full w-full" />
-          <div className="absolute top-0 left-0 flex h-full w-full items-center justify-center rounded-lg">
+          <GridBackground className="absolute top-0 left-0 h-full w-full rounded-none" />
+          <div className="absolute top-0 left-0 flex h-full w-full items-center justify-center">
             <div className="bg-theme-3 rounded-full p-px">
               <div className="bg-panel-background relative flex gap-3 rounded-full px-2 py-2">
                 {colorThemes.map((t, i) => {

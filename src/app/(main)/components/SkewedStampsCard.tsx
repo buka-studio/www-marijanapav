@@ -21,6 +21,7 @@ import Stamp4 from '~/public/home/stamps/stamp_4.svg';
 import Stamp5 from '~/public/home/stamps/stamp_5.svg';
 import GridBackground from '~/src/components/GridBackground';
 import CardTitle from '~/src/components/ui/CardTitle';
+import LinkBox, { LinkBoxLink } from '~/src/components/ui/LinkBox';
 import useMatchMedia from '~/src/hooks/useMatchMedia';
 import useResizeRef from '~/src/hooks/useResizeRef';
 import { remap } from '~/src/math';
@@ -157,7 +158,7 @@ export function Stamps({ width, height }: { width: number; height: number }) {
   return (
     <div className="relative h-full w-full">
       <ReactLenis
-        className="max-h-[420px] w-full scrollbar-none overflow-hidden rounded-lg"
+        className="max-h-[420px] w-full scrollbar-none overflow-hidden"
         options={{
           infinite: true,
           syncTouch: true,
@@ -166,7 +167,7 @@ export function Stamps({ width, height }: { width: number; height: number }) {
         }}
       >
         <div className="h-[1000px] w-full" />
-        <div className="absolute top-0 right-0 mx-auto flex h-full w-full flex-col items-center overflow-hidden rounded-lg">
+        <div className="absolute top-0 right-0 mx-auto flex h-full w-full flex-col items-center overflow-hidden">
           {Array.from({ length: numCards }).map((_, i) => {
             const Stamp = stamps[i % stamps.length];
             return (
@@ -199,33 +200,39 @@ export function Stamps({ width, height }: { width: number; height: number }) {
 }
 
 export default function SkewedStampsCard() {
-  const { ref, dimensions } = useResizeRef<HTMLDivElement>();
+  const { ref, dimensions } = useResizeRef<HTMLAnchorElement>();
 
   return (
     <Card id="stamps">
-      <div className="flex flex-col gap-4">
+      <LinkBox className="flex flex-col gap-4">
         <CardTitle variant="mono">
-          <Link
-            href="/stamps"
-            className="group flex w-full items-center justify-between gap-2 rounded-md"
-          >
-            <span>Digital Stamp Collection</span>
-            <ArrowRightIcon className="inline h-4 w-4" />
-          </Link>
+          <LinkBoxLink asChild>
+            <Link
+              href="/stamps"
+              className="group flex w-full items-center justify-between gap-2 rounded-md"
+            >
+              <span>Digital Stamp Collection</span>
+              <ArrowRightIcon className="inline h-4 w-4" />
+            </Link>
+          </LinkBoxLink>
         </CardTitle>
-        <div
-          className="relative h-full min-h-[240px] w-full overflow-auto rounded-md xl:min-h-[420px]"
+        {/* a second link, so the stamps stay scrollable above the card's own link */}
+        <Link
+          href="/stamps"
+          tabIndex={-1}
+          aria-hidden
+          className="relative isolate block h-full min-h-[240px] w-full overflow-auto xl:min-h-[420px]"
           ref={ref}
         >
-          <GridBackground className="absolute top-0 left-0 h-full w-full" n={300} />
+          <GridBackground className="absolute top-0 left-0 h-full w-full rounded-none" n={300} />
           <Stamps width={dimensions.width} height={dimensions.height} />
-        </div>
+        </Link>
         <p className="text-text-primary text-sm">
           Paying homage to my grandpa&apos;s lifelong passion for philately, by recreating his
           stamps in a digital form, exploring the blend of art, history, and typography and bringing
           it online for a new audience to enjoy.
         </p>
-      </div>
+      </LinkBox>
     </Card>
   );
 }
