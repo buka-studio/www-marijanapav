@@ -9,10 +9,9 @@ type Article = {
   publication: string;
   title: ReactNode;
   href: string;
-  date: string; // e.g. 'Dec 2026'
+  date: string;
 };
 
-// Add new articles/interviews here — newest first.
 const articles: Article[] = [
   {
     publication: 'Codrops',

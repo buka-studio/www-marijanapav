@@ -8,8 +8,6 @@ export default function BioCard() {
   return (
     <Card className="bg-panel-background flex flex-1 flex-col">
       <div className="relative flex flex-1 flex-col overflow-hidden">
-        {/* empty space at the top grows with the card, so the text always sits at the bottom;
-            the photo fills it and fades down behind the first lines of text */}
         <div className="relative min-h-[190px] flex-1 md:min-h-[300px]">
           <BioPhoto />
         </div>

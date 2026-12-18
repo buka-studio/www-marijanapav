@@ -12,7 +12,6 @@ export default function BukaCard() {
             Latest side-project
           </CardTitle>
         </div>
-        {/* icon tile matches the height of the name; the arrow shows on hover */}
         <a
           className="group font-archivo flex w-fit items-center gap-3 overflow-visible rounded-lg text-2xl md:text-3xl"
           href="https://cfntd.site"

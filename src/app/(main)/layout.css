@@ -10,12 +10,6 @@
   scroll-behavior: smooth;
 }
 
-.glow {
-  background: radial-gradient(var(--theme-1), transparent);
-  top: calc(var(--mouse-y) - 200px);
-  left: calc(var(--mouse-x) - 200px);
-}
-
 button:focus-visible,
 a:focus-visible {
   outline: 1px solid var(--theme-1);

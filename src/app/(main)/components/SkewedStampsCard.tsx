@@ -202,7 +202,6 @@ export function Stamps({ width, height }: { width: number; height: number }) {
 export default function SkewedStampsCard() {
   const { ref, dimensions } = useResizeRef<HTMLAnchorElement>();
 
-  // the whole card is one link to /stamps
   return (
     <Card id="stamps">
       <LinkBox className="flex flex-col gap-4">
@@ -217,8 +216,7 @@ export default function SkewedStampsCard() {
             </Link>
           </LinkBoxLink>
         </CardTitle>
-        {/* the stamps sit above the card's link so they can still be scrolled, so they're a link
-            to the same page themselves (hidden from keyboard and screen readers, which use the title) */}
+        {/* a second link, so the stamps stay scrollable above the card's own link */}
         <Link
           href="/stamps"
           tabIndex={-1}

@@ -1,0 +1,21 @@
+.bio-photo {
+  --fade: 100px;
+  mask-image: linear-gradient(
+    to top,
+    transparent 0,
+    rgba(0, 0, 0, 0.04) calc(var(--fade) * 0.1),
+    rgba(0, 0, 0, 0.12) calc(var(--fade) * 0.2),
+    rgba(0, 0, 0, 0.25) calc(var(--fade) * 0.32),
+    rgba(0, 0, 0, 0.42) calc(var(--fade) * 0.45),
+    rgba(0, 0, 0, 0.6) calc(var(--fade) * 0.58),
+    rgba(0, 0, 0, 0.78) calc(var(--fade) * 0.72),
+    rgba(0, 0, 0, 0.92) calc(var(--fade) * 0.86),
+    #000 var(--fade)
+  );
+}
+
+@media (min-width: 768px) {
+  .bio-photo {
+    --fade: 140px;
+  }
+}

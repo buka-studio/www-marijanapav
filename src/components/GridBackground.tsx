@@ -4,10 +4,8 @@ import { CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { cn } from '../util';
 
-// A grid of thin lines that fits its box exactly: a whole number of cells across and down,
-// with the first and last lines sitting right on the border, so nothing is cut off or doubled
-// at any edge. Cells stay (almost) square; `n` keeps the old density — about n / 10 cells along
-// the longer side.
+import './GridBackground.css';
+
 export default function GridBackground({ n = 200, className }: { n?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [cell, setCell] = useState<{ w: number; h: number } | null>(null);
@@ -31,25 +29,22 @@ export default function GridBackground({ n = 200, className }: { n?: number; cla
     return () => observer.disconnect();
   }, [n]);
 
-  const style: CSSProperties = {
-    // lines at the start of every cell, measured from the outer edge so the first line sits
-    // under the border and the last cell ends exactly at the far border
-    backgroundImage:
-      'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
-    backgroundSize: cell ? `${cell.w}px ${cell.h}px` : '16px 16px',
-    backgroundOrigin: 'border-box',
-    backgroundClip: 'border-box',
-  };
-
   return (
     <div
       ref={ref}
       aria-hidden
       className={cn(
-        'border-panel-border text-text-contrast overflow-hidden rounded-md border',
+        'grid-background border-panel-border text-text-contrast overflow-hidden rounded-md border',
         className,
       )}
-      style={style}
+      style={
+        cell
+          ? ({
+              '--grid-cell-width': `${cell.w}px`,
+              '--grid-cell-height': `${cell.h}px`,
+            } as CSSProperties)
+          : undefined
+      }
     />
   );
 }

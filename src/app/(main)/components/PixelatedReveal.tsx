@@ -113,8 +113,6 @@ function advancePixels(pixels: Pixels, steps: number, maxStep: number) {
   return wipPixels;
 }
 
-// Draws the grid so it fills the canvas exactly: a whole number of cells across and down, each
-// cell's edges snapped to device pixels, so no half cells show at the edges.
 function drawPixels(
   pixels: Pixels,
   canvas: HTMLCanvasElement,
@@ -159,8 +157,6 @@ export default function PixelatedReveal({ step, maxSteps }: { step: number; maxS
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
 
-    // about the same density as before (50 cells along the longer side), rounded so the cells
-    // fit the card exactly in both directions
     const cell = Math.max(width, height) / cellsOnLongSide;
     const cols = Math.max(1, Math.round(width / cell));
     const rows = Math.max(1, Math.round(height / cell));
