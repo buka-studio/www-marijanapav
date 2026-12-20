@@ -1,93 +1,33 @@
-import 'react';
-
 export {};
 
 declare global {
-  interface ElementImage {
-    readonly width: number;
-    readonly height: number;
-    close(): void;
-  }
-
-  interface PaintEvent extends Event {
+  interface CanvasPaintEvent extends Event {
     readonly changedElements: readonly Element[];
   }
 
+  interface ElementImageSize {
+    width: number;
+    height: number;
+  }
+
+  interface ElementGeometry {
+    canvasTransform?: DOMMatrix;
+  }
+
   interface HTMLCanvasElement {
-    layoutSubtree: boolean;
-    onpaint: ((this: HTMLCanvasElement, event: PaintEvent) => void) | null;
+    content: 'drawable' | 'fallback';
+    onpaint: ((this: HTMLCanvasElement, event: CanvasPaintEvent) => void) | null;
     requestPaint(): void;
-    captureElementImage(element: Element): ElementImage;
-    getElementTransform(element: Element | ElementImage, drawTransform: DOMMatrix): DOMMatrix;
+    getElementImageDefaultSize(element: Element): ElementImageSize;
+    updateElementGeometry(element: Element, geometry: ElementGeometry): void;
+    clearElementGeometry(element: Element): void;
   }
 
-  interface OffscreenCanvas {
-    getElementTransform(element: Element | ElementImage, drawTransform: DOMMatrix): DOMMatrix;
+  interface HTMLElementEventMap {
+    paint: CanvasPaintEvent;
   }
 
-  interface CanvasRenderingContext2D {
-    drawElementImage(element: Element | ElementImage, dx: number, dy: number): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      dx: number,
-      dy: number,
-      dWidth: number,
-      dHeight: number,
-    ): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      sx: number,
-      sy: number,
-      sWidth: number,
-      sHeight: number,
-      dx: number,
-      dy: number,
-    ): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      sx: number,
-      sy: number,
-      sWidth: number,
-      sHeight: number,
-      dx: number,
-      dy: number,
-      dWidth: number,
-      dHeight: number,
-    ): DOMMatrix;
-  }
-
-  interface OffscreenCanvasRenderingContext2D {
-    drawElementImage(element: Element | ElementImage, dx: number, dy: number): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      dx: number,
-      dy: number,
-      dWidth: number,
-      dHeight: number,
-    ): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      sx: number,
-      sy: number,
-      sWidth: number,
-      sHeight: number,
-      dx: number,
-      dy: number,
-    ): DOMMatrix;
-    drawElementImage(
-      element: Element | ElementImage,
-      sx: number,
-      sy: number,
-      sWidth: number,
-      sHeight: number,
-      dx: number,
-      dy: number,
-      dWidth: number,
-      dHeight: number,
-    ): DOMMatrix;
-  }
-
-  interface WebGLCopyElementImageConfig {
+  interface ElementImageSlice {
     sx?: number;
     sy?: number;
     swidth?: number;
@@ -96,32 +36,18 @@ declare global {
     height?: number;
   }
 
-  // lib.dom models WebGL1 and WebGL2 as sibling interfaces, so this has to
-  // be merged onto both. Chrome 150+ signature:
-  // https://github.com/WICG/html-in-canvas/issues/132
-  interface WebGLTexElementImage2D {
-    texElementImage2D(
-      target: number,
-      internalformat: number,
-      element: Element | ElementImage,
-      config?: WebGLCopyElementImageConfig,
-    ): void;
-    texElementImage2D(
+  // Chrome 157+: https://developer.chrome.com/docs/web-platform/html-in-canvas
+  interface WebGLTexElementImage {
+    texElementSubImage2D(
       target: number,
       level: number,
-      internalformat: number,
-      format: number,
-      type: number,
-      element: Element | ElementImage,
+      xoffset: number,
+      yoffset: number,
+      element: Element,
+      slice?: ElementImageSlice,
     ): void;
   }
 
-  interface WebGLRenderingContext extends WebGLTexElementImage2D {}
-  interface WebGL2RenderingContext extends WebGLTexElementImage2D {}
-}
-
-declare module 'react' {
-  interface CanvasHTMLAttributes<T> {
-    layoutsubtree?: boolean | '';
-  }
+  interface WebGLRenderingContext extends WebGLTexElementImage {}
+  interface WebGL2RenderingContext extends WebGLTexElementImage {}
 }

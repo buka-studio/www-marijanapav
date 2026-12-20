@@ -1,8 +1,12 @@
+#version 300 es
 precision highp float;
 
-varying vec2 vQuadUV;
+in vec2 vQuadUV;
+out vec4 fragColor;
 
 uniform sampler2D uTexture;
+uniform vec4 uPlace;
+uniform vec2 uSize;
 uniform float uRangeLeft;
 uniform float uRangeRight;
 uniform float uMotionBlur;
@@ -36,6 +40,13 @@ float easeSpring(float x){
     float freq=12.;
     float decay=exp(-damping*x);
     return 1.-decay*cos(freq*x);
+}
+
+vec4 picture(vec2 uv){
+    vec2 local=(uv-uPlace.xy)/uPlace.zw;
+    vec2 texel=local*uSize;
+    vec2 inside=clamp(texel+.5,0.,1.)*clamp(uSize-texel+.5,0.,1.);
+    return texture(uTexture,local)*inside.x*inside.y;
 }
 
 void main(){
@@ -76,11 +87,11 @@ void main(){
         float blurStrength=uMotionBlur*.05*vProgress;
         for(int i=-BLUR_SAMPLES;i<=BLUR_SAMPLES;i++){
             float offset=float(i)/float(BLUR_SAMPLES)*blurStrength;
-            texColor+=texture(uTexture,vec2(newUvX,newUvY+offset));
+            texColor+=picture(vec2(newUvX,newUvY+offset));
         }
         texColor/=float(BLUR_SAMPLES*2+1);
     }else{
-        texColor=texture(uTexture,vec2(newUvX,newUvY));
+        texColor=picture(vec2(newUvX,newUvY));
     }
     
     float aaWidthX=fwidth(newUvX);
@@ -97,5 +108,5 @@ void main(){
     
     float mask=maskX*maskY;
     
-    gl_FragColor=texColor*mask;
+    fragColor=texColor*mask;
 }

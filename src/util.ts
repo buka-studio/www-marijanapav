@@ -32,19 +32,24 @@ export async function withTimeout<T>(
   }
 }
 
-export function preloadImage(url: string, crossOrigin?: 'anonymous') {
-  return ReactDOM.preload(url, { as: 'image', crossOrigin });
+export function preloadImage(url: string) {
+  return ReactDOM.preload(url, { as: 'image' });
 }
 
 export function supportsHtmlInCanvas() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
+  if (typeof document === 'undefined' || typeof WebGL2RenderingContext === 'undefined') {
     return false;
   }
 
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
 
-  return typeof canvas.requestPaint === 'function' && typeof gl?.texElementImage2D === 'function';
+  canvas.setAttribute('content', 'drawable');
+
+  return (
+    canvas.content === 'drawable' &&
+    typeof canvas.requestPaint === 'function' &&
+    'texElementSubImage2D' in WebGL2RenderingContext.prototype
+  );
 }
 
 export function whenIdle(work: () => void) {

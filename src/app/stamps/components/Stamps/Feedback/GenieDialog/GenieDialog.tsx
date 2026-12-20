@@ -1,44 +1,43 @@
-import { snapdom } from '@zumer/snapdom';
 import { Dialog } from 'radix-ui';
 import {
   ComponentProps,
   createContext,
-  useCallback,
   useContext,
+  useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import { flushSync } from 'react-dom';
-import * as THREE from 'three';
 
-import useResizeRef from '~/src/hooks/useResizeRef';
 import { cn } from '~/src/util';
 
-import { setupHiDPICtx } from '../../../CanvasGrid/util';
 import { useIsMobile } from '../../util';
-import Warp, { imageToTexture, WarpController } from './Warp';
+import { Genie, GenieFlight } from './Genie';
 
-const GenieContext = createContext<{
-  triggerRef: HTMLButtonElement | null;
-  setTriggerRef: (ref: HTMLButtonElement | null) => void;
-}>({ triggerRef: null, setTriggerRef: () => {} });
+const LOOK = { range: { left: 47.5, right: 52.5 }, motionBlur: 1, easing: 1 };
 
-const useGenieDialog = () => {
-  return useContext(GenieContext);
-};
+const GenieContext = createContext<Genie | null>(null);
+
+function useGenie(component: string) {
+  const genie = useContext(GenieContext);
+  if (!genie) {
+    throw new Error(`${component} must be used within <GenieDialog>`);
+  }
+  return genie;
+}
 
 export function GenieDialog({
   children,
   ...props
 }: { children: React.ReactNode } & Dialog.DialogProps) {
-  const [triggerRef, setTriggerRef] = useState<HTMLButtonElement | null>(null);
+  const [genie] = useState(() => new Genie(LOOK));
+
+  useEffect(() => () => genie.dispose(), [genie]);
 
   return (
     <Dialog.Root {...props}>
-      <GenieContext.Provider value={{ triggerRef, setTriggerRef }}>
-        {children}
-      </GenieContext.Provider>
+      <GenieContext.Provider value={genie}>{children}</GenieContext.Provider>
     </Dialog.Root>
   );
 }
@@ -49,42 +48,43 @@ export function GenieDialogOverlay({ ...props }: Dialog.DialogOverlayProps) {
   return <Dialog.Overlay {...props} />;
 }
 
-export function GenieDialogTrigger({ ...props }: Dialog.DialogTriggerProps) {
-  const { setTriggerRef } = useGenieDialog();
+export function GenieDialogTrigger({
+  onPointerEnter,
+  onPointerDown,
+  onFocus,
+  ...props
+}: Dialog.DialogTriggerProps) {
+  const genie = useGenie('GenieDialogTrigger');
 
-  return <Dialog.Trigger ref={setTriggerRef} {...props} />;
+  return (
+    <Dialog.Trigger
+      onPointerEnter={(event) => {
+        genie.warm();
+        onPointerEnter?.(event);
+      }}
+      onPointerDown={(event) => {
+        genie.warm();
+        onPointerDown?.(event);
+      }}
+      onFocus={(event) => {
+        genie.warm();
+        onFocus?.(event);
+      }}
+      {...props}
+    />
+  );
 }
 
 export function GenieDialogContent({ ...props }: Dialog.DialogContentProps) {
   return <Dialog.Content data-slot="dialog-content" {...props} />;
 }
 
+type Flight = Pick<GenieFlight, 'target' | 'onStart'>;
+
 export interface GenieAnimationController {
-  enter: (props?: {
-    autoHide?: boolean;
-    target?: HTMLElement | null;
-    onStart?: () => void;
-  }) => Promise<void>;
-  exit: (props?: { target?: HTMLElement | null; onStart?: () => void }) => Promise<void>;
-  prepare: (props?: { target?: HTMLElement | null }) => Promise<void>;
-}
-
-function getElementPositionInParent(element: HTMLElement, parent: HTMLElement) {
-  const rect = element.getBoundingClientRect();
-  const parentRect = parent.getBoundingClientRect();
-  return {
-    x: rect.left - parentRect.left,
-    y: rect.top - parentRect.top,
-    width: rect.width,
-    height: rect.height,
-  };
-}
-
-interface Snapshot {
-  image: HTMLImageElement | HTMLCanvasElement;
-  texture: THREE.Texture;
-  width: number;
-  height: number;
+  enter: (props?: Flight & { autoHide?: boolean }) => Promise<void>;
+  exit: (props?: Flight) => Promise<void>;
+  prepare: (props?: Pick<Flight, 'target'>) => void;
 }
 
 export function GenieBackdrop({
@@ -97,130 +97,31 @@ export function GenieBackdrop({
   className?: string;
   duration?: number;
 } & Omit<ComponentProps<'div'>, 'ref'>) {
-  const { ref: containerRef, dimensions } = useResizeRef<HTMLDivElement>();
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const isMobile = useIsMobile();
+  const genie = useGenie('GenieBackdrop');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const side = useIsMobile() ? 'top' : 'bottom';
 
-  const [isVisible, setIsVisible] = useState(false);
+  useLayoutEffect(() => {
+    genie.mount(stageRef.current!);
 
-  const targetsCacheRef = useRef<Map<string, Snapshot>>(new Map());
+    return () => genie.unmount();
+  }, [genie]);
 
-  const warpRef = useRef<WarpController>(null);
-
-  const handlePrepareSnapshot = useCallback(
-    async (target?: HTMLElement | null, key?: string) => {
-      if (!target) {
-        return;
-      }
-
-      const cached = key ? targetsCacheRef.current.get(key) : null;
-      if (cached) {
-        flushSync(() => {
-          setSnapshot(cached);
-        });
-        return;
-      }
-
-      const snap = await snapdom(target);
-      const img = await snap.toPng();
-
-      if (!img) {
-        return;
-      }
-
-      const container = containerRef.current!;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
-      const { ctx } = setupHiDPICtx(
-        canvas,
-        container.clientWidth,
-        container.clientHeight,
-        typeof window !== 'undefined' ? window.devicePixelRatio : 1,
-      );
-
-      if (!ctx) {
-        return;
-      }
-
-      const position = getElementPositionInParent(target, containerRef.current!);
-
-      ctx.drawImage(img, position.x, position.y, position.width, position.height);
-
-      const data = {
-        image: canvas,
-        width: container.clientWidth,
-        height: container.clientHeight,
-        texture: imageToTexture(canvas),
-      };
-
-      if (key) {
-        targetsCacheRef.current.set(key, data);
-      }
-
-      flushSync(() => {
-        setSnapshot(data);
-      });
-
-      return data;
-    },
-    [containerRef],
+  useImperativeHandle(
+    ref,
+    () => ({
+      prepare: (flight) => genie.prepare(flight?.target),
+      enter: (flight) => genie.enter({ ...flight, side, duration }),
+      exit: (flight) => genie.exit({ ...flight, side, duration }),
+    }),
+    [genie, side, duration],
   );
-
-  useImperativeHandle(ref, () => ({
-    prepare: async (props?: { target?: HTMLElement | null; key?: string }) => {
-      await handlePrepareSnapshot(props?.target);
-    },
-    enter: async (props?: {
-      autoHide?: boolean;
-      target?: HTMLElement | null;
-      key?: string;
-      onStart?: () => void;
-    }) => {
-      await handlePrepareSnapshot(props?.target);
-
-      setIsVisible(true);
-
-      props?.onStart?.();
-      await warpRef.current?.enter();
-
-      if (props?.autoHide) {
-        setIsVisible(false);
-      }
-    },
-    exit: async (props?: { target?: HTMLElement | null; key?: string; onStart?: () => void }) => {
-      await handlePrepareSnapshot(props?.target);
-
-      setIsVisible(true);
-
-      props?.onStart?.();
-      await warpRef.current?.exit();
-    },
-  }));
 
   return (
     <div
-      ref={containerRef}
+      ref={stageRef}
       className={cn('pointer-events-none absolute inset-0', className)}
       {...props}
-    >
-      {snapshot && (
-        <Warp
-          texture={snapshot.texture}
-          width={dimensions.width}
-          height={dimensions.height}
-          warpRange={{ left: 47.5, right: 52.5 }}
-          warpRef={warpRef}
-          duration={duration}
-          motionBlur={1}
-          easing={1}
-          side={isMobile ? 'top' : 'bottom'}
-          className={cn('absolute inset-0 transition-all duration-0', {
-            'opacity-0 duration-500': !isVisible,
-          })}
-        />
-      )}
-    </div>
+    />
   );
 }

@@ -160,6 +160,7 @@ export default function FeedbackDialog({ containerRef, trigger }: Props) {
 
     if (!genieAnimationRef.current || prefersReduced) {
       updateState({ isOpen: true, isRevealed: true });
+      isPlayingRef.current = false;
       return;
     }
 
@@ -175,6 +176,7 @@ export default function FeedbackDialog({ containerRef, trigger }: Props) {
     } finally {
       updateState({ isRevealed: true });
       isPlayingRef.current = false;
+      genieAnimationRef.current?.prepare({ target: getTarget() });
     }
   }, [updateState, prefersReduced, resetSubmit]);
 
@@ -239,6 +241,7 @@ export default function FeedbackDialog({ containerRef, trigger }: Props) {
             className="h-[450px] max-h-[90vh] w-[320px] max-w-[90vw] sm:h-[400px] sm:w-[550px]"
             onSideChange={(side) => {
               sideRef.current = side;
+              genieAnimationRef.current?.prepare({ target: getTarget() });
             }}
           >
             <FlipCardFront className="group" key="front">

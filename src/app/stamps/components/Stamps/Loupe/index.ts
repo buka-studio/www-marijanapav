@@ -1,1 +1,1 @@
-export { default } from './Loupe';
+export { createLens, default } from './Loupe';

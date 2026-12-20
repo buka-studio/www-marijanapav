@@ -1,11 +1,14 @@
+#version 300 es
+
 precision mediump float;
 
-varying highp vec2 vUv;
+#include "srgb"
 
-uniform sampler2D uAtlas;
-uniform float uHasTexture;
-uniform float uHasTexturePrev;
-uniform float uHasTextureNext;
+in highp vec2 vUv;
+
+out highp vec4 fragColor;
+
+uniform highp sampler2D uAtlas;
 uniform highp vec4 uAtlasRect;
 uniform highp vec4 uAtlasRectPrev;
 uniform highp vec4 uAtlasRectNext;
@@ -52,22 +55,17 @@ float roundedRectAlpha(highp vec2 uv) {
   return 1.0 - smoothstep(-0.75, 0.75, dist);
 }
 
-vec4 samplePhoto(highp vec4 rect, highp vec2 uv, float hasTexture) {
-  if (hasTexture < 0.5) {
-    return vec4(0.0);
-  }
-
-  vec3 rgb = texture2D(uAtlas, atlasUv(uv, rect)).rgb;
-  return vec4(rgb, 1.0);
+vec4 samplePhoto(highp vec4 rect, highp vec2 uv) {
+  return vec4(texture(uAtlas, atlasUv(uv, rect)).rgb, 1.0);
 }
 
-vec4 sampleCover(highp vec4 rect, highp vec2 uv, float hasTexture) {
+vec4 sampleCover(highp vec4 rect, highp vec2 uv) {
   float alpha = roundedRectAlpha(uv);
   if (alpha <= 0.0) {
     return vec4(0.0);
   }
 
-  vec4 photo = samplePhoto(rect, uv, hasTexture);
+  vec4 photo = samplePhoto(rect, uv);
   return vec4(photo.rgb, alpha * photo.a);
 }
 
@@ -75,15 +73,15 @@ vec4 sampleStrip(highp vec2 uv) {
   float stride = 1.0 + max(uGap, 0.0);
 
   if (uv.x >= 0.0 && uv.x <= 1.0) {
-    return samplePhoto(uAtlasRect, uv, uHasTexture);
+    return samplePhoto(uAtlasRect, uv);
   }
 
   if (uv.x >= stride && uv.x <= stride + 1.0) {
-    return samplePhoto(uAtlasRectNext, vec2(uv.x - stride, uv.y), uHasTextureNext);
+    return samplePhoto(uAtlasRectNext, vec2(uv.x - stride, uv.y));
   }
 
   if (uv.x >= -stride && uv.x <= -stride + 1.0) {
-    return samplePhoto(uAtlasRectPrev, vec2(uv.x + stride, uv.y), uHasTexturePrev);
+    return samplePhoto(uAtlasRectPrev, vec2(uv.x + stride, uv.y));
   }
 
   return vec4(0.0);
@@ -95,10 +93,10 @@ void main() {
 
   if (uBlur < 0.001) {
     if (photoUv.x < 0.0 || photoUv.x > 1.0) {
-      gl_FragColor = vec4(0.0);
+      fragColor = vec4(0.0);
       return;
     }
-    color = sampleCover(uAtlasRect, photoUv, uHasTexture);
+    color = sampleCover(uAtlasRect, photoUv);
   } else {
     vec3 rgb = vec3(0.0);
     float alpha = 0.0;
@@ -116,8 +114,6 @@ void main() {
     color = vec4(rgb / max(alpha, 1.0e-5), step(1.0e-5, alpha));
   }
 
-  gl_FragColor = color;
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uOverlay.rgb, uOverlay.a * gl_FragColor.a);
+  fragColor = vec4(encodeSrgb(color.rgb), color.a);
+  fragColor.rgb = mix(fragColor.rgb, uOverlay.rgb, uOverlay.a * fragColor.a);
 }

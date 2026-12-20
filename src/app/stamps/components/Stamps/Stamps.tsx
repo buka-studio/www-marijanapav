@@ -1,7 +1,6 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import dynamic from 'next/dynamic';
 import React, {
   ComponentProps,
   CSSProperties,
@@ -15,12 +14,16 @@ import FocusLock from 'react-focus-lock';
 import colors from 'tailwindcss/colors';
 
 import useMatchMedia from '~/src/hooks/useMatchMedia';
-import { cn, preloadImage } from '~/src/util';
+import { cn, whenIdle } from '~/src/util';
 
 import { ensureStampAtlas, getStampAtlas, preloadStampAtlases } from '../../atlas-utils';
 import { collections, CollectionType } from '../../constants';
 import { Stamp } from '../../models';
-import { usePlayLoupeActivationSound, usePlayLoupeDeactivationSound } from '../../sounds';
+import {
+  usePlayLoupeActivationSound,
+  usePlayLoupeDeactivationSound,
+  usePrimeSounds,
+} from '../../sounds';
 import { useStampStore } from '../../store';
 import CanvasGrid from '../CanvasGrid';
 import CollectionsList from '../CollectionsList';
@@ -29,18 +32,13 @@ import DrawnOrganize from './actions/organize.svg';
 import DrawnShuffle from './actions/shuffle.svg';
 import { FeedbackDialog } from './Feedback';
 import { Footer } from './Footer';
+import Loupe, { createLens } from './Loupe';
 import LoupeSource from './Loupe/LoupeSource';
 import { PunchPattern } from './PunchPattern';
 import StampBoard from './StampBoard';
 import StampCard from './StampCard';
 import StampMotionController from './StampMotionController';
-import {
-  getStampId,
-  getStampIdFromEvent,
-  stampFadeInProps,
-  useIsMobile,
-  whenElementSized,
-} from './util';
+import { getStampId, getStampIdFromEvent, stampFadeInProps, useIsMobile } from './util';
 
 const dismissPad = { x: 12, top: 12, bottom: 56 };
 const BOARD_MIN_PX = 80;
@@ -48,8 +46,6 @@ const BOARD_MIN_PX = 80;
 function isBoardReady(el: HTMLElement | null): el is HTMLElement {
   return Boolean(el && el.clientWidth >= BOARD_MIN_PX && el.clientHeight >= BOARD_MIN_PX);
 }
-
-const Loupe = dynamic(() => import('./Loupe'), { ssr: false });
 
 const directionKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
 
@@ -74,7 +70,16 @@ function LoupeHost({
 }) {
   const isZoomed = useStampStore((s) => s.isZoomed);
   const overlayOpen = useStampStore((s) => s.overlayOpen);
+  const [lens] = useState(() => createLens(isMobile));
   const [warmedStampId, setWarmedStampId] = useState<string | null>(null);
+
+  const primeSounds = usePrimeSounds();
+
+  useEffect(() => {
+    if (warmedStampId) {
+      return whenIdle(primeSounds);
+    }
+  }, [primeSounds, warmedStampId]);
 
   useEffect(() => {
     board.setInert(stamp?.id ?? null, isZoomed);
@@ -82,52 +87,39 @@ function LoupeHost({
 
   useEffect(() => {
     setWarmedStampId(null);
-    if (!stamp) {
-      return;
-    }
 
     const container = containerRef.current;
-    if (!container) {
+    if (!stamp || !container) {
       return;
     }
 
-    let cancelled = false;
+    void LoupeSource.prepare(
+      LoupeSource.request({
+        stamp,
+        atlas,
+        sizeScale,
+        centerScale,
+        cssWidth: container.offsetWidth,
+        cssHeight: container.offsetHeight,
+        gridCellSize,
+        isMobile,
+      }),
+    ).catch(() => {});
 
-    const run = async () => {
-      try {
-        const { width, height } = await whenElementSized(container);
-        if (cancelled) {
-          return;
-        }
+    return board.getController(stamp.id)?.onFocusComplete(() => setWarmedStampId(stamp.id));
+  }, [atlas, board, centerScale, containerRef, gridCellSize, isMobile, sizeScale, stamp]);
 
-        await LoupeSource.prepare(
-          LoupeSource.request({
-            stamp,
-            atlas,
-            sizeScale,
-            centerScale,
-            cssWidth: width,
-            cssHeight: height,
-            gridCellSize,
-            isMobile,
-          }),
-        );
-      } catch {}
-
-      if (cancelled) {
-        return;
-      }
-
-      setWarmedStampId(stamp.id);
-    };
-
-    const unsubscribe = board.getController(stamp.id)?.onFocusComplete(run);
+  useEffect(() => {
+    const cancel = whenIdle(() => {
+      lens.warm();
+      LoupeSource.warm();
+    });
 
     return () => {
-      cancelled = true;
-      unsubscribe?.();
+      cancel();
+      lens.dispose();
     };
-  }, [atlas, board, centerScale, containerRef, gridCellSize, isMobile, sizeScale, stamp]);
+  }, [lens]);
 
   if (!stamp || !(isZoomed || warmedStampId === stamp.id)) {
     return null;
@@ -147,6 +139,7 @@ function LoupeHost({
         key={stamp.id}
         selectedStamp={stamp}
         dragConstraints={containerRef}
+        lens={lens}
       />
     </FocusLock>
   );
@@ -211,6 +204,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
   const selectedStampId = useStampStore((s) => s.selectedStampId);
   const collectionKey = useStampStore((s) => s.collection);
   const playLoupeActivationSound = usePlayLoupeActivationSound();
+  const primeSounds = usePrimeSounds();
   const playLoupeDeactivationSound = usePlayLoupeDeactivationSound();
 
   const collection = collections[collectionKey];
@@ -228,12 +222,6 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
   useEffect(() => {
     preloadStampAtlases();
   }, []);
-
-  useEffect(() => {
-    if (selectedStamp?.srcLg) {
-      preloadImage(selectedStamp.srcLg);
-    }
-  }, [selectedStamp?.src, selectedStamp?.srcLg]);
 
   const boardRef = useRef<StampBoard | null>(null);
   if (boardRef.current === null) {
@@ -779,6 +767,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
                 dragConstraints={stampsDragContainerRef}
                 sizeScale={sizeScale}
                 onToggleZoom={handleToggleZoom}
+                onZoomIntent={primeSounds}
                 onDeactivateZoom={handleDeactivateZoom}
                 onFocusReturn={handleStampFocusReturn}
                 onNavigate={handleNavigateStamp}

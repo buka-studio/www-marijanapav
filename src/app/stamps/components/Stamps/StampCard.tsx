@@ -53,6 +53,7 @@ interface Props {
   dragConstraints: RefObject<HTMLDivElement | null>;
   sizeScale: number;
   onToggleZoom: () => void;
+  onZoomIntent: () => void;
   onDeactivateZoom: () => void;
   onFocusReturn: () => void;
   onNavigate: (direction: -1 | 1) => void;
@@ -71,6 +72,7 @@ function StampCard({
   dragConstraints,
   sizeScale,
   onToggleZoom,
+  onZoomIntent,
   onDeactivateZoom,
   onFocusReturn,
   onNavigate,
@@ -218,6 +220,8 @@ function StampCard({
               </motion.div>
               <DrawnActionButton
                 onClick={onToggleZoom}
+                onPointerEnter={onZoomIntent}
+                onFocus={onZoomIntent}
                 {...stampFadeInProps}
                 key="toggle-zoom-button"
                 custom={{ i: 1 }}
