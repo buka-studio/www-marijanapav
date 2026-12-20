@@ -74,21 +74,24 @@ export default function ExperienceCard() {
                   <span className={p.muted ? 'text-text-primary/60' : 'text-text-primary'}>
                     {p.title} {p.company && p.title !== 'Other' && 'at'}{' '}
                   </span>
-                  {p.company ? (
-                    <Tag asChild className="bg-transparent p-0">
-                      {p.company.href ? (
+                  {p.company?.href ? (
+                    <Tag
+                      className="bg-transparent p-0"
+                      render={
                         <a
                           className="text-md group text-text-primary hover:text-main-accent inline-flex items-center"
                           href={p.company.href}
                           rel="noreferrer"
                           target="_blank"
-                        >
-                          {p.company.name}
-                          <ArrowUpRight className="ml-0.5 h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
-                        </a>
-                      ) : (
-                        <span className="text-xs">{p.company.name}</span>
-                      )}
+                        />
+                      }
+                    >
+                      {p.company.name}
+                      <ArrowUpRight className="ml-0.5 h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
+                    </Tag>
+                  ) : p.company ? (
+                    <Tag className="bg-transparent p-0" render={<span className="text-xs" />}>
+                      {p.company.name}
                     </Tag>
                   ) : null}
                 </span>

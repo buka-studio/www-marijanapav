@@ -1,30 +1,27 @@
 'use client';
 
-import { Dialog as DialogPrimitive } from 'radix-ui';
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogTitle as DialogHeading,
+  DialogContent as DialogPopup,
+  DialogDescription as DialogText,
+  DialogTrigger,
+} from '@ui-sdk/react/dialog';
 import * as React from 'react';
 
 import { cn } from '../../util';
 
-const Dialog = DialogPrimitive.Root;
+type Styled<Part extends React.ElementType> = Omit<React.ComponentProps<Part>, 'className'> & {
+  className?: string;
+};
 
-const DialogTrigger = DialogPrimitive.Trigger;
-
-const DialogPortal = DialogPrimitive.Portal;
-
-const DialogClose = DialogPrimitive.Close;
-
-function DialogOverlay({
-  className,
-  ref,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> & {
-  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Overlay>>;
-}) {
+function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
   return (
-    <DialogPrimitive.Overlay
-      ref={ref}
+    <DialogBackdrop
       className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 backdrop-blur in-[.theme-dark]:bg-neutral-950/80 in-[.theme-light]:bg-white/80',
+        'data-open:animate-in data-ending-style:animate-out data-ending-style:fade-out-0 data-open:fade-in-0 fixed inset-0 backdrop-blur in-[.theme-dark]:bg-neutral-950/80 in-[.theme-light]:bg-white/80',
         className,
       )}
       {...props}
@@ -32,28 +29,18 @@ function DialogOverlay({
   );
 }
 
-function DialogContent({
-  className,
-  children,
-  ref,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Content>>;
-}) {
+function DialogContent({ className, ...props }: Styled<typeof DialogPopup>) {
   return (
-    <DialogPortal>
+    <>
       <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
+      <DialogPopup
         className={cn(
-          'border-theme-3 bg-main-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-(--breakpoint-lg) translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-3 shadow-lg duration-200',
+          'border-theme-3 bg-main-background data-open:animate-in data-ending-style:animate-out data-ending-style:fade-out-0 data-open:fade-in-0 data-ending-style:zoom-out-95 data-open:zoom-in-95 fixed top-[50%] left-[50%] m-0 grid w-full max-w-(--breakpoint-lg) translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-3 shadow-lg duration-200',
           className,
         )}
         {...props}
-      >
-        {children}
-      </DialogPrimitive.Content>
-    </DialogPortal>
+      />
+    </>
   );
 }
 
@@ -75,36 +62,17 @@ function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
   );
 }
 
-function DialogTitle({
-  className,
-  ref,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title> & {
-  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Title>>;
-}) {
+function DialogTitle({ className, ...props }: Styled<typeof DialogHeading>) {
   return (
-    <DialogPrimitive.Title
-      ref={ref}
+    <DialogHeading
       className={cn('text-lg leading-none font-semibold tracking-tight', className)}
       {...props}
     />
   );
 }
 
-function DialogDescription({
-  className,
-  ref,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> & {
-  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Description>>;
-}) {
-  return (
-    <DialogPrimitive.Description
-      ref={ref}
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
-  );
+function DialogDescription({ className, ...props }: Styled<typeof DialogText>) {
+  return <DialogText className={cn('text-muted-foreground text-sm', className)} {...props} />;
 }
 
 export {
@@ -115,7 +83,6 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 };

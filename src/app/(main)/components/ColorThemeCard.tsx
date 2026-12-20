@@ -34,15 +34,27 @@ export default function ColorThemeCard() {
           <GridBackground className="absolute top-0 left-0 h-full w-full rounded-none" />
           <div className="absolute top-0 left-0 flex h-full w-full items-center justify-center">
             <div className="bg-theme-3 rounded-full p-px">
-              <div className="bg-panel-background relative flex gap-3 rounded-full px-2 py-2">
-                {colorThemes.map((t, i) => {
+              <div
+                role="radiogroup"
+                aria-label="Color theme"
+                className="bg-panel-background relative flex gap-3 rounded-full px-2 py-2"
+              >
+                {colorThemes.map((t) => {
                   const isActive = t === colorTheme;
                   return (
-                    <button
+                    <label
                       key={t}
-                      onClick={() => setColorTheme(t)}
-                      className={cn('flex items-center rounded-full')}
+                      className="outline-text-primary relative flex items-center rounded-full outline-offset-2 has-focus-visible:outline-2"
                     >
+                      <input
+                        type="radio"
+                        name="color-theme"
+                        value={t}
+                        aria-label={t}
+                        checked={isActive}
+                        onChange={() => setColorTheme(t)}
+                        className="sr-only"
+                      />
                       <div
                         className={cn(
                           'relative flex h-7 w-7 items-center justify-center rounded-full border-2 transition-all duration-200',
@@ -58,10 +70,12 @@ export default function ColorThemeCard() {
                             layoutId="color-theme-dot"
                           />
                         ) : (
-                          <span className="absolute">{t.toUpperCase()[0]}</span>
+                          <span aria-hidden className="absolute">
+                            {t.toUpperCase()[0]}
+                          </span>
                         )}
                       </div>
-                    </button>
+                    </label>
                   );
                 })}
               </div>

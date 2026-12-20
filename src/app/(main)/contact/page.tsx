@@ -41,8 +41,8 @@ export default function Contact() {
             {links.map(({ label, ...rest }) => {
               const linkProps = { ...rest, target: '_blank', rel: 'noopener noreferrer' };
               return (
-                <Button key={label} asChild>
-                  <a {...linkProps}>{label}</a>
+                <Button key={label} render={<a {...linkProps} />}>
+                  {label}
                 </Button>
               );
             })}

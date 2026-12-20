@@ -719,7 +719,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
         <PunchPattern className="flex-row px-2 py-4 lg:flex-col lg:px-0 lg:py-0" />
       </div>
       <div
-        data-vaul-no-drag
+        data-drawer-no-drag
         className="relative row-3 flex h-full items-start lg:row-1"
         ref={containerRef}
       >
@@ -824,7 +824,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
       <div className="absolute top-[165px] right-0 row-3 w-8 lg:static lg:right-auto lg:row-1 lg:w-10">
         <CollectionsList
           className={cn(
-            'absolute origin-bottom-left -translate-x-px -translate-y-8 rotate-90 group-[:has(div[data-state=open][data-slot=dialog-content])]/stamps-container:opacity-40 lg:-translate-y-10',
+            'absolute origin-bottom-left -translate-x-px -translate-y-8 rotate-90 group-[:has(div[data-open][data-slot=dialog-content])]/stamps-container:opacity-40 lg:-translate-y-10',
             {
               'opacity-40': selectedStampId,
             },

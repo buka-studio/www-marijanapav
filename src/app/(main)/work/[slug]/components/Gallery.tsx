@@ -1,18 +1,12 @@
 'use client';
 
+import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog';
 import { StaticImageData } from 'next/image';
-import { Dialog } from 'radix-ui';
 import React, { ComponentProps, useCallback, useContext, useState } from 'react';
 
 import { cn } from '~/src/util';
 
 import './Gallery.css';
-
-function getTopLayer() {
-  return typeof window !== 'undefined'
-    ? (document.querySelector('.top-layer')! as HTMLElement)
-    : null;
-}
 
 const GalleryContext = React.createContext((index: number) => {});
 
@@ -68,14 +62,12 @@ export default function GalleryContextProvider({
   return (
     <GalleryContext.Provider value={toggle}>
       {children}
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Portal container={getTopLayer()}>
-          <Dialog.Overlay className="gallery-overlay in[.theme-dark]:bg-opacity-80 in-[.theme-light]:bg-opacity-80 fixed inset-0 z-20 bg-neutral-900 backdrop-blur in-[.theme-dark]:bg-neutral-950 in-[.theme-light]:bg-white" />
-          <Dialog.Content className="gallery-content pointer-events-none fixed top-1/2 left-1/2 z-21 h-[calc(calc(var(--vh,1vh)*90)-85px)] w-[90vw] max-w-(--breakpoint-2xl) -translate-x-1/2 -translate-y-1/2 focus-visible:outline-none">
-            {/* <Slider sources={sources} index={index} setIndex={setIndex} /> */}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogBackdrop className="gallery-overlay in[.theme-dark]:bg-opacity-80 in-[.theme-light]:bg-opacity-80 fixed inset-0 bg-neutral-900 backdrop-blur in-[.theme-dark]:bg-neutral-950 in-[.theme-light]:bg-white" />
+        <DialogContent className="gallery-content pointer-events-none fixed top-1/2 left-1/2 m-0 h-[calc(calc(var(--vh,1vh)*90)-85px)] w-[90vw] max-w-(--breakpoint-2xl) -translate-x-1/2 -translate-y-1/2 focus-visible:outline-none">
+          {/* <Slider sources={sources} index={index} setIndex={setIndex} /> */}
+        </DialogContent>
+      </Dialog>
     </GalleryContext.Provider>
   );
 }

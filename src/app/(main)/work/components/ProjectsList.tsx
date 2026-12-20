@@ -361,47 +361,50 @@ export default function ProjectsList({ projects }: Props) {
       <div className="scroll-fade-x scrollbar-thumb-theme-2 max-w-full scrollbar-thin scrollbar-track-transparent overflow-x-auto overflow-y-hidden overscroll-x-contain">
         <ul className="w-full md:min-w-[900px]" ref={setListRef} onPointerMove={handlePointerMove}>
           {listProjects.map((project, i) => (
-            <LinkBox asChild key={project.slug ?? project.title}>
-              <li
-                style={{ '--projects-list-row-index': i } as CSSProperties}
-                data-project-index={i}
-                data-super-hover
-                className="projects-list-row border-text-primary/12 hover:bg-theme-4 hover:text-text-primary data-[super-hover-active]:bg-theme-4 data-[super-hover-active]:text-text-primary focus-within:bg-theme-4 focus-within:text-text-primary text-text-secondary relative grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-5 border-b px-3 py-3 text-sm leading-8 first:border-t md:grid-cols-[4rem_minmax(16rem,1.7fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)]"
-              >
-                <span className="tabular-nums">{(i + 1).toString().padStart(3, '0')}</span>
-                <span className="truncate text-right md:text-left">
-                  <LinkBoxLink
-                    asChild
-                    className="focus-visible:outline-text-primary rounded-sm outline-offset-2 focus-visible:outline-2"
-                  >
+            <LinkBox
+              key={project.slug ?? project.title}
+              render={
+                <li
+                  style={{ '--projects-list-row-index': i } as CSSProperties}
+                  data-project-index={i}
+                  data-super-hover
+                  className="projects-list-row border-text-primary/12 hover:bg-theme-4 hover:text-text-primary data-[super-hover-active]:bg-theme-4 data-[super-hover-active]:text-text-primary focus-within:bg-theme-4 focus-within:text-text-primary text-text-secondary relative grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-5 border-b px-3 py-3 text-sm leading-8 first:border-t md:grid-cols-[4rem_minmax(16rem,1.7fr)_minmax(10rem,0.8fr)_minmax(10rem,0.8fr)]"
+                />
+              }
+            >
+              <span className="tabular-nums">{(i + 1).toString().padStart(3, '0')}</span>
+              <span className="truncate text-right md:text-left">
+                <LinkBoxLink
+                  className="focus-visible:outline-text-primary rounded-sm outline-offset-2 focus-visible:outline-2"
+                  render={
                     <Link
                       href={`/work/${project.slug}?view=list`}
                       className="hover:underline focus-visible:underline focus-visible:ring-0 focus-visible:outline-none!"
-                    >
-                      {project.title}
-                    </Link>
-                  </LinkBoxLink>
-                </span>
-                <span className="hidden truncate md:block">
-                  {project.filters.map(getFilterLabel).join(', ')}
-                </span>
+                    />
+                  }
+                >
+                  {project.title}
+                </LinkBoxLink>
+              </span>
+              <span className="hidden truncate md:block">
+                {project.filters.map(getFilterLabel).join(', ')}
+              </span>
 
-                <span className="hidden truncate md:block">
-                  {project.link ? (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="group/link hover:text-text-primary focus-visible:text-text-primary relative z-20 inline-flex max-w-full items-center gap-1 underline-offset-4 outline-offset-2 transition-colors duration-150 hover:underline focus-visible:underline focus-visible:outline-none!"
-                    >
-                      <span className="truncate">{hostname(project.link)}</span>
-                      <ArrowUpRightIcon className="size-3 shrink-0 -translate-x-1 opacity-0 blur-[2px] transition-all duration-150 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-hover/link:blur-none group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 group-focus-visible/link:blur-none" />
-                    </a>
-                  ) : (
-                    '-'
-                  )}
-                </span>
-              </li>
+              <span className="hidden truncate md:block">
+                {project.link ? (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="group/link hover:text-text-primary focus-visible:text-text-primary relative z-20 inline-flex max-w-full items-center gap-1 underline-offset-4 outline-offset-2 transition-colors duration-150 hover:underline focus-visible:underline focus-visible:outline-none!"
+                  >
+                    <span className="truncate">{hostname(project.link)}</span>
+                    <ArrowUpRightIcon className="size-3 shrink-0 -translate-x-1 opacity-0 blur-[2px] transition-all duration-150 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-hover/link:blur-none group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 group-focus-visible/link:blur-none" />
+                  </a>
+                ) : (
+                  '-'
+                )}
+              </span>
             </LinkBox>
           ))}
         </ul>

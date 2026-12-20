@@ -184,7 +184,6 @@ function StampCard({
             >
               <motion.div {...stampFadeInProps} key="info-button" className="lg:hidden">
                 <Drawer
-                  shouldScaleBackground={false}
                   onOpenChange={(open) => {
                     setDrawerOpen(open);
                     if (open) {
@@ -192,14 +191,18 @@ function StampCard({
                     }
                   }}
                   open={drawerOpen}
+                  closeOnOutsidePress={false}
                 >
-                  <DrawerTrigger asChild>
-                    <DrawnActionButton disabled={!stamp}>
-                      <DrawnInfo className="w-[55px]" aria-label="Stamp Info" />
-                    </DrawnActionButton>
-                  </DrawerTrigger>
+                  <DrawerTrigger
+                    render={
+                      <DrawnActionButton disabled={!stamp}>
+                        <DrawnInfo className="w-[55px]" aria-label="Stamp Info" />
+                      </DrawnActionButton>
+                    }
+                  />
 
                   <DrawerContent
+                    container={document.body}
                     className="max-w-[100vw] rounded-none! border-none! bg-stone-100 shadow-[0_-2px_10px_0_rgba(0,0,0,0.05),0_-1px_6px_0_rgba(0,0,0,0.05)]"
                     handle={false}
                     overlayClassName="opacity-0!"
@@ -209,7 +212,7 @@ function StampCard({
                         <DrawerTitle>{stamp.title || 'Stamp Info'}</DrawerTitle>
                         <DrawerDescription>{stamp.country || ''}</DrawerDescription>
                       </DrawerHeader>
-                      <PunchPattern className="sticky top-0 z-1 flex flex-row bg-stone-100 px-4 py-4" />
+                      <PunchPattern className="sticky top-0 z-1 h-auto flex-row bg-stone-100 px-4 py-4" />
                       <div className="w-full border-b border-dashed border-stone-300"></div>
                       <div className="max-w-[100vw] p-5">
                         <MetadataTable />

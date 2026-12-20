@@ -1,6 +1,6 @@
 'use client';
 
-import { Slot } from '@radix-ui/react-slot';
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive';
 import {
   motion,
   useMotionTemplate,
@@ -15,7 +15,9 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -23,7 +25,7 @@ import useMatchMedia from '~/src/hooks/useMatchMedia';
 import { clamp } from '~/src/math';
 import { cn } from '~/src/util';
 
-type FlipSide = 'front' | 'back';
+import { FlipTurn, type FlipSide } from './FlipTurn';
 
 interface FlipCardContextValue {
   side: FlipSide;
@@ -52,13 +54,32 @@ function hasNoTiltAncestor(target: Element | null, container: HTMLElement) {
   return !!(el && (el as HTMLElement).dataset?.noTilt !== undefined);
 }
 
+function useFocusFollowsFlip(side: FlipSide) {
+  const cardRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    const turnedAway = document.activeElement?.closest('[data-flip-face][inert]');
+    if (!card || !turnedAway || !card.contains(turnedAway)) {
+      return;
+    }
+
+    card
+      .querySelector<HTMLElement>(`[data-flip-face="${side}"] [data-flip-trigger]`)
+      ?.focus({ preventScroll: true });
+  }, [side]);
+
+  return cardRef;
+}
+
 interface FlipCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   side?: FlipSide;
   onSideChange?: (side: FlipSide) => void;
-  asChild?: boolean;
+  render?: RenderProp;
   children?: React.ReactNode;
   disableTilt?: boolean;
   shine?: boolean;
+  swipeable?: boolean;
 }
 
 function getHoverTiltFromPointer(opts: {
@@ -81,13 +102,15 @@ function getHoverTiltFromPointer(opts: {
 export function FlipCard({
   side: sideProp,
   onSideChange,
-  asChild,
+  render,
   className,
   style,
   onMouseMove,
   onMouseLeave,
+  onPointerDown,
   children,
   shine = true,
+  swipeable = true,
   disableTilt: _disableTilt = false,
   ...divProps
 }: FlipCardProps) {
@@ -108,20 +131,35 @@ export function FlipCard({
 
   const prefersReduced = useReducedMotion();
   const disableTilt = prefersReduced || _disableTilt || isTouch;
-  const flipY = useMotionValue(0);
-  const flipSpring = useSpring(flipY, { stiffness: 250, damping: 40 });
+  const flipAngle = useMotionValue(0);
+  const [turn] = useState(() => new FlipTurn(flipAngle));
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const springX = useSpring(tiltX, { stiffness: 400, damping: 30 });
   const springY = useSpring(tiltY, { stiffness: 400, damping: 30 });
   const compositeRotateY = useTransform(
-    [flipSpring, springY],
+    [flipAngle, springY],
     ([f, y]) => (Number(f) || 0) + (Number(y) || 0),
   );
 
   useEffect(() => {
-    flipY.set(side === 'back' ? -180 : 0);
-  }, [side, flipY]);
+    turn.show(side);
+  }, [side, turn]);
+
+  useEffect(() => () => turn.dispose(), [turn]);
+
+  const cardRef = useFocusFollowsFlip(side);
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      onPointerDown?.(e);
+
+      if (swipeable && !e.defaultPrevented) {
+        turn.swipe(e.currentTarget, e.nativeEvent, setSide);
+      }
+    },
+    [onPointerDown, swipeable, turn, setSide],
+  );
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -187,86 +225,78 @@ export function FlipCard({
     </FlipCardContext.Provider>
   );
 
-  const Comp = asChild ? Slot : 'div';
-  return (
-    <Comp
-      {...divProps}
-      className={cn('relative', className)}
-      style={{ perspective: '1200px', ...style }}
-    >
-      {content}
-    </Comp>
+  return renderElement(
+    'div',
+    mergeProps(
+      {
+        ...divProps,
+        className: cn('relative', swipeable && 'touch-pan-y touch-pinch-zoom', className),
+        style: { perspective: '1200px', ...style },
+        onPointerDown: handlePointerDown,
+        children: content,
+      },
+      { ref: cardRef },
+    ),
+    render,
   );
 }
 
 interface FaceProps extends HTMLAttributes<HTMLDivElement> {
-  asChild?: boolean;
+  render?: RenderProp;
   children?: React.ReactNode;
 }
 
-export function FlipCardFront({ asChild, className, style, children, ...divProps }: FaceProps) {
+export function FlipCardFront({ render, className, ...divProps }: FaceProps) {
   const { side } = useFlipCardContext('FlipCardFront');
-  const Comp = asChild ? Slot : 'div';
 
-  return (
-    <Comp
-      {...divProps}
-      className={cn('absolute inset-0 transform-[translateZ(1px)] backface-hidden', className)}
-      style={style}
-      inert={side !== 'front'}
-    >
-      {children}
-    </Comp>
+  return renderElement(
+    'div',
+    {
+      ...divProps,
+      className: cn('absolute inset-0 transform-[translateZ(1px)] backface-hidden', className),
+      'data-flip-face': 'front',
+      inert: side !== 'front',
+    },
+    render,
   );
 }
 
-export function FlipCardBack({ asChild, className, style, children, ...divProps }: FaceProps) {
+export function FlipCardBack({ render, className, style, ...divProps }: FaceProps) {
   const { side } = useFlipCardContext('FlipCardBack');
-  const Comp = asChild ? Slot : 'div';
 
-  return (
-    <Comp
-      {...divProps}
-      className={cn('absolute inset-0 backface-hidden', className)}
-      style={{ transform: 'rotateY(180deg) translateZ(1px)', ...style }}
-      inert={side !== 'back'}
-    >
-      {children}
-    </Comp>
+  return renderElement(
+    'div',
+    {
+      ...divProps,
+      className: cn('absolute inset-0 backface-hidden', className),
+      style: { transform: 'rotateY(180deg) translateZ(1px)', ...style },
+      'data-flip-face': 'back',
+      inert: side !== 'back',
+    },
+    render,
   );
 }
 
 interface FlipCardTriggerProps extends HTMLAttributes<HTMLElement> {
-  asChild?: boolean;
+  render?: RenderProp;
   children?: React.ReactNode;
   to?: FlipSide | 'toggle';
 }
 
-export function FlipCardTrigger({
-  asChild,
-  children,
-  to = 'toggle',
-  onClick,
-  ...rest
-}: FlipCardTriggerProps) {
+export function FlipCardTrigger({ render, to = 'toggle', onClick, ...rest }: FlipCardTriggerProps) {
   const { side, setSide } = useFlipCardContext('FlipCardTrigger');
-  const handleClick = useCallback(() => {
-    const next = to === 'toggle' ? (side === 'front' ? 'back' : 'front') : to;
-    setSide(next);
-  }, [side, setSide, to]);
 
-  const Comp = asChild ? Slot : 'button';
-
-  return (
-    <Comp
-      {...(asChild ? rest : { ...rest, type: 'button' })}
-      onClick={(e: React.MouseEvent<any>) => {
+  return renderElement(
+    'button',
+    {
+      ...(render ? rest : { ...rest, type: 'button' }),
+      'data-flip-trigger': '',
+      onClick: (e: React.MouseEvent<HTMLElement>) => {
         onClick?.(e);
-        handleClick();
-      }}
-    >
-      {children}
-    </Comp>
+        setSide(to === 'toggle' ? (side === 'front' ? 'back' : 'front') : to);
+      },
+    },
+    render,
   );
 }
 

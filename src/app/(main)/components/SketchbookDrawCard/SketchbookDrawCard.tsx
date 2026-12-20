@@ -93,11 +93,12 @@ export default function SketchbookDrawCard() {
               <Sketchbooks count={10} className="group" key="sketchbooks">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 transition-all duration-200 group-hover:opacity-100 focus-within:opacity-100">
                   <Tooltip>
-                    <Button buttonClassName="gap-2" asChild>
-                      <TooltipTrigger onClick={() => setState('drawing')}>
-                        Coming soon
-                      </TooltipTrigger>
-                    </Button>
+                    <TooltipTrigger
+                      render={<Button buttonClassName="gap-2" />}
+                      onClick={() => setState('drawing')}
+                    >
+                      Coming soon
+                    </TooltipTrigger>
                     <TooltipContent className="w-[200px] text-center">
                       In the meantime, you can draw something here!
                     </TooltipContent>

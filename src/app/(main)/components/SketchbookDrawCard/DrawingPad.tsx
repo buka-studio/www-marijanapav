@@ -19,18 +19,20 @@ function ToolbarButton({
 }: ComponentProps<typeof motion.button> & { tooltipLabel: string }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <motion.button
-          className={cn(
-            'text-text-secondary hover:text-text-primary z-1 shrink-0 rounded-full opacity-80 hover:opacity-100 disabled:opacity-50',
-            className,
-          )}
-          {...props}
-          aria-label={tooltipLabel}
-        >
-          {children}
-        </motion.button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <motion.button
+            className={cn(
+              'text-text-secondary hover:text-text-primary z-1 shrink-0 rounded-full opacity-80 hover:opacity-100 disabled:opacity-50',
+              className,
+            )}
+            {...props}
+            aria-label={tooltipLabel}
+          >
+            {children}
+          </motion.button>
+        }
+      />
       <TooltipContent>{tooltipLabel}</TooltipContent>
     </Tooltip>
   );

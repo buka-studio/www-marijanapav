@@ -1,17 +1,17 @@
-import { Slot } from 'radix-ui';
+import { renderElement, type RenderProp } from '@ui-sdk/react/primitive';
 import { ComponentProps } from 'react';
 
 import { cn } from '~/src/util';
 
 type Props = {
-  asChild?: boolean;
+  render?: RenderProp;
 };
 
-function TextLink({ asChild, className, ...rest }: Props & ComponentProps<'a'>) {
-  const Component = asChild ? Slot.Root : ('a' as any);
-
-  return (
-    <Component {...rest} className={cn('text-text-primary hover:text-main-accent', className)} />
+function TextLink({ render, className, ...rest }: Props & ComponentProps<'a'>) {
+  return renderElement(
+    'a',
+    { ...rest, className: cn('text-text-primary hover:text-main-accent', className) },
+    render,
   );
 }
 

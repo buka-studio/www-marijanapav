@@ -206,14 +206,16 @@ export default function SkewedStampsCard() {
     <Card id="stamps">
       <LinkBox className="flex flex-col gap-4">
         <CardTitle variant="mono">
-          <LinkBoxLink asChild>
-            <Link
-              href="/stamps"
-              className="group flex w-full items-center justify-between gap-2 rounded-md"
-            >
-              <span>Digital Stamp Collection</span>
-              <ArrowRightIcon className="inline h-4 w-4" />
-            </Link>
+          <LinkBoxLink
+            render={
+              <Link
+                href="/stamps"
+                className="group flex w-full items-center justify-between gap-2 rounded-md"
+              />
+            }
+          >
+            <span>Digital Stamp Collection</span>
+            <ArrowRightIcon className="inline h-4 w-4" />
           </LinkBoxLink>
         </CardTitle>
         {/* a second link, so the stamps stay scrollable above the card's own link */}

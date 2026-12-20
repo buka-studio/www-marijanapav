@@ -92,12 +92,12 @@ const PopoverOrHoverCard = ({
   const isHoverableDevice = useMatchMedia('(hover: hover)');
 
   const trigger = (
-    <ExistingStamp className="w-[120px] cursor-pointer transition-colors duration-150 group-data-[state=open]:[--bg:var(--color-stone-400)] group-data-[state=open]:[--fg:var(--color-stone-800)]" />
+    <ExistingStamp className="w-[120px] cursor-pointer transition-colors duration-150 group-data-open:[--bg:var(--color-stone-400)] group-data-open:[--fg:var(--color-stone-800)]" />
   );
 
   if (isHoverableDevice) {
     return (
-      <HoverCard openDelay={0}>
+      <HoverCard delay={0}>
         <HoverCardTrigger className={cn('group', className)}>{trigger}</HoverCardTrigger>
         <HoverCardContent
           side="top"

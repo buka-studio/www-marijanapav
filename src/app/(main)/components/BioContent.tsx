@@ -88,8 +88,12 @@ export function BioLinks({ className }: { className?: string }) {
           ))}
         </div>
       </div>
-      <Button className="mt-2 whitespace-nowrap lg:mt-0" iconRight={<ArrowRightIcon />} asChild>
-        <Link href="/contact">Let&apos;s talk</Link>
+      <Button
+        className="mt-2 whitespace-nowrap lg:mt-0"
+        iconRight={<ArrowRightIcon />}
+        render={<Link href="/contact" />}
+      >
+        Let&apos;s talk
       </Button>
     </div>
   );

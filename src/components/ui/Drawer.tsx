@@ -1,41 +1,78 @@
 'use client';
 
+import {
+  createDrawerController,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerTitle as DrawerHeading,
+  Drawer as DrawerRoot,
+  DrawerContent as DrawerSheet,
+  DrawerDescription as DrawerText,
+  DrawerTrigger,
+} from '@ui-sdk/react/drawer';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import * as React from 'react';
-import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '~/src/util';
 
-function Drawer({ nested = false, ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return nested ? (
-    <DrawerPrimitive.NestedRoot data-slot="drawer" {...props} />
-  ) : (
-    <DrawerPrimitive.Root data-slot="drawer" {...props} />
+type Styled<Part extends React.ElementType> = Omit<React.ComponentProps<Part>, 'className'> & {
+  className?: string;
+};
+
+type DrawerController = ReturnType<typeof createDrawerController>;
+
+const PHYSICS = { response: 0.3, minFlingVelocity: 0.4, rubberBand: 0 };
+const CLOSES_BELOW_PROGRESS = 0.75;
+
+const DrawerControllerContext = React.createContext<DrawerController | null>(null);
+
+function Drawer({
+  driver = 'pointer',
+  physics = PHYSICS,
+  controller,
+  ...props
+}: React.ComponentProps<typeof DrawerRoot>) {
+  const [ownController] = React.useState(createDrawerController);
+  const activeController = controller ?? ownController;
+
+  return (
+    <DrawerControllerContext value={activeController}>
+      <DrawerRoot driver={driver} physics={physics} controller={activeController} {...props} />
+    </DrawerControllerContext>
   );
 }
 
-function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
-  return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
+function useCloseWhenReleasedFarEnough() {
+  const controller = React.use(DrawerControllerContext);
+
+  return React.useCallback(
+    (sheet: HTMLDivElement | null) => {
+      if (!sheet || !controller) {
+        return;
+      }
+
+      const releases = new MutationObserver(() => {
+        if (sheet.hasAttribute('data-dragging')) {
+          return;
+        }
+
+        const progress = Number(getComputedStyle(sheet).getPropertyValue('--drawer-progress'));
+        if (progress < CLOSES_BELOW_PROGRESS) {
+          controller.close({ reason: 'swipe' });
+        }
+      });
+      releases.observe(sheet, { attributes: true, attributeFilter: ['data-dragging'] });
+
+      return () => releases.disconnect();
+    },
+    [controller],
+  );
 }
 
-function DrawerPortal({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />;
-}
-
-function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
-  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
-}
-
-function DrawerOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Overlay>) {
+function DrawerOverlay({ className, ...props }: Styled<typeof DrawerBackdrop>) {
   return (
-    <DrawerPrimitive.Overlay
-      data-slot="drawer-overlay"
-      className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50 backdrop-blur-lg',
-        className,
-      )}
+    <DrawerBackdrop
+      className={cn('fixed inset-0 bg-black/50 backdrop-blur-lg', className)}
       {...props}
     />
   );
@@ -47,33 +84,37 @@ function DrawerContent({
   handle = true,
   overlay = true,
   overlayClassName = '',
+  initialFocus = 'none',
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Content> & {
+}: Omit<Styled<typeof DrawerSheet>, 'children'> & {
+  children?: React.ReactNode;
   handle?: boolean;
   overlay?: boolean;
   overlayClassName?: string;
 }) {
+  const closeWhenReleasedFarEnough = useCloseWhenReleasedFarEnough();
+
   return (
-    <DrawerPortal data-slot="drawer-portal">
+    <>
       {overlay && <DrawerOverlay className={overlayClassName} />}
-      <DrawerPrimitive.Content
-        data-slot="drawer-content"
+      <DrawerSheet
+        initialFocus={initialFocus}
         className={cn(
-          'group/drawer-content bg-background fixed z-50 flex h-auto flex-col',
-          'data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b',
-          'data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-lg data-[vaul-drawer-direction=bottom]:border-t',
-          'data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm',
-          'data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm',
+          'group/drawer-content bg-background flex h-auto touch-none flex-col',
+          'data-[side=top]:max-h-[80vh] data-[side=top]:w-full data-[side=top]:rounded-b-lg data-[side=top]:border-b',
+          'data-[side=bottom]:max-h-[80vh] data-[side=bottom]:w-full data-[side=bottom]:rounded-t-lg data-[side=bottom]:border-t',
+          'data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm',
+          'data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm',
           className,
         )}
-        {...props}
+        {...mergeProps(props, { ref: closeWhenReleasedFarEnough })}
       >
         {handle && (
-          <div className="bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+          <div className="bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[side=bottom]/drawer-content:block" />
         )}
         {children}
-      </DrawerPrimitive.Content>
-    </DrawerPortal>
+      </DrawerSheet>
+    </>
   );
 }
 
@@ -82,7 +123,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="drawer-header"
       className={cn(
-        'flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left',
+        'flex flex-col gap-0.5 p-4 group-data-[side=bottom]/drawer-content:text-center group-data-[side=top]/drawer-content:text-center md:gap-1.5 md:text-left',
         className,
       )}
       {...props}
@@ -100,27 +141,12 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Title>) {
-  return (
-    <DrawerPrimitive.Title
-      data-slot="drawer-title"
-      className={cn('text-foreground font-semibold', className)}
-      {...props}
-    />
-  );
+function DrawerTitle({ className, ...props }: Styled<typeof DrawerHeading>) {
+  return <DrawerHeading className={cn('text-foreground font-semibold', className)} {...props} />;
 }
 
-function DrawerDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Description>) {
-  return (
-    <DrawerPrimitive.Description
-      data-slot="drawer-description"
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
-  );
+function DrawerDescription({ className, ...props }: Styled<typeof DrawerText>) {
+  return <DrawerText className={cn('text-muted-foreground text-sm', className)} {...props} />;
 }
 
 export {
@@ -131,7 +157,6 @@ export {
   DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
-  DrawerPortal,
   DrawerTitle,
   DrawerTrigger,
 };
