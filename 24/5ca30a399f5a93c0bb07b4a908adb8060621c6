@@ -1,0 +1,9 @@
+src/app/stamps/components/Stamps/StampMotionController.ts
+  ai_agent 112-117,640-644
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "245ca30a399f5a93c0bb07b4a908adb8060621c6",
+  "prompts": {}
+}
