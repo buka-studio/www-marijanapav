@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-WKMqAuQyLicbU+6tPBNHfP5D9OhgkwC0wdvTZ59fGEg=
+
 importers:
 
   .:
@@ -9368,6 +9370,7 @@ snapshots:
       picocolors: 1.1.1
       proper-lockfile: 4.1.2
       signal-exit: 4.1.0
+      undici: 7.28.0
       unenv: 2.0.0-rc.21
       wrangler: 4.173.1(@types/node@26.6.12)(encoding@0.1.14)
       ws: 8.23.1

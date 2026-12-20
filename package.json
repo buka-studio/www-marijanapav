@@ -87,6 +87,13 @@
     "wrangler": "4.173.1"
   },
   "pnpm": {
+    "packageExtensions": {
+      "alchemy": {
+        "dependencies": {
+          "undici": "^7.28.0"
+        }
+      }
+    },
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp",
