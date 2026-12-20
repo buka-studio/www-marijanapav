@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+  ai_agent 7-8,9373
+package.json
+  ai_agent 90-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "13fab6aa3a810a128022fa9df105c291f59c890a",
+  "prompts": {}
+}
