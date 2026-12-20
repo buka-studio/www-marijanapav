@@ -5,15 +5,16 @@ import {
   HoverCardContent as HoverCardPopup,
   HoverCardTrigger,
 } from '@ui-sdk/react/hover-card';
-import * as React from 'react';
 
 import { cn } from '~/src/util';
+
+import type { Styled } from './Styled';
 
 function HoverCardContent({
   className,
   collisionPadding = 0,
   ...props
-}: Omit<React.ComponentProps<typeof HoverCardPopup>, 'className'> & { className?: string }) {
+}: Styled<typeof HoverCardPopup>) {
   return (
     <HoverCardPopup
       collisionPadding={collisionPadding}

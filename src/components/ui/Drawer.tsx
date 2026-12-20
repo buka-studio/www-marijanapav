@@ -15,9 +15,7 @@ import * as React from 'react';
 
 import { cn } from '~/src/util';
 
-type Styled<Part extends React.ElementType> = Omit<React.ComponentProps<Part>, 'className'> & {
-  className?: string;
-};
+import type { Styled } from './Styled';
 
 type DrawerController = ReturnType<typeof createDrawerController>;
 
@@ -78,43 +76,22 @@ function DrawerOverlay({ className, ...props }: Styled<typeof DrawerBackdrop>) {
   );
 }
 
-function DrawerContent({
-  className,
-  children,
-  handle = true,
-  overlay = true,
-  overlayClassName = '',
-  initialFocus = 'none',
-  ...props
-}: Omit<Styled<typeof DrawerSheet>, 'children'> & {
-  children?: React.ReactNode;
-  handle?: boolean;
-  overlay?: boolean;
-  overlayClassName?: string;
-}) {
+function DrawerContent({ className, initialFocus = 'none', ...props }: Styled<typeof DrawerSheet>) {
   const closeWhenReleasedFarEnough = useCloseWhenReleasedFarEnough();
 
   return (
-    <>
-      {overlay && <DrawerOverlay className={overlayClassName} />}
-      <DrawerSheet
-        initialFocus={initialFocus}
-        className={cn(
-          'group/drawer-content bg-background flex h-auto touch-none flex-col',
-          'data-[side=top]:max-h-[80vh] data-[side=top]:w-full data-[side=top]:rounded-b-lg data-[side=top]:border-b',
-          'data-[side=bottom]:max-h-[80vh] data-[side=bottom]:w-full data-[side=bottom]:rounded-t-lg data-[side=bottom]:border-t',
-          'data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm',
-          'data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm',
-          className,
-        )}
-        {...mergeProps(props, { ref: closeWhenReleasedFarEnough })}
-      >
-        {handle && (
-          <div className="bg-muted mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[side=bottom]/drawer-content:block" />
-        )}
-        {children}
-      </DrawerSheet>
-    </>
+    <DrawerSheet
+      initialFocus={initialFocus}
+      className={cn(
+        'group/drawer-content bg-background flex h-auto touch-none flex-col',
+        'data-[side=top]:max-h-[80vh] data-[side=top]:w-full data-[side=top]:rounded-b-lg data-[side=top]:border-b',
+        'data-[side=bottom]:max-h-[80vh] data-[side=bottom]:w-full data-[side=bottom]:rounded-t-lg data-[side=bottom]:border-t',
+        'data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:sm:max-w-sm',
+        'data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:sm:max-w-sm',
+        className,
+      )}
+      {...mergeProps(props, { ref: closeWhenReleasedFarEnough })}
+    />
   );
 }
 

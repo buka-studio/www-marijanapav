@@ -9,6 +9,8 @@ import * as React from 'react';
 
 import { cn } from '~/src/util';
 
+import type { Styled } from './Styled';
+
 function Tooltip({ delay = 0, ...props }: React.ComponentProps<typeof TooltipRoot>) {
   return <TooltipRoot delay={delay} {...props} />;
 }
@@ -18,7 +20,7 @@ function TooltipContent({
   sideOffset = 0,
   collisionPadding = 0,
   ...props
-}: Omit<React.ComponentProps<typeof TooltipPopup>, 'className'> & { className?: string }) {
+}: Styled<typeof TooltipPopup>) {
   return (
     <TooltipPopup
       sideOffset={sideOffset}

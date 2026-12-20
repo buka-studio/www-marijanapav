@@ -21,8 +21,8 @@ function Button({
   iconLeft,
   iconRight,
   children,
-  className = '',
-  buttonClassName = '',
+  className,
+  buttonClassName,
   size = 'default',
   variant = 'primary',
   ...rest

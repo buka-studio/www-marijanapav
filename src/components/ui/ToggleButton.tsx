@@ -2,9 +2,10 @@
 
 import { Toggle as TogglePrimitive } from '@ui-sdk/react/toggle';
 import { cva, type VariantProps } from 'class-variance-authority';
-import * as React from 'react';
 
 import { cn } from '~/src/util';
+
+import type { Styled } from './Styled';
 
 const toggleVariants = cva(
   "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium hover:bg-muted hover:text-muted-foreground disabled:pointer-events-none disabled:opacity-50 data-pressed:bg-accent data-pressed:text-accent-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] outline-none transition-[color,box-shadow] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap",
@@ -33,9 +34,7 @@ function Toggle({
   variant,
   size,
   ...props
-}: Omit<React.ComponentProps<typeof TogglePrimitive>, 'className'> & {
-  className?: string;
-} & VariantProps<typeof toggleVariants>) {
+}: Styled<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>) {
   return (
     <TogglePrimitive className={cn(toggleVariants({ variant, size, className }))} {...props} />
   );

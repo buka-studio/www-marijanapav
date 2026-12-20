@@ -13,9 +13,7 @@ import * as React from 'react';
 
 import { cn } from '~/src/util';
 
-type Styled<Part extends React.ElementType> = Omit<React.ComponentProps<Part>, 'className'> & {
-  className?: string;
-};
+import type { Styled } from './Styled';
 
 function Tree({ className, ...props }: Styled<typeof TreeRoot>) {
   return <TreeRoot className={cn('flex flex-col gap-1 text-sm', className)} {...props} />;

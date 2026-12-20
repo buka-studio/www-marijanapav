@@ -62,10 +62,6 @@ export default function FeedbackDialog({ containerRef, trigger }: Props) {
     [resetSubmit],
   );
 
-  const handleOpenChangeComplete = useCallback((open: boolean) => {
-    setIsPresent(open);
-  }, []);
-
   const handleSubmit = useCallback(
     async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -104,7 +100,7 @@ export default function FeedbackDialog({ containerRef, trigger }: Props) {
     <GenieDialog
       open={isOpen}
       onOpenChange={handleOpenChange}
-      onOpenChangeComplete={handleOpenChangeComplete}
+      onOpenChangeComplete={setIsPresent}
       side={isMobile ? 'top' : 'bottom'}
     >
       <GenieDialogTrigger render={trigger} />

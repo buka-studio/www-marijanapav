@@ -34,8 +34,8 @@ export class Presence {
   static readonly initial = GONE;
 
   busy = false;
-  options: PresenceOptions = { side: 'bottom', duration: 625, still: false };
 
+  private options: PresenceOptions = { side: 'bottom', duration: 625, still: false };
   private state = GONE;
   private wanted = false;
   private subject: HTMLElement | null = null;
@@ -45,6 +45,10 @@ export class Presence {
     private readonly genie: Genie,
     private readonly onChange: (state: PresenceState) => void,
   ) {}
+
+  tune(options: PresenceOptions) {
+    this.options = options;
+  }
 
   want(open: boolean) {
     this.wanted = open;

@@ -11,7 +11,7 @@ interface LinkBoxLinkProps extends ComponentProps<'a'> {
   render?: RenderProp;
 }
 
-function LinkBox({ render, className = '', ...props }: Props) {
+function LinkBox({ render, className, ...props }: Props) {
   return renderElement(
     'div',
     {
@@ -25,7 +25,7 @@ function LinkBox({ render, className = '', ...props }: Props) {
   );
 }
 
-export function LinkBoxLink({ render, className = '', ...props }: LinkBoxLinkProps) {
+export function LinkBoxLink({ render, className, ...props }: LinkBoxLinkProps) {
   return renderElement(
     'a',
     {

@@ -12,10 +12,7 @@ import {
 import * as React from 'react';
 
 import { cn } from '../../util';
-
-type Styled<Part extends React.ElementType> = Omit<React.ComponentProps<Part>, 'className'> & {
-  className?: string;
-};
+import type { Styled } from './Styled';
 
 function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
   return (
@@ -31,16 +28,13 @@ function DialogOverlay({ className, ...props }: Styled<typeof DialogBackdrop>) {
 
 function DialogContent({ className, ...props }: Styled<typeof DialogPopup>) {
   return (
-    <>
-      <DialogOverlay />
-      <DialogPopup
-        className={cn(
-          'border-theme-3 bg-main-background data-open:animate-in data-ending-style:animate-out data-ending-style:fade-out-0 data-open:fade-in-0 data-ending-style:zoom-out-95 data-open:zoom-in-95 fixed top-[50%] left-[50%] m-0 grid w-full max-w-(--breakpoint-lg) translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-3 shadow-lg duration-200',
-          className,
-        )}
-        {...props}
-      />
-    </>
+    <DialogPopup
+      className={cn(
+        'border-theme-3 bg-main-background data-open:animate-in data-ending-style:animate-out data-ending-style:fade-out-0 data-open:fade-in-0 data-ending-style:zoom-out-95 data-open:zoom-in-95 fixed top-[50%] left-[50%] m-0 grid w-full max-w-(--breakpoint-lg) translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-3 shadow-lg duration-200',
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

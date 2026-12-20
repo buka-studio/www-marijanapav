@@ -18,6 +18,7 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
+  DrawerOverlay,
   DrawerTitle,
   DrawerTrigger,
 } from '~/src/components/ui/Drawer';
@@ -201,11 +202,10 @@ function StampCard({
                     }
                   />
 
+                  <DrawerOverlay className="opacity-0!" />
                   <DrawerContent
                     container={document.body}
                     className="max-w-[100vw] rounded-none! border-none! bg-stone-100 shadow-[0_-2px_10px_0_rgba(0,0,0,0.05),0_-1px_6px_0_rgba(0,0,0,0.05)]"
-                    handle={false}
-                    overlayClassName="opacity-0!"
                   >
                     <div className="font-libertinus flex-1 overflow-y-auto pb-10">
                       <DrawerHeader className="sr-only">

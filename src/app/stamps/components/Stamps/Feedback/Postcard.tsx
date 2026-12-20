@@ -63,7 +63,7 @@ export default function Postcard({ vertical, status, onSubmit }: Props) {
       side={side}
       onSideChange={setSide}
     >
-      <FlipCardFront className="group" key="front">
+      <FlipCardFront className="group">
         <GenieDialogSubject
           active={side === 'front'}
           className="h-full w-full rounded-[2px] border border-stone-200 bg-stone-50 p-2 shadow-sm"
@@ -86,7 +86,7 @@ export default function Postcard({ vertical, status, onSubmit }: Props) {
           }
         />
       </FlipCardFront>
-      <FlipCardBack className="group" key="back">
+      <FlipCardBack className="group">
         <GenieDialogSubject
           active={side === 'back'}
           render={

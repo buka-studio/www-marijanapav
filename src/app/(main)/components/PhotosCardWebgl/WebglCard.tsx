@@ -20,10 +20,10 @@ import {
   INITIAL_DOTS,
   layoutDots,
 } from './dots';
-import { easeOutCubic, SNAP_DURATION_S } from './LenisSync';
 import { defaultPhotoDistortParams, type PhotoDistortParams } from './params';
 import PhotoPlaceholder from './PhotoPlaceholder';
 import PhotosStage from './PhotosStage';
+import { easeOutCubic, SNAP_DURATION_S } from './RollGesture';
 import { nearestPhotoScroll, PHOTO_COUNT, PHOTO_GAP_PX, wrapPhoto } from './strip';
 import usePanelOverlay from './usePanelOverlay';
 
@@ -49,15 +49,12 @@ export default function PhotosCardWebgl({
   const dotBaseRefs = useRef<(SVGRectElement | null)[]>([]);
   const dotFillRefs = useRef<(SVGRectElement | null)[]>([]);
   const dotLayoutRef = useRef(INITIAL_DOTS);
-  const reduceMotionRef = useRef(false);
-  const strideRef = useRef(0);
   const reduceMotion = useMatchMedia('(prefers-reduced-motion: reduce)');
-  reduceMotionRef.current = reduceMotion;
   const overlay = usePanelOverlay();
 
   const width = Math.round(dimensions.width);
   const height = Math.round(dimensions.height);
-  strideRef.current = width + PHOTO_GAP_PX;
+  const stride = width + PHOTO_GAP_PX;
   const canRender = width > 0 && height > 0;
 
   useEffect(() => {
@@ -136,52 +133,39 @@ export default function PhotosCardWebgl({
     setPhotoDrawn(true);
   }, []);
 
-  const scrollToPhoto = useCallback(
-    (index: number) => {
-      const lenis = lenisRef.current;
-      const nextStride = strideRef.current;
-      if (!lenis || nextStride <= 1) {
-        return;
-      }
+  const scrollToPhoto = (index: number) => {
+    const lenis = lenisRef.current;
+    if (!lenis || stride <= 1) {
+      return;
+    }
 
-      handlePhotoChange(index);
-      const prefersReduced = reduceMotionRef.current;
-      lenis.scrollTo(nearestPhotoScroll(lenis.animatedScroll, index, nextStride), {
-        programmatic: false,
-        immediate: prefersReduced,
-        duration: prefersReduced ? 0 : SNAP_DURATION_S,
-        easing: easeOutCubic,
-      });
-    },
-    [handlePhotoChange],
-  );
+    handlePhotoChange(index);
+    lenis.scrollTo(nearestPhotoScroll(lenis.animatedScroll, index, stride), {
+      programmatic: false,
+      immediate: reduceMotion,
+      duration: reduceMotion ? 0 : SNAP_DURATION_S,
+      easing: easeOutCubic,
+    });
+  };
 
-  const handleKeyNavigate = useCallback(
-    (delta: number) => {
-      scrollToPhoto(wrapPhoto(photoRef.current + delta));
-    },
-    [scrollToPhoto],
-  );
+  const stepPhoto = (delta: number) => scrollToPhoto(wrapPhoto(photoRef.current + delta));
 
-  const handleIndicatorPointerDown = useCallback(
-    (event: React.PointerEvent<SVGSVGElement>) => {
-      if (event.button !== 0) {
-        return;
-      }
+  const handleIndicatorPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
 
-      const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
-      const index = dotLayoutRef.current.findIndex(
-        (dot) => x >= dot.x - DOT_GAP_PX / 2 && x <= dot.x + dot.width + DOT_GAP_PX / 2,
-      );
-      if (index === -1) {
-        return;
-      }
+    const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    const index = dotLayoutRef.current.findIndex(
+      (dot) => x >= dot.x - DOT_GAP_PX / 2 && x <= dot.x + dot.width + DOT_GAP_PX / 2,
+    );
+    if (index === -1) {
+      return;
+    }
 
-      event.preventDefault();
-      scrollToPhoto(index);
-    },
-    [scrollToPhoto],
-  );
+    event.preventDefault();
+    scrollToPhoto(index);
+  };
 
   return (
     <Card className="flex flex-col gap-5">
@@ -256,11 +240,11 @@ export default function PhotosCardWebgl({
         onKeyDown={(event) => {
           if (event.key === 'ArrowRight') {
             event.preventDefault();
-            handleKeyNavigate(1);
+            stepPhoto(1);
           }
           if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            handleKeyNavigate(-1);
+            stepPhoto(-1);
           }
         }}
         className="group focus-visible:ring-theme-1 relative aspect-square w-full focus-visible:ring-2 focus-visible:outline-none"

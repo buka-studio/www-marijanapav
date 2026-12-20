@@ -1,15 +1,16 @@
 'use client';
 
 import { Popover, PopoverContent as PopoverPopup, PopoverTrigger } from '@ui-sdk/react/popover';
-import * as React from 'react';
 
 import { cn } from '~/src/util';
+
+import type { Styled } from './Styled';
 
 function PopoverContent({
   className,
   collisionPadding = 0,
   ...props
-}: Omit<React.ComponentProps<typeof PopoverPopup>, 'className'> & { className?: string }) {
+}: Styled<typeof PopoverPopup>) {
   return (
     <PopoverPopup
       collisionPadding={collisionPadding}

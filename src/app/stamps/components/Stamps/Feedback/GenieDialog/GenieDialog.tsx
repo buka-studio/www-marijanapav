@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import type { Styled } from '~/src/components/ui/Styled';
 import { cn } from '~/src/util';
 
 import { Genie } from './Genie';
@@ -21,10 +22,6 @@ import { Presence } from './Presence';
 import type { WarpSide } from './Warp';
 
 const LOOK = { range: { left: 47.5, right: 52.5 }, motionBlur: 1, easing: 1 };
-
-type Styled<Part extends React.ElementType> = Omit<ComponentProps<Part>, 'className'> & {
-  className?: string;
-};
 
 interface GenieDialogContextValue {
   genie: Genie;
@@ -34,10 +31,10 @@ interface GenieDialogContextValue {
 
 const GenieDialogContext = createContext<GenieDialogContextValue | null>(null);
 
-function useGenieDialog(component: string) {
+function useGenieDialog() {
   const context = useContext(GenieDialogContext);
   if (!context) {
-    throw new Error(`${component} must be used within <GenieDialog>`);
+    throw new Error('GenieDialog parts must be rendered inside <GenieDialog>');
   }
   return context;
 }
@@ -62,7 +59,7 @@ export function GenieDialog({
   const wanted = open ?? uncontrolledOpen;
 
   useLayoutEffect(() => {
-    presence.options = { side, duration, still, onSettle: onOpenChangeComplete };
+    presence.tune({ side, duration, still, onSettle: onOpenChangeComplete });
   });
 
   useLayoutEffect(() => {
@@ -95,29 +92,13 @@ export function GenieDialog({
   );
 }
 
-export function GenieDialogTrigger({
-  onPointerEnter,
-  onPointerDown,
-  onFocus,
-  ...props
-}: ComponentProps<typeof DialogTrigger>) {
-  const { genie } = useGenieDialog('GenieDialogTrigger');
+export function GenieDialogTrigger(props: ComponentProps<typeof DialogTrigger>) {
+  const { genie } = useGenieDialog();
+  const warm = () => genie.warm();
 
   return (
     <DialogTrigger
-      onPointerEnter={(event) => {
-        genie.warm();
-        onPointerEnter?.(event);
-      }}
-      onPointerDown={(event) => {
-        genie.warm();
-        onPointerDown?.(event);
-      }}
-      onFocus={(event) => {
-        genie.warm();
-        onFocus?.(event);
-      }}
-      {...props}
+      {...mergeProps({ onPointerEnter: warm, onPointerDown: warm, onFocus: warm }, props)}
     />
   );
 }
@@ -132,12 +113,8 @@ export function GenieDialogPortal({
   return container ? createPortal(children, container) : null;
 }
 
-export function GenieDialogOverlay(props: ComponentProps<typeof DialogBackdrop>) {
-  return <DialogBackdrop {...props} />;
-}
-
 export function GenieDialogStage({ className, ...props }: ComponentProps<'div'>) {
-  const { genie } = useGenieDialog('GenieDialogStage');
+  const { genie } = useGenieDialog();
   const stageRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -160,7 +137,7 @@ export function GenieDialogContent({
   className,
   ...props
 }: Omit<Styled<typeof DialogContent>, 'inline' | 'container'>) {
-  const { presence, revealed } = useGenieDialog('GenieDialogContent');
+  const { presence, revealed } = useGenieDialog();
 
   return (
     <DialogContent
@@ -180,7 +157,7 @@ export function GenieDialogSubject({
   render,
   ...props
 }: ComponentProps<'div'> & { active?: boolean; render?: RenderProp }) {
-  const { presence } = useGenieDialog('GenieDialogSubject');
+  const { presence } = useGenieDialog();
   const subjectRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -191,3 +168,5 @@ export function GenieDialogSubject({
 
   return renderElement('div', mergeProps(props, { ref: subjectRef }), render);
 }
+
+export { DialogBackdrop as GenieDialogOverlay };

@@ -1,6 +1,7 @@
 'use client';
 
 import type Lenis from 'lenis';
+import type { VirtualScrollData } from 'lenis';
 import { ReactLenis } from 'lenis/react';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useErrorBoundary } from 'react-error-boundary';
@@ -10,6 +11,31 @@ import type { PhotoDistortParams } from './params';
 import { Roll } from './Roll';
 import type { Rgba } from './RollPainter';
 import { PHOTO_COUNT, PHOTO_GAP_PX } from './strip';
+
+function discardLiftVelocity(data: VirtualScrollData) {
+  data.deltaX = 0;
+  data.deltaY = 0;
+}
+
+function scrollsRoll(data: VirtualScrollData) {
+  const { type } = data.event;
+  if (!type.includes('touch')) {
+    return true;
+  }
+
+  if (type === 'touchend' || type === 'touchcancel') {
+    discardLiftVelocity(data);
+    return true;
+  }
+
+  const scrollsPage = Math.abs(data.deltaX) < Math.abs(data.deltaY);
+  if (scrollsPage) {
+    return false;
+  }
+
+  data.deltaY = 0;
+  return true;
+}
 
 const LENIS_OPTIONS = {
   orientation: 'horizontal' as const,
@@ -23,26 +49,7 @@ const LENIS_OPTIONS = {
   autoResize: false,
   autoRaf: false,
   respectReducedMotion: false,
-  virtualScroll: (data: { deltaX: number; deltaY: number; event: Event }) => {
-    if (!data.event.type.includes('touch')) {
-      return true;
-    }
-
-    // Don't dump leftover velocity as an instant jump on lift — that skips photos.
-    if (data.event.type === 'touchend' || data.event.type === 'touchcancel') {
-      data.deltaX = 0;
-      data.deltaY = 0;
-      return true;
-    }
-
-    // Vertical-dominant thumb motion should scroll the page, not the roll.
-    if (Math.abs(data.deltaX) < Math.abs(data.deltaY)) {
-      return false;
-    }
-
-    data.deltaY = 0;
-    return true;
-  },
+  virtualScroll: scrollsRoll,
 };
 
 export default memo(function PhotosStage({

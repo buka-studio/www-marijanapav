@@ -101,6 +101,7 @@ export function createLens(isMobile: boolean) {
 }
 
 const directionKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift'];
+const RESIZE_SETTLE_MS = 120;
 const loupeScaleClickIncrement = 0.012;
 const loupeScaleClickMinIntervalMs = 20;
 
@@ -300,8 +301,7 @@ export default function Loupe({
         void run(id, nextWidth, nextHeight);
         return;
       }
-      // Avoid building full-board textures for every intermediate resize size.
-      timer = window.setTimeout(() => void run(id, nextWidth, nextHeight), 120);
+      timer = window.setTimeout(() => void run(id, nextWidth, nextHeight), RESIZE_SETTLE_MS);
     };
 
     const observer = new ResizeObserver(measure);

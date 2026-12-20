@@ -1,6 +1,7 @@
 'use client';
 
 import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog';
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive';
 import { StaticImageData } from 'next/image';
 import React, { ComponentProps, useCallback, useContext, useState } from 'react';
 
@@ -12,35 +13,18 @@ const GalleryContext = React.createContext((index: number) => {});
 
 export function GalleryTrigger({
   at,
+  render,
   className,
-  children,
   ...props
-}: {
-  at: number;
-  className?: string;
-  children?: React.ReactNode;
-  props?: ComponentProps<'button'>;
-}) {
+}: ComponentProps<'button'> & { at: number; render?: RenderProp }) {
   const open = useContext(GalleryContext);
 
-  // display: contents currently doesn't receive focus focus https://github.com/whatwg/html/pull/9425 , let's tack on tabIndex to children as a workaround
-  const additionalProps = { tabIndex: 0 };
-
-  return (
-    <button
-      className={cn('contents *:hover:brightness-75', className)}
-      onClick={() => {
-        open(at);
-      }}
-      {...props}
-    >
-      {React.Children.map(children, (child) => {
-        if (React.isValidElement(child)) {
-          return React.cloneElement(child, additionalProps);
-        }
-        return child;
-      })}
-    </button>
+  return renderElement(
+    'button',
+    mergeProps({ onClick: () => open(at) }, props, {
+      className: cn('hover:brightness-75', className),
+    }),
+    render,
   );
 }
 
@@ -60,7 +44,7 @@ export default function GalleryContextProvider({
   }, []);
 
   return (
-    <GalleryContext.Provider value={toggle}>
+    <GalleryContext value={toggle}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogBackdrop className="gallery-overlay in[.theme-dark]:bg-opacity-80 in-[.theme-light]:bg-opacity-80 fixed inset-0 bg-neutral-900 backdrop-blur in-[.theme-dark]:bg-neutral-950 in-[.theme-light]:bg-white" />
@@ -68,6 +52,6 @@ export default function GalleryContextProvider({
           {/* <Slider sources={sources} index={index} setIndex={setIndex} /> */}
         </DialogContent>
       </Dialog>
-    </GalleryContext.Provider>
+    </GalleryContext>
   );
 }
