@@ -1,0 +1,161 @@
+src/lib/gl/shaders/srgb.frag
+  s_8a59d751165f42::t_be231eaf2d1010 1-7
+src/app/(main)/work/components/ProjectHoverPreview/HoverPreview.frag
+  s_8a59d751165f42::t_2dccc9dba32e28 1-2,5-9,11,36,80
+src/types/html-in-canvas.d.ts
+  s_8a59d751165f42::t_61bf86e9a53477 4,8-10,13-14,17-23,26-27,30,39-41,44-47,51-52
+src/app/(main)/components/PhotosCardWebgl/PhotoDistort.vert
+  s_8a59d751165f42::t_f450b6560f9234 1,3-8,12-13,15,17-19,22,24-25
+src/app/(main)/work/components/ProjectHoverPreview/Preview.ts
+  s_8a59d751165f42::t_2dccc9dba32e28 1-91
+src/app/stamps/components/Stamps/Feedback/FeedbackDialog.tsx
+  s_8a59d751165f42::t_6bec289c96c30d 163
+  s_8a59d751165f42::t_253e42760a571d 179,244
+src/lib/gl/loadImage.ts
+  s_8a59d751165f42::t_75480abc5bda27 7-11
+  s_8a59d751165f42::t_be231eaf2d1010 1-6,12-25
+src/app/stamps/components/Stamps/Loupe/Lens/Lens.ts
+  s_8a59d751165f42::t_1d8b412d0dcbb2 144-146,148-149,159-161,164
+  s_8a59d751165f42::t_d8f4479d123ae1 1-3,7-8,39,45-48,66,73-74,79-80,94,100-101,107,112,139,150,152,163,165,169,180,187-188,193-195,199-200,237-238,241-242,244,267,269,277-278
+  s_8a59d751165f42::t_8e691d362f7233 141,156-158,162,166-168,170-179,181,185-186,268
+  s_8a59d751165f42::t_bb6cbb65a45df7 87,98,117,184,201,217,219,221-222,236,245
+  s_8a59d751165f42::t_4a6707d138c0ad 196
+  s_8a59d751165f42::t_7e164bfdb3e2b7 4-5,57,81,142-143,147,151,153-155,266
+  s_8a59d751165f42::t_0ab5998092df66 61,71-72,192,202-204
+  s_8a59d751165f42::t_87de3a1f260ebe 205
+  s_8a59d751165f42::t_55b7e0674b7388 6,9-38,40-44,49-56,58-60,62-65,67-70,75-78,82-86,88-93,95-97,99,102-106,108-111,113-116,118-138,140,182-183,189-191,197-198,206-216,218,220,223-235,239-240,243,246-265,270-276,279-281
+src/app/(main)/components/PhotosCardWebgl/RollMotion.ts
+  s_8a59d751165f42::t_ece58e5eea8ab2 1-64
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Warp.frag
+  s_8a59d751165f42::t_dfa1e3840e4770 1,4-5,8-9,45-51,90,94,111
+src/lib/gl/Program.ts
+  s_8a59d751165f42::t_be231eaf2d1010 1-12,14-22,29-33,35,37-39,41-51,53-60,62-66,68-76,78-90,92-93,95-100
+  s_8a59d751165f42::t_f18a1b6e026c11 40
+  s_8a59d751165f42::t_80014d58c4c3f2 13,23-28,34,36,52,61,67,77,91,94
+src/app/(main)/work/components/ProjectHoverPreview/PreviewPainter.ts
+  s_8a59d751165f42::t_2dccc9dba32e28 1-103
+src/app/(main)/components/PhotosCardWebgl/usePanelOverlay.ts
+  s_8a59d751165f42::t_8b4f8791ab3dc3 1-34
+src/lib/gl/Texture.ts
+  s_8a59d751165f42::t_be231eaf2d1010 1-64
+src/util.ts
+  s_8a59d751165f42::t_6bec289c96c30d 40,46-52
+  s_8a59d751165f42::t_47337f3367400e 35-36
+src/app/stamps/components/Stamps/Loupe/LoupeSource.ts
+  s_8a59d751165f42::t_6945ea7e611d81 24,32-33,100,140,145,148-149,154,156,161,165-167,169,171,173,176-179,225-226,231,233,237
+  s_8a59d751165f42::t_99e5932630adbf 84-85
+  s_8a59d751165f42::t_df54b32cfb664f 244,250,260
+src/app/(main)/work/components/ProjectHoverPreview/HoverPreview.vert
+  s_8a59d751165f42::t_2dccc9dba32e28 1-9,12-16
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Warp.ts
+  s_8a59d751165f42::t_216e8fbf01aff1 4,8-35,37-40,42,44,46-53,56-57,66,68-70,87,90-91,96,99-101,104-107,110-112,118-138,140,142-181,184-185,187-205,207,214-218,220-228,230-231,233
+  s_8a59d751165f42::t_2acc08d0ce94de 45,103,113,115-117
+  s_8a59d751165f42::t_bb9ef74a8a3ce4 43,92-95,97-98,109,139,208-210,213
+  s_8a59d751165f42::t_d8f4479d123ae1 1-3,5-7,36,41,54-55,58-65,67,71-86,88-89,102,108,114,141,182-183,186,206,211-212,219,229,232
+src/app/stamps/components/Stamps/Loupe/Lens/Lens.frag
+  s_8a59d751165f42::t_bb6cbb65a45df7 1,5-6,150-152,173
+src/app/(main)/components/PhotosCardWebgl/Roll.ts
+  s_8a59d751165f42::t_55a7a0abc89b43 87,154-161,166-169,171-172,174
+  s_8a59d751165f42::t_7a3f3d19078914 137
+  s_8a59d751165f42::t_f18a1b6e026c11 5,18-22,24-30,61-68,107,116,120,122-123,128,150-151
+  s_8a59d751165f42::t_ece58e5eea8ab2 1-4,6-7,9-17,23,31-60,69-86,88-106,108-115,117-119,121,124-127,129-136,138-149,152-153,162-165,170,173,175-176
+  s_8a59d751165f42::t_4279b90e83839f 8
+src/lib/gl/shaders/plane.vert
+  s_8a59d751165f42::t_be231eaf2d1010 1-7
+src/app/(main)/components/PhotosCardWebgl/PhotosStage.tsx
+  s_8a59d751165f42::t_f18a1b6e026c11 1-11,13-24,26-127
+  s_8a59d751165f42::t_4279b90e83839f 12
+  s_8a59d751165f42::t_19d22657658581 25
+src/app/(main)/work/components/ProjectHoverPreview/WebglGridPreview.tsx
+  s_8a59d751165f42::t_2dccc9dba32e28 4-5,7,9,12-17,20-22,25-26,28-29,31-32,34-36,38-40,43-47
+src/app/stamps/components/Stamps/Stamps.tsx
+  s_8a59d751165f42::t_99e5932630adbf 22-26,35,41,83,113-116,119-120,122,142
+  s_8a59d751165f42::t_276b24bb04cedb 207,770
+  s_8a59d751165f42::t_4e778b4ac062ff 92,96-108,112
+  s_8a59d751165f42::t_df54b32cfb664f 17,109-110
+  s_8a59d751165f42::t_0ab5998092df66 73,76-82
+src/app/(main)/Home.tsx
+  s_8a59d751165f42::t_dab9c57b52425e 53
+src/app/stamps/components/Stamps/Feedback/GenieDialog/GenieDialog.tsx
+  s_8a59d751165f42::t_253e42760a571d 87
+  s_8a59d751165f42::t_6bec289c96c30d 6,8,16,18,20-28,34-36,40,51-57,59-75,82,84-86,100-117,122,125
+src/lib/gl/Surface.ts
+  s_8a59d751165f42::t_be231eaf2d1010 1-65,69-81
+  s_8a59d751165f42::t_75480abc5bda27 66-68
+src/app/(main)/components/PhotosCardWebgl/RollPainter.ts
+  s_8a59d751165f42::t_4279b90e83839f 10
+  s_8a59d751165f42::t_f18a1b6e026c11 51-54,76,95-97
+  s_8a59d751165f42::t_ece58e5eea8ab2 1-9,11-50,55-75,77-94,98-102
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Stills.ts
+  s_8a59d751165f42::t_97d223e83b5f8d 1-26,30-54,57-59,61-63,94-120
+  s_8a59d751165f42::t_bb9ef74a8a3ce4 55
+  s_8a59d751165f42::t_253e42760a571d 56,60,64-93
+  s_8a59d751165f42::t_ac9b8ac05f2264 27-29
+src/app/(main)/components/PhotosCardWebgl/PhotoDistort.frag
+  s_8a59d751165f42::t_f450b6560f9234 1-2,5-9,58-59,62,68,76,80,84,96,99,117-118
+  s_8a59d751165f42::t_ece58e5eea8ab2 11
+src/app/stamps/components/Stamps/Loupe/index.ts
+  s_8a59d751165f42::t_99e5932630adbf 1
+src/lib/gl/AtlasStage.ts
+  s_8a59d751165f42::t_80014d58c4c3f2 1-159
+src/lib/gl/AtlasGrid.ts
+  s_8a59d751165f42::t_be231eaf2d1010 1-37
+src/app/stamps/sounds.ts
+  s_8a59d751165f42::t_99e5932630adbf 84-85,87-88,92,94
+  s_8a59d751165f42::t_0ab5998092df66 5,86,89-91,93
+src/app/(main)/components/PhotosCardWebgl/WebglCard.tsx
+  s_8a59d751165f42::t_31e0ed5f6543db 27,149-150
+  s_8a59d751165f42::t_f18a1b6e026c11 4,14-23,26,28,56,60,128,161,280-281,283
+src/app/stamps/components/Stamps/Loupe/Lens/Lens.vert
+  s_8a59d751165f42::t_bb6cbb65a45df7 1-3,6-9
+src/app/(main)/components/PhotosCardWebgl/LenisSync.tsx
+  s_8a59d751165f42::t_8b4f8791ab3dc3 1-6,8-195,197-332
+  s_8a59d751165f42::t_31e0ed5f6543db 196
+  s_8a59d751165f42::t_4279b90e83839f 7
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Warp.vert
+  s_8a59d751165f42::t_dfa1e3840e4770 1-3,6-8
+src/lib/Frames.ts
+  s_8a59d751165f42::t_be231eaf2d1010 1-33
+src/app/(main)/components/PhotosCardWebgl/dots.ts
+  s_8a59d751165f42::t_4279b90e83839f 1
+  s_8a59d751165f42::t_8b4f8791ab3dc3 2-36
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Copy.ts
+  s_8a59d751165f42::t_97d223e83b5f8d 1-10,13-55,57-118
+  s_8a59d751165f42::t_202ca78c046104 11-12,56
+src/app/(main)/components/PhotosCardWebgl/strip.ts
+  s_8a59d751165f42::t_4279b90e83839f 1-8
+  s_8a59d751165f42::t_31e0ed5f6543db 9-22
+src/app/stamps/components/Stamps/Feedback/GenieDialog/Genie.ts
+  s_8a59d751165f42::t_bb9ef74a8a3ce4 112-116,136
+  s_8a59d751165f42::t_253e42760a571d 57,65,69,144-145
+  s_8a59d751165f42::t_818fb2bfc7aa80 73-74,77-78,156-170
+  s_8a59d751165f42::t_97d223e83b5f8d 1-56,58-64,66-68,70-72,75-76,79-100,102-111,117-135,137-143,146,148-155,171-176
+  s_8a59d751165f42::t_202ca78c046104 101
+  s_8a59d751165f42::t_6bec289c96c30d 147
+src/app/stamps/components/Stamps/Loupe/Loupe.tsx
+  s_8a59d751165f42::t_0ab5998092df66 91-96,192
+  s_8a59d751165f42::t_0c6258fa9957f4 176,187,201,208-215,217,277,281,323,520
+  s_8a59d751165f42::t_99e5932630adbf 82-90,97-100
+  s_8a59d751165f42::t_8e691d362f7233 284,299-302,304-308
+  s_8a59d751165f42::t_4a6707d138c0ad 216
+src/app/stamps/components/Stamps/StampCard.tsx
+  s_8a59d751165f42::t_674d52620ec9e3 56,75,223-224
+package.json
+  s_8a59d751165f42::t_6bec289c96c30d 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "ddac12a9dc0b0eafecafb69b635a374e633f3aa8",
+  "prompts": {},
+  "sessions": {
+    "s_8a59d751165f42": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f949377-5290-4b69-819b-1d7df851c0d8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
