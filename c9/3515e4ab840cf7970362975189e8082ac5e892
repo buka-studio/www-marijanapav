@@ -1,0 +1,9 @@
+AGENTS.md
+  ai_agent 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "c93515e4ab840cf7970362975189e8082ac5e892",
+  "prompts": {}
+}
