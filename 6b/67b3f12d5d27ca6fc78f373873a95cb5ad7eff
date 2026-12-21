@@ -1,0 +1,25 @@
+src/app/(main)/components/PhotosCardWebgl/RollGesture.ts
+  s_8a59d751165f42::t_413724486eb091 221,230
+src/app/(main)/components/PhotosCardWebgl/PhotosStage.tsx
+  s_8a59d751165f42::t_976cb552502253 12,55-58,97-98
+  s_8a59d751165f42::t_413724486eb091 17
+src/app/(main)/components/PhotosCardWebgl/RollSwipe.ts
+  s_8a59d751165f42::t_413724486eb091 27,56-65
+  s_8a59d751165f42::t_976cb552502253 1-26,28-55,66-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "6b67b3f12d5d27ca6fc78f373873a95cb5ad7eff",
+  "prompts": {},
+  "sessions": {
+    "s_8a59d751165f42": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f949377-5290-4b69-819b-1d7df851c0d8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
