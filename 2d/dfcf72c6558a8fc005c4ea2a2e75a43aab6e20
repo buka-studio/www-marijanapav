@@ -1,0 +1,35 @@
+src/app/stamps/components/Description.tsx
+  s_8a59d751165f42::t_5add9495cdaac0 99
+src/app/stamps/store.ts
+  s_8a59d751165f42::t_5add9495cdaac0 3-4,14,22-28,31,48-85
+src/util.ts
+  s_8a59d751165f42::t_5add9495cdaac0 55-58
+src/app/stamps/components/Stamps/Stamps.tsx
+  s_8a59d751165f42::t_5add9495cdaac0 204,220,705,712,788,797,829
+src/app/stamps/components/Stamps/StampCard.tsx
+  s_8a59d751165f42::t_a9aa4629136221 243,247
+  s_8a59d751165f42::t_5add9495cdaac0 81-83
+  s_8a59d751165f42::t_cbf65b4a0f8ca2 244-246
+src/app/stamps/components/MetadataTable/MetadataTable.tsx
+  s_8a59d751165f42::t_5add9495cdaac0 127
+src/app/stamps/page.css
+  s_8a59d751165f42::t_a9aa4629136221 70,73,75-76,80,104
+  s_8a59d751165f42::t_222e61f1ee85d9 71,74,82,97,99-103,113,120
+  s_8a59d751165f42::t_cbf65b4a0f8ca2 77-79,112,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "2ddfcf72c6558a8fc005c4ea2a2e75a43aab6e20",
+  "prompts": {},
+  "sessions": {
+    "s_8a59d751165f42": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f949377-5290-4b69-819b-1d7df851c0d8",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "rpavlini <rpavlinic@daytona.io>"
+    }
+  }
+}
