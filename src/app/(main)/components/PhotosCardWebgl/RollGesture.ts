@@ -218,7 +218,7 @@ export class RollGesture {
     }
   }
 
-  private onVirtualScroll = ({ deltaX, deltaY, event }: VirtualScrollData) => {
+  private onVirtualScroll = ({ deltaX, event }: VirtualScrollData) => {
     if (this.press === 'dragging') {
       return;
     }
@@ -227,7 +227,7 @@ export class RollGesture {
     const lifted = event.type === 'touchend' || event.type === 'touchcancel';
 
     if (!lifted) {
-      this.move(Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX);
+      this.move(deltaX);
     }
 
     clearTimeout(this.settle);

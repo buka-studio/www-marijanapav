@@ -1,7 +1,6 @@
 'use client';
 
 import type Lenis from 'lenis';
-import type { VirtualScrollData } from 'lenis';
 import { ReactLenis } from 'lenis/react';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useErrorBoundary } from 'react-error-boundary';
@@ -10,36 +9,12 @@ import LenisSync from './LenisSync';
 import type { PhotoDistortParams } from './params';
 import { Roll } from './Roll';
 import type { Rgba } from './RollPainter';
+import { RollSwipe } from './RollSwipe';
 import { PHOTO_COUNT, PHOTO_GAP_PX } from './strip';
-
-function discardLiftVelocity(data: VirtualScrollData) {
-  data.deltaX = 0;
-  data.deltaY = 0;
-}
-
-function scrollsRoll(data: VirtualScrollData) {
-  const { type } = data.event;
-  if (!type.includes('touch')) {
-    return true;
-  }
-
-  if (type === 'touchend' || type === 'touchcancel') {
-    discardLiftVelocity(data);
-    return true;
-  }
-
-  const scrollsPage = Math.abs(data.deltaX) < Math.abs(data.deltaY);
-  if (scrollsPage) {
-    return false;
-  }
-
-  data.deltaY = 0;
-  return true;
-}
 
 const LENIS_OPTIONS = {
   orientation: 'horizontal' as const,
-  gestureOrientation: 'both' as const,
+  gestureOrientation: 'horizontal' as const,
   infinite: true,
   syncTouch: true,
   syncTouchLerp: 1,
@@ -49,7 +24,6 @@ const LENIS_OPTIONS = {
   autoResize: false,
   autoRaf: false,
   respectReducedMotion: false,
-  virtualScroll: scrollsRoll,
 };
 
 export default memo(function PhotosStage({
@@ -78,6 +52,10 @@ export default memo(function PhotosStage({
   const hostRef = useRef<HTMLDivElement>(null);
   const { showBoundary } = useErrorBoundary();
   const [roll] = useState(() => new Roll(() => lenisRef.current));
+  const [lenisOptions] = useState(() => ({
+    ...LENIS_OPTIONS,
+    virtualScroll: new RollSwipe().scrollsRoll,
+  }));
   const stride = width + PHOTO_GAP_PX;
   const loopWidth = PHOTO_COUNT * stride;
 
@@ -116,8 +94,8 @@ export default memo(function PhotosStage({
       />
 
       <ReactLenis
-        className="absolute inset-0 z-10 cursor-grab touch-pan-x overflow-hidden select-none [&>div]:h-full [&>div]:w-max"
-        options={LENIS_OPTIONS}
+        className="absolute inset-0 z-10 cursor-grab overflow-hidden select-none [&>div]:h-full [&>div]:w-max"
+        options={lenisOptions}
         aria-hidden
       >
         <LenisSync
