@@ -64,7 +64,7 @@ export default function PantoneCard() {
               </motion.div>
             </AnimatePresence>
           </div>
-          <Tooltip>
+          <Tooltip toggleable>
             <TooltipTrigger className="rounded-full" aria-label="Fictional Pantone color name">
               <InfoIcon className="text-text-primary" />
             </TooltipTrigger>
