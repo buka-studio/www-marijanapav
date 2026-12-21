@@ -1,37 +1,29 @@
 'use client';
 
-import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
-import * as React from 'react';
+import {
+  HoverCard,
+  HoverCardContent as HoverCardPopup,
+  HoverCardTrigger,
+} from '@ui-sdk/react/hover-card';
 
 import { cn } from '~/src/util';
 
-function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
-  return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />;
-}
-
-function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
-  return <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />;
-}
+import type { Styled } from './Styled';
 
 function HoverCardContent({
   className,
-  align = 'center',
-  sideOffset = 4,
+  collisionPadding = 0,
   ...props
-}: React.ComponentProps<typeof HoverCardPrimitive.Content>) {
+}: Styled<typeof HoverCardPopup>) {
   return (
-    <HoverCardPrimitive.Portal data-slot="hover-card-portal">
-      <HoverCardPrimitive.Content
-        data-slot="hover-card-content"
-        align={align}
-        sideOffset={sideOffset}
-        className={cn(
-          'bg-popover text-popover-foreground bg-panel-background text-text-primary data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-md border p-4 text-xs shadow-md outline-hidden',
-          className,
-        )}
-        {...props}
-      />
-    </HoverCardPrimitive.Portal>
+    <HoverCardPopup
+      collisionPadding={collisionPadding}
+      className={cn(
+        'bg-popover text-popover-foreground bg-panel-background text-text-primary data-open:animate-in data-ending-style:animate-out data-ending-style:fade-out-0 data-open:fade-in-0 data-ending-style:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 w-64 origin-(--transform-origin) rounded-md border p-4 text-xs shadow-md outline-hidden',
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

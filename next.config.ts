@@ -11,9 +11,6 @@ const useEdgeImages = process.env.NEXT_PUBLIC_IMAGE_EDGE === '1';
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['*.local', 'rpavlini.local', 'rpavlini-daytona.local', '192.168.*.*'],
-  experimental: {
-    optimizePackageImports: ['@react-three/drei'],
-  },
   images: useEdgeImages
     ? { loader: 'custom', loaderFile: './image-loader.ts', qualities: [80, 90] }
     : { qualities: [80, 90] },

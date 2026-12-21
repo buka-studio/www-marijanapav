@@ -21,7 +21,7 @@ export type LoupeSourceRequest = {
 };
 
 const MAX_CACHE = 4;
-const MAX_BITMAPS = 6;
+const MAX_BLOBS = 6;
 const MAX_SOURCE_DIM = 4096;
 
 export default class LoupeSource {
@@ -29,8 +29,8 @@ export default class LoupeSource {
   readonly cssWidth: number;
   readonly cssHeight: number;
 
-  static readonly #bitmaps = new Map<string, Promise<ImageBitmap>>();
-  static readonly #bitmapsOrder: string[] = [];
+  static readonly #blobs = new Map<string, Promise<Blob>>();
+  static readonly #blobsOrder: string[] = [];
   static readonly #rendered = new Map<string, Promise<LoupeSource>>();
   static readonly #renderedOrder: string[] = [];
   static readonly #pending = new Map<
@@ -81,8 +81,8 @@ export default class LoupeSource {
     };
   }
 
-  static prefetch(src: string, fallbackSrc?: string) {
-    return LoupeSource.#loadBitmap(src, fallbackSrc);
+  static warm() {
+    LoupeSource.#getWorker();
   }
 
   static prepare(req: LoupeSourceRequest) {
@@ -97,7 +97,7 @@ export default class LoupeSource {
     }
 
     const promise = (async () => {
-      const image = await LoupeSource.#loadBitmap(req.src, req.fallbackSrc);
+      const image = await LoupeSource.#loadBlob(req.src, req.fallbackSrc);
       try {
         const fromWorker = LoupeSource.#renderInWorker(req, image);
         if (fromWorker) {
@@ -137,56 +137,47 @@ export default class LoupeSource {
     ].join(':');
   }
 
-  static async #fetchBitmap(src: string) {
+  static async #fetchBlob(src: string) {
     const response = await fetch(src, { cache: 'force-cache' });
     if (!response.ok) {
       throw new Error(`Failed to fetch ${src}`);
     }
-    const blob = await response.blob();
-    const bitmap = await createImageBitmap(blob);
-    if (bitmap.width < 1 || bitmap.height < 1) {
-      bitmap.close();
-      throw new Error('Empty image bitmap');
-    }
-    return bitmap;
+    return response.blob();
   }
 
-  static #loadBitmap(src: string, fallbackSrc?: string) {
-    const cached = LoupeSource.#bitmaps.get(src);
+  static #loadBlob(src: string, fallbackSrc?: string) {
+    const cached = LoupeSource.#blobs.get(src);
     if (cached) {
       return cached;
     }
 
-    const promise = LoupeSource.#fetchBitmap(src).catch((error) => {
+    const promise = LoupeSource.#fetchBlob(src).catch((error) => {
       if (fallbackSrc && fallbackSrc !== src) {
-        return LoupeSource.#fetchBitmap(fallbackSrc);
+        return LoupeSource.#fetchBlob(fallbackSrc);
       }
       throw error;
     });
 
-    LoupeSource.#rememberBitmap(src, promise);
+    LoupeSource.#rememberBlob(src, promise);
     return promise;
   }
 
-  static #rememberBitmap(src: string, promise: Promise<ImageBitmap>) {
-    LoupeSource.#bitmaps.set(src, promise);
-    LoupeSource.#bitmapsOrder.push(src);
+  static #rememberBlob(src: string, promise: Promise<Blob>) {
+    LoupeSource.#blobs.set(src, promise);
+    LoupeSource.#blobsOrder.push(src);
     promise.catch(() => {
-      const index = LoupeSource.#bitmapsOrder.indexOf(src);
+      const index = LoupeSource.#blobsOrder.indexOf(src);
       if (index >= 0) {
-        LoupeSource.#bitmapsOrder.splice(index, 1);
+        LoupeSource.#blobsOrder.splice(index, 1);
       }
-      LoupeSource.#bitmaps.delete(src);
+      LoupeSource.#blobs.delete(src);
     });
 
-    while (LoupeSource.#bitmapsOrder.length > MAX_BITMAPS) {
-      const oldest = LoupeSource.#bitmapsOrder.shift();
-      if (!oldest || oldest === src) {
-        continue;
+    while (LoupeSource.#blobsOrder.length > MAX_BLOBS) {
+      const oldest = LoupeSource.#blobsOrder.shift();
+      if (oldest && oldest !== src) {
+        LoupeSource.#blobs.delete(oldest);
       }
-      const stale = LoupeSource.#bitmaps.get(oldest);
-      LoupeSource.#bitmaps.delete(oldest);
-      void stale?.then((bitmap) => bitmap.close()).catch(() => undefined);
     }
   }
 
@@ -231,30 +222,32 @@ export default class LoupeSource {
     return LoupeSource.#worker;
   }
 
-  static async #renderOnMain(req: LoupeSourceRequest, image: ImageBitmap) {
+  static async #renderOnMain(req: LoupeSourceRequest, image: Blob) {
+    const bitmap = await createImageBitmap(image);
     const canvas = new LoupeSourceCanvas();
     canvas.paint({
       ...req,
       dpr: LoupeSource.#capDpr(req.cssWidth, req.cssHeight, req.dpr),
-      image,
+      image: bitmap,
     });
+    bitmap.close();
     return new LoupeSource(await canvas.toFlippedBitmap(), req.cssWidth, req.cssHeight);
   }
 
-  static #renderInWorker(req: LoupeSourceRequest, image: ImageBitmap) {
+  static #renderInWorker(req: LoupeSourceRequest, image: Blob) {
     const worker = LoupeSource.#getWorker();
     if (!worker) {
       return null;
     }
 
     return createImageBitmap(image).then(
-      (clone) =>
+      (bitmap) =>
         new Promise<LoupeSource>((resolve, reject) => {
           const id = ++LoupeSource.#requestId;
           LoupeSource.#pending.set(id, { resolve, reject });
           const payload: WorkerRequest = {
             id,
-            bitmap: clone,
+            bitmap,
             cssWidth: req.cssWidth,
             cssHeight: req.cssHeight,
             dpr: LoupeSource.#capDpr(req.cssWidth, req.cssHeight, req.dpr),
@@ -264,7 +257,7 @@ export default class LoupeSource {
             background: req.background,
             foreground: req.foreground,
           };
-          worker.postMessage(payload, [clone]);
+          worker.postMessage(payload, [bitmap]);
         }),
     );
   }

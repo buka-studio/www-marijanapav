@@ -43,26 +43,3 @@ export function useIsMobile(defaultState?: boolean) {
 
   return isMobile;
 }
-
-export async function whenElementSized(element: HTMLElement) {
-  if (element.offsetWidth >= 2 && element.offsetHeight >= 2) {
-    return { width: element.offsetWidth, height: element.offsetHeight };
-  }
-
-  return new Promise<{ width: number; height: number }>((resolve, reject) => {
-    let frames = 0;
-    const frame = () => {
-      if (element.offsetWidth >= 2 && element.offsetHeight >= 2) {
-        resolve({ width: element.offsetWidth, height: element.offsetHeight });
-        return;
-      }
-      frames += 1;
-      if (frames > 120) {
-        reject(new Error('Element never sized'));
-        return;
-      }
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
-}

@@ -3,7 +3,13 @@
 import { useEffect } from 'react';
 
 import ClientRendered from '~/src/components/ClientRendered';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '~/src/components/ui/Drawer';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerOverlay,
+  DrawerTitle,
+} from '~/src/components/ui/Drawer';
 
 import { useStampStore } from '../../store';
 import Stamps from './Stamps';
@@ -26,14 +32,9 @@ export default function StampsContainer() {
         <Drawer
           open={stampsDrawerOpen}
           onOpenChange={(open) => useStampStore.getState().setStampsDrawerOpen(open)}
-          autoFocus={false}
-          shouldScaleBackground={false}
         >
-          <DrawerContent
-            overlayClassName="opacity-0!"
-            handle={false}
-            className="rounded-none! border-none! bg-stone-100 shadow-[0_-2px_10px_0_rgba(0,0,0,0.05),0_-1px_6px_0_rgba(0,0,0,0.05)] focus-visible:outline-none data-[vaul-drawer-direction=bottom]:max-h-[calc(100svh-46px)] lg:hidden"
-          >
+          <DrawerOverlay className="opacity-0!" />
+          <DrawerContent className="rounded-none! border-none! bg-stone-100 shadow-[0_-2px_10px_0_rgba(0,0,0,0.05),0_-1px_6px_0_rgba(0,0,0,0.05)] focus-visible:outline-none data-[side=bottom]:max-h-[calc(100svh-46px)] lg:hidden">
             <DrawerTitle className="sr-only">Stamps</DrawerTitle>
             <DrawerDescription className="sr-only">Drag and explore stamps</DrawerDescription>
             <Stamps className="min-h-[calc(100svh-46px)]" />

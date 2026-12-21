@@ -1,8 +1,14 @@
+#version 300 es
+
 precision mediump float;
 
-varying highp vec2 vUv;
+#include "srgb"
 
-uniform sampler2D uAtlas;
+in highp vec2 vUv;
+
+out highp vec4 fragColor;
+
+uniform highp sampler2D uAtlas;
 uniform float uHasTexture;
 uniform float uHasTexturePrev;
 uniform float uHasTextureNext;
@@ -27,7 +33,7 @@ vec4 samplePhoto(highp vec4 rect, highp vec2 uv, float hasTexture) {
     return vec4(0.0);
   }
 
-  vec3 rgb = texture2D(uAtlas, atlasUv(uv, rect)).rgb;
+  vec3 rgb = texture(uAtlas, atlasUv(uv, rect)).rgb;
   return vec4(rgb, 1.0);
 }
 
@@ -71,7 +77,5 @@ void main() {
     color = vec4(rgb / max(alpha, 1.0e-5), step(1.0e-5, alpha));
   }
 
-  gl_FragColor = color;
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  fragColor = vec4(encodeSrgb(color.rgb), color.a);
 }

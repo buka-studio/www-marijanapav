@@ -79,7 +79,29 @@ function getPointerOffsetFromElementCenter(point: Point, element?: HTMLElement |
   return { x: offsetX, y: offsetY };
 }
 
+const LENS_LOOK = {
+  ior: 1.4,
+  chromaticAberration: 0.01,
+  thickness: 0.9,
+  bevelStart: 0.9,
+  oblateness: 0.5,
+  refraction: 0.5,
+};
+
+function lensSizeFor(isMobile: boolean) {
+  return isMobile ? 135 : 300;
+}
+
+export function createLens(isMobile: boolean) {
+  return new Lens(LENS_LOOK, lensSizeFor(isMobile), () => {
+    const { loupeCoords, loupeScale } = useStampStore.getState();
+
+    return { x: loupeCoords.x, y: loupeCoords.y, scale: loupeScale };
+  });
+}
+
 const directionKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift'];
+const RESIZE_SETTLE_MS = 120;
 const loupeScaleClickIncrement = 0.012;
 const loupeScaleClickMinIntervalMs = 20;
 
@@ -152,6 +174,7 @@ interface Props {
   gridCellSize: number;
   sizeScale: number;
   atlas?: StampAtlas;
+  lens: Lens;
 }
 
 export default function Loupe({
@@ -162,11 +185,12 @@ export default function Loupe({
   gridCellSize,
   sizeScale,
   atlas,
+  lens,
 }: Props) {
   const isMobile = useIsMobile();
   const isZoomed = useStampStore((s) => s.isZoomed);
 
-  const lensSize = isMobile ? 135 : 300;
+  const lensSize = lensSizeFor(isMobile);
   const dialSize = isMobile ? 190 : 400;
 
   const magnifierControls = useAnimation();
@@ -175,13 +199,22 @@ export default function Loupe({
   const draggingMagnifier = useRef(false);
   const draggingMagnifierRefOffset = useRef<{ x: number; y: number } | null>({ x: 0, y: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLDivElement>(null);
 
   const pressedKeysRef = useRef<Set<string>>(new Set());
   const rafTimeRef = useRef<number | null>(null);
-  const [source, setSource] = useState<LoupeSource | null>(null);
   const [lensReady, setLensReady] = useState(false);
-  const readySourceRef = useRef<LoupeSource | null>(null);
   const wasZoomedRef = useRef(false);
+
+  useLayoutEffect(() => {
+    lens.mount(lensRef.current!, lensSize);
+
+    return () => lens.unmount();
+  }, [lens, lensSize]);
+
+  useLayoutEffect(() => {
+    lens.watch(isZoomed);
+  }, [lens, lensSize, isZoomed]);
 
   useLayoutEffect(() => {
     const container = dragConstraints.current;
@@ -242,19 +275,14 @@ export default function Loupe({
             setLoupeCoords({ x, y });
             magnifierControls.set({ x: x - radius, y: y - radius });
           }
-          if (next === readySourceRef.current) {
+          if ((await lens.show(next)) && id === requestId) {
             setLensReady(true);
           }
-          setSource(next);
         }
-      } catch {
-        if (id === requestId) {
-          setSource(null);
-        }
-      }
+      } catch {}
     };
 
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const nextWidth = container.offsetWidth;
       const nextHeight = container.offsetHeight;
       if (nextWidth === width && nextHeight === height) {
@@ -269,9 +297,15 @@ export default function Loupe({
       if (width < 2 || height < 2) {
         return;
       }
-      // Avoid building full-board textures for every intermediate resize size.
-      timer = window.setTimeout(() => void run(id, nextWidth, nextHeight), initial ? 0 : 120);
-    });
+      if (initial) {
+        void run(id, nextWidth, nextHeight);
+        return;
+      }
+      timer = window.setTimeout(() => void run(id, nextWidth, nextHeight), RESIZE_SETTLE_MS);
+    };
+
+    const observer = new ResizeObserver(measure);
+    measure();
     observer.observe(container);
 
     return () => {
@@ -286,6 +320,7 @@ export default function Loupe({
     dragConstraints,
     gridCellSize,
     isMobile,
+    lens,
     magnifierControls,
     selectedStamp,
     sizeScale,
@@ -482,23 +517,7 @@ export default function Loupe({
         onKeyUp={handleTriggerKeyUp}
         onBlur={onBlur}
       />
-      {source ? (
-        <Lens
-          image={source.bitmap}
-          width={lensSize}
-          height={lensSize}
-          sourceWidth={source.cssWidth}
-          sourceHeight={source.cssHeight}
-          ior={1.4}
-          chromaticAberration={0.01}
-          className="loupe-lens"
-          live={isZoomed}
-          onReady={() => {
-            readySourceRef.current = source;
-            setLensReady(true);
-          }}
-        />
-      ) : null}
+      <div ref={lensRef} className="loupe-lens size-(--lens-size) overflow-hidden rounded-full" />
       <LoupeDial isMobile={isMobile} isZoomed={isZoomed} dialSize={dialSize} />
       <p id="stamps-loupe-description" className="sr-only">
         Use arrow keys to move the loupe. Press Tab to switch between local controls.

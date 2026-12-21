@@ -109,6 +109,12 @@ function lerpFocus(from: Focus, to: Focus, t: number): Focus {
   };
 }
 
+function compositedSpringKeyframes(from: Focus, to: Focus): Keyframe[] {
+  return SPRING_STOPS.map((progress) => ({
+    transform: focusTransform(lerpFocus(from, to, progress)),
+  }));
+}
+
 function focusDistance(from: Focus, to: Focus) {
   return (
     Math.hypot(to.x - from.x, to.y - from.y) +
@@ -631,10 +637,11 @@ export default class StampMotionController {
     }
 
     this.#setFocusAnimating(true);
-    const animation = el.animate(
-      [{ transform: focusTransform(from) }, { transform: focusTransform(pose) }],
-      { duration, easing: SPRING_EASE, fill: 'forwards' },
-    );
+    const animation = el.animate(compositedSpringKeyframes(from, pose), {
+      duration,
+      easing: 'linear',
+      fill: 'forwards',
+    });
     this.#focusAnimation = animation;
     this.#afterCurrentAnimation(
       animation,

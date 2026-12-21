@@ -2,6 +2,7 @@
 
 import type { SoundDefinition } from '@web-kits/audio';
 import { useSound } from '@web-kits/audio/react';
+import { useCallback } from 'react';
 
 export const loupeActivationSound = {
   layers: [
@@ -79,6 +80,18 @@ export const loupeZoomClickSound = {
   ],
   effects: [{ type: 'gain', value: 0.55 }],
 } satisfies SoundDefinition;
+
+let primed = false;
+
+export function usePrimeSounds() {
+  const play = useSound(loupeActivationSound, { volume: 0 });
+
+  return useCallback(() => {
+    if (!primed) {
+      primed = play() !== undefined;
+    }
+  }, [play]);
+}
 
 export function usePlayLoupeActivationSound() {
   const play = useSound(loupeActivationSound);

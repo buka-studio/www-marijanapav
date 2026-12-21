@@ -18,6 +18,7 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
+  DrawerOverlay,
   DrawerTitle,
   DrawerTrigger,
 } from '~/src/components/ui/Drawer';
@@ -53,6 +54,7 @@ interface Props {
   dragConstraints: RefObject<HTMLDivElement | null>;
   sizeScale: number;
   onToggleZoom: () => void;
+  onZoomIntent: () => void;
   onDeactivateZoom: () => void;
   onFocusReturn: () => void;
   onNavigate: (direction: -1 | 1) => void;
@@ -71,13 +73,14 @@ function StampCard({
   dragConstraints,
   sizeScale,
   onToggleZoom,
+  onZoomIntent,
   onDeactivateZoom,
   onFocusReturn,
   onNavigate,
 }: Props) {
-  const isSelected = useStampStore((s) => s.selectedStampId === stamp.id);
-  const isZoomed = useStampStore((s) => s.isZoomed && s.selectedStampId === stamp.id);
-  const trapActive = useStampStore((s) => s.selectedStampId === stamp.id && !s.overlayOpen);
+  const isSelected = useStampStore((s) => s.shownStampId === stamp.id);
+  const isZoomed = useStampStore((s) => s.isZoomed && s.shownStampId === stamp.id);
+  const trapActive = useStampStore((s) => s.shownStampId === stamp.id && !s.overlayOpen);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const swipe = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
@@ -182,7 +185,6 @@ function StampCard({
             >
               <motion.div {...stampFadeInProps} key="info-button" className="lg:hidden">
                 <Drawer
-                  shouldScaleBackground={false}
                   onOpenChange={(open) => {
                     setDrawerOpen(open);
                     if (open) {
@@ -190,24 +192,27 @@ function StampCard({
                     }
                   }}
                   open={drawerOpen}
+                  closeOnOutsidePress={false}
                 >
-                  <DrawerTrigger asChild>
-                    <DrawnActionButton disabled={!stamp}>
-                      <DrawnInfo className="w-[55px]" aria-label="Stamp Info" />
-                    </DrawnActionButton>
-                  </DrawerTrigger>
+                  <DrawerTrigger
+                    render={
+                      <DrawnActionButton disabled={!stamp}>
+                        <DrawnInfo className="w-[55px]" aria-label="Stamp Info" />
+                      </DrawnActionButton>
+                    }
+                  />
 
+                  <DrawerOverlay className="opacity-0!" />
                   <DrawerContent
+                    container={document.body}
                     className="max-w-[100vw] rounded-none! border-none! bg-stone-100 shadow-[0_-2px_10px_0_rgba(0,0,0,0.05),0_-1px_6px_0_rgba(0,0,0,0.05)]"
-                    handle={false}
-                    overlayClassName="opacity-0!"
                   >
                     <div className="font-libertinus flex-1 overflow-y-auto pb-10">
                       <DrawerHeader className="sr-only">
                         <DrawerTitle>{stamp.title || 'Stamp Info'}</DrawerTitle>
                         <DrawerDescription>{stamp.country || ''}</DrawerDescription>
                       </DrawerHeader>
-                      <PunchPattern className="sticky top-0 z-1 flex flex-row bg-stone-100 px-4 py-4" />
+                      <PunchPattern className="sticky top-0 z-1 h-auto flex-row bg-stone-100 px-4 py-4" />
                       <div className="w-full border-b border-dashed border-stone-300"></div>
                       <div className="max-w-[100vw] p-5">
                         <MetadataTable />
@@ -218,6 +223,8 @@ function StampCard({
               </motion.div>
               <DrawnActionButton
                 onClick={onToggleZoom}
+                onPointerEnter={onZoomIntent}
+                onFocus={onZoomIntent}
                 {...stampFadeInProps}
                 key="toggle-zoom-button"
                 custom={{ i: 1 }}
@@ -233,7 +240,11 @@ function StampCard({
           ) : null}
         </AnimatePresence>
       </FocusLock>
-      <StampSprite stamp={stamp} atlas={atlas} sizeScale={sizeScale} />
+      <div data-slot="stamp-contact-shadow">
+        <div data-slot="stamp-blur-room">
+          <StampSprite stamp={stamp} atlas={atlas} sizeScale={sizeScale} />
+        </div>
+      </div>
     </Draggable>
   );
 }

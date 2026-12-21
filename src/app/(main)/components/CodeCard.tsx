@@ -1,11 +1,17 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowUpRight, ChevronDown, FolderClosed, FolderLock, FolderOpen } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, FolderClosed, FolderLock, FolderOpen } from 'lucide-react';
 
 import CardTitle from '~/src/components/ui/CardTitle';
-import { cn } from '~/src/util';
+import {
+  Tree,
+  TreeGroup,
+  TreeItem,
+  TreeItemHint,
+  TreeItemIndicator,
+  TreeItemLabel,
+  TreeItemSpacer,
+} from '~/src/components/ui/Tree';
 
 import Card from './Card';
 
@@ -79,193 +85,66 @@ type DirectoryItem = {
   children?: DirectoryItem[];
 };
 
-interface TreeViewProps {
-  data: DirectoryItem[];
-  className?: string;
+const tightlyNested = new Set(['www-marijanapav', 'marijanapav']);
+
+function branchNames(items: DirectoryItem[]): string[] {
+  return items.flatMap((item) => (item.children ? [item.name, ...branchNames(item.children)] : []));
 }
 
-export function TreeView({ data, className }: TreeViewProps) {
-  return (
-    <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto text-sm', className)}>
-      <ul className="mt-auto space-y-1 pb-2">
-        {data.map((item, index) => (
-          <TreeNode key={index} item={item} level={0} parentName="" />
-        ))}
-      </ul>
-    </div>
-  );
-}
+function Directories({ items }: { items: DirectoryItem[] }) {
+  return items.map((item) => {
+    const href = item.isLocked ? undefined : item.githubUrl;
 
-interface TreeNodeProps {
-  item: DirectoryItem;
-  level: number;
-  parentName: string;
-}
-
-function TreeNode({ item, level, parentName }: TreeNodeProps) {
-  const [isExpanded, setIsExpanded] = useState(true);
-  const hasChildren = Boolean(item.children?.length);
-  const hasLink = !item.isLocked && Boolean(item.githubUrl);
-  const githubLabel = `Open ${item.name} on GitHub`;
-
-  const toggleExpand = () => {
-    if (hasChildren) {
-      setIsExpanded(!isExpanded);
-    }
-  };
-
-  const isDeepNested = parentName === 'www-marijanapav' || parentName === 'marijanapav';
-
-  return (
-    <li className="select-none">
-      <div className="group hover:bg-panel-border hover:text-text-primary relative flex w-full min-w-0 items-center rounded-md">
-        {hasLink && hasChildren ? (
-          <>
-            <a
-              href={item.githubUrl}
-              aria-label={githubLabel}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn('absolute inset-0 z-[1] rounded-md', 'focus-visible:-outline-offset-1')}
-            />
-            <div
-              className={cn(
-                'text-text-primary group-hover:text-main-accent relative z-[2] flex w-full min-w-0 items-center px-2 py-1 text-left transition-colors',
-                'pointer-events-none',
-              )}
-            >
-              <div className="pointer-events-auto mr-1 flex size-4 shrink-0 items-center justify-center">
-                <button
-                  type="button"
-                  onClick={toggleExpand}
-                  disabled={item.isLocked}
-                  className="text-text-primary group-hover:text-main-accent flex items-center justify-center rounded-sm disabled:opacity-50"
-                  aria-expanded={isExpanded}
-                  aria-label={isExpanded ? `Collapse ${item.name}` : `Expand ${item.name}`}
-                >
-                  <TreeChevron isExpanded={isExpanded} />
-                </button>
-              </div>
-              <TreeFolderIcon item={item} hasChildren={hasChildren} isExpanded={isExpanded} />
-              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-              <TreeExternalArrow />
-            </div>
-          </>
-        ) : hasLink ? (
-          <a
-            href={item.githubUrl}
-            aria-label={githubLabel}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              'text-text-primary hover:text-text-primary flex w-full min-w-0 items-center rounded-md px-2 py-1 text-left transition-colors',
-              'focus-visible:-outline-offset-1',
-              { 'text-text-secondary': !hasChildren },
-            )}
-          >
-            <span className="mr-1 w-4 shrink-0" />
-            <TreeFolderIcon item={item} hasChildren={hasChildren} isExpanded={isExpanded} />
-            <span className="min-w-0 flex-1 truncate">{item.name}</span>
-            <TreeExternalArrow />
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={toggleExpand}
-            disabled={item.isLocked || !hasChildren}
-            className={cn(
-              'text-text-primary flex w-full min-w-0 items-center rounded-md px-2 py-1 text-left transition-colors',
-              'focus-visible:-outline-offset-1',
-              {
-                'hover:text-main-accent': hasChildren,
-                'hover:text-text-primary text-text-secondary': !hasChildren,
-              },
-            )}
-          >
-            {hasChildren ? (
-              <div className="mr-1 flex size-4 shrink-0 items-center justify-center">
-                <TreeChevron isExpanded={isExpanded} />
-              </div>
-            ) : (
-              <span className="mr-1 w-4 shrink-0" />
-            )}
-            <TreeFolderIcon item={item} hasChildren={hasChildren} isExpanded={isExpanded} />
-            <span className="min-w-0 flex-1 truncate">{item.name}</span>
-          </button>
-        )}
-      </div>
-
-      {hasChildren && isExpanded && (
-        <ul
-          className={cn('border-panel-overlay mt-1 border-l', {
-            'ml-2 pl-2': isDeepNested,
-            'ml-4 pl-4': !isDeepNested,
-          })}
+    return (
+      <TreeItem
+        key={item.name}
+        value={item.name}
+        disabled={!href && (item.isLocked || !item.children)}
+      >
+        <TreeItemLabel
+          render={
+            href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${item.name} on GitHub`}
+              />
+            ) : undefined
+          }
         >
-          {item.children!.map((child, index) => (
-            <TreeNode key={index} item={child} level={level + 1} parentName={item.name} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
+          {({ expanded }) => (
+            <>
+              {item.children ? <TreeItemIndicator /> : <TreeItemSpacer />}
+              <DirectoryIcon item={item} expanded={expanded} />
+              <span className="min-w-0 flex-1 truncate">{item.name}</span>
+              {href && (
+                <TreeItemHint className="text-text-primary">
+                  <ArrowUpRight className="size-4" />
+                </TreeItemHint>
+              )}
+            </>
+          )}
+        </TreeItemLabel>
+        {item.children && (
+          <TreeGroup className={tightlyNested.has(item.name) ? 'ml-2 pl-2' : undefined}>
+            <Directories items={item.children} />
+          </TreeGroup>
+        )}
+      </TreeItem>
+    );
+  });
 }
 
-function TreeChevron({ isExpanded }: { isExpanded: boolean }) {
-  return (
-    <motion.div
-      initial={false}
-      animate={{ rotate: isExpanded ? 0 : -90 }}
-      transition={{
-        type: 'spring',
-        bounce: 0.5,
-        duration: 0.6,
-      }}
-    >
-      <ChevronDown className="size-4" />
-    </motion.div>
-  );
-}
+function DirectoryIcon({ item, expanded }: { item: DirectoryItem; expanded: boolean }) {
+  const Icon =
+    item.isPrivate || (item.isLocked && !expanded)
+      ? FolderLock
+      : expanded
+        ? FolderOpen
+        : FolderClosed;
 
-function TreeFolderIcon({
-  item,
-  hasChildren,
-  isExpanded,
-}: {
-  item: DirectoryItem;
-  hasChildren: boolean;
-  isExpanded: boolean;
-}) {
-  return (
-    <span className="mr-1.5 shrink-0">
-      {hasChildren ? (
-        item.isPrivate ? (
-          <FolderLock className="size-4" />
-        ) : isExpanded ? (
-          <FolderOpen className="size-4" />
-        ) : item.isLocked ? (
-          <FolderLock className="size-4" />
-        ) : (
-          <FolderClosed className="size-4" />
-        )
-      ) : item.isLocked || item.isPrivate ? (
-        <FolderLock className="size-4" />
-      ) : (
-        <FolderClosed className="size-4" />
-      )}
-    </span>
-  );
-}
-
-function TreeExternalArrow() {
-  return (
-    <span
-      className="text-text-primary group-hover:text-primary ml-2 shrink-0 opacity-0 transition-[opacity,color] group-focus-within:opacity-100 group-hover:opacity-100"
-      aria-hidden
-    >
-      <ArrowUpRight className="size-4" />
-    </span>
-  );
+  return <Icon aria-hidden className="mr-1.5 size-4 shrink-0" />;
 }
 
 export default function CodeCard() {
@@ -275,7 +154,17 @@ export default function CodeCard() {
         <CardTitle variant="mono" className="shrink-0">
           Exploring code
         </CardTitle>
-        <TreeView data={directoryData} />
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <Tree
+            aria-label="Code repositories"
+            mode="none"
+            expandOnPress={false}
+            defaultExpanded={branchNames(directoryData)}
+            className="mt-auto pb-2"
+          >
+            <Directories items={directoryData} />
+          </Tree>
+        </div>
       </div>
     </Card>
   );

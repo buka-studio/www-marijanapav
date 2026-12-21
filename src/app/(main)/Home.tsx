@@ -50,7 +50,7 @@ const getCards = (sketchbookOpen: boolean) => [
 type HomeProps = { sketchbookOpen?: boolean };
 
 export default async function Home({ sketchbookOpen = false }: HomeProps) {
-  preloadImage(photosAtlas.src, 'anonymous');
+  preloadImage(photosAtlas.src);
   const metrics = await SystemMetricsCollector.collect();
 
   const Room = sketchbookOpen ? SketchbookRoom : Fragment;

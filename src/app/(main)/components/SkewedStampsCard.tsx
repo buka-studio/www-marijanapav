@@ -29,6 +29,9 @@ import { cn } from '~/src/util';
 
 import Card from './Card';
 
+const layeredWhileScrollingInSafari =
+  'in-[.lenis-scrolling]:supports-[font:-apple-system-body]:will-change-transform';
+
 interface SkewedCardProps {
   index: number;
   children: React.ReactNode;
@@ -67,6 +70,7 @@ export function SkewedCard({
   const initialZIndex = Math.floor(initialProgress * count);
   const [relativeZIndex, setRelativeZIndex] = useState(initialZIndex);
   const scrolling = useRef(false);
+  const [revealed, setRevealed] = useState(false);
   const scale = useMotionValue(1);
   const springScale = useSpring(scale, {
     stiffness: 100,
@@ -107,25 +111,39 @@ export function SkewedCard({
   const transform = useMotionTemplate`translate(${x}px, ${y}px) skewY(10deg) scale(${springScale})`;
 
   useEffect(() => {
-    if (containerHeight > 0) {
-      lenis?.scrollTo(200, {
-        duration: 5,
-      });
+    if (containerHeight <= 0) {
+      return;
+    }
 
-      animationControls.start({
+    let superseded = false;
+
+    lenis?.scrollTo(200, {
+      duration: 5,
+    });
+
+    animationControls
+      .start({
         opacity: 1,
         filter: 'blur(0px)',
         transition: {
           delay: 0.05 * index,
           duration: 0.05 * index,
         },
+      })
+      .then(() => {
+        if (!superseded) {
+          setRevealed(true);
+        }
       });
-    }
+
+    return () => {
+      superseded = true;
+    };
   }, [containerWidth, containerHeight, index, animationControls, lenis]);
 
   return (
     <motion.div
-      className={cn('absolute', className)}
+      className={cn('absolute', revealed && layeredWhileScrollingInSafari, className)}
       animate={animationControls}
       style={{
         height,
@@ -206,14 +224,16 @@ export default function SkewedStampsCard() {
     <Card id="stamps">
       <LinkBox className="flex flex-col gap-4">
         <CardTitle variant="mono">
-          <LinkBoxLink asChild>
-            <Link
-              href="/stamps"
-              className="group flex w-full items-center justify-between gap-2 rounded-md"
-            >
-              <span>Digital Stamp Collection</span>
-              <ArrowRightIcon className="inline h-4 w-4" />
-            </Link>
+          <LinkBoxLink
+            render={
+              <Link
+                href="/stamps"
+                className="group flex w-full items-center justify-between gap-2 rounded-md"
+              />
+            }
+          >
+            <span>Digital Stamp Collection</span>
+            <ArrowRightIcon className="inline h-4 w-4" />
           </LinkBoxLink>
         </CardTitle>
         {/* a second link, so the stamps stay scrollable above the card's own link */}

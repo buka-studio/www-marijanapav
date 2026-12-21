@@ -1,52 +1,30 @@
 'use client';
 
+import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/react/dialog';
+import { mergeProps, renderElement, type RenderProp } from '@ui-sdk/react/primitive';
 import { StaticImageData } from 'next/image';
-import { Dialog } from 'radix-ui';
 import React, { ComponentProps, useCallback, useContext, useState } from 'react';
 
 import { cn } from '~/src/util';
 
 import './Gallery.css';
 
-function getTopLayer() {
-  return typeof window !== 'undefined'
-    ? (document.querySelector('.top-layer')! as HTMLElement)
-    : null;
-}
-
 const GalleryContext = React.createContext((index: number) => {});
 
 export function GalleryTrigger({
   at,
+  render,
   className,
-  children,
   ...props
-}: {
-  at: number;
-  className?: string;
-  children?: React.ReactNode;
-  props?: ComponentProps<'button'>;
-}) {
+}: ComponentProps<'button'> & { at: number; render?: RenderProp }) {
   const open = useContext(GalleryContext);
 
-  // display: contents currently doesn't receive focus focus https://github.com/whatwg/html/pull/9425 , let's tack on tabIndex to children as a workaround
-  const additionalProps = { tabIndex: 0 };
-
-  return (
-    <button
-      className={cn('contents *:hover:brightness-75', className)}
-      onClick={() => {
-        open(at);
-      }}
-      {...props}
-    >
-      {React.Children.map(children, (child) => {
-        if (React.isValidElement(child)) {
-          return React.cloneElement(child, additionalProps);
-        }
-        return child;
-      })}
-    </button>
+  return renderElement(
+    'button',
+    mergeProps({ onClick: () => open(at) }, props, {
+      className: cn('hover:brightness-75', className),
+    }),
+    render,
   );
 }
 
@@ -66,16 +44,14 @@ export default function GalleryContextProvider({
   }, []);
 
   return (
-    <GalleryContext.Provider value={toggle}>
+    <GalleryContext value={toggle}>
       {children}
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Portal container={getTopLayer()}>
-          <Dialog.Overlay className="gallery-overlay in[.theme-dark]:bg-opacity-80 in-[.theme-light]:bg-opacity-80 fixed inset-0 z-20 bg-neutral-900 backdrop-blur in-[.theme-dark]:bg-neutral-950 in-[.theme-light]:bg-white" />
-          <Dialog.Content className="gallery-content pointer-events-none fixed top-1/2 left-1/2 z-21 h-[calc(calc(var(--vh,1vh)*90)-85px)] w-[90vw] max-w-(--breakpoint-2xl) -translate-x-1/2 -translate-y-1/2 focus-visible:outline-none">
-            {/* <Slider sources={sources} index={index} setIndex={setIndex} /> */}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </GalleryContext.Provider>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogBackdrop className="gallery-overlay in[.theme-dark]:bg-opacity-80 in-[.theme-light]:bg-opacity-80 fixed inset-0 bg-neutral-900 backdrop-blur in-[.theme-dark]:bg-neutral-950 in-[.theme-light]:bg-white" />
+        <DialogContent className="gallery-content pointer-events-none fixed top-1/2 left-1/2 m-0 h-[calc(calc(var(--vh,1vh)*90)-85px)] w-[90vw] max-w-(--breakpoint-2xl) -translate-x-1/2 -translate-y-1/2 focus-visible:outline-none">
+          {/* <Slider sources={sources} index={index} setIndex={setIndex} /> */}
+        </DialogContent>
+      </Dialog>
+    </GalleryContext>
   );
 }

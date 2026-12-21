@@ -16,12 +16,10 @@
   }
 }
 
-.effects-overlay[data-state='open'],
-.effects-content[data-state='open'] {
+.effects-content[data-open] {
   animation: fadeIn 500ms ease-out;
 }
 
-.effects-overlay[data-state='closed'],
-.effects-content[data-state='closed'] {
+.effects-content[data-ending-style] {
   animation: fadeOut 500ms ease-in;
 }

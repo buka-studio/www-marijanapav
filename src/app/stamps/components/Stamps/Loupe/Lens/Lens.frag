@@ -1,7 +1,9 @@
+#version 300 es
 // todo: cleanup and simplify
 precision highp float;
 
-varying vec2 vQuadUV;
+in vec2 vQuadUV;
+out vec4 fragColor;
 
 uniform sampler2D uSourceTex;
 uniform vec2 uSourceSizePx;
@@ -145,9 +147,9 @@ void main(){
     vec2 uvBlue=sourceCenterUV+magnificationUVOffset+displUVBlue*edgeDisplAttenuation;
     
     vec3 refractedCol=vec3(
-        texture2D(uSourceTex,uvRed).r,
-        texture2D(uSourceTex,uvGreen).g,
-        texture2D(uSourceTex,uvBlue).b
+        texture(uSourceTex,uvRed).r,
+        texture(uSourceTex,uvGreen).g,
+        texture(uSourceTex,uvBlue).b
     );
     
     float zAxisDepth=sqrt(max(0.,1.-radiusSq));
@@ -168,5 +170,5 @@ void main(){
     vec3 highlightCol=vec3(specular*fresnel)+vec3(rimBoostAmount*fresnel);
     vec3 shadedCol=refractedCol*(1.-innerDimAmount)+highlightCol;
     
-    gl_FragColor=vec4(shadedCol,1.);
+    fragColor=vec4(shadedCol,1.);
 }
