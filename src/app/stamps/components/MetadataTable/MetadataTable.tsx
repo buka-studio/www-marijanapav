@@ -124,7 +124,7 @@ const PopoverOrHoverCard = ({
 
 export default function MetadataTable({ className }: { className?: string }) {
   const collectionKey = useStampStore((s) => s.collection);
-  const selectedStampId = useStampStore((s) => s.selectedStampId);
+  const selectedStampId = useStampStore((s) => s.shownStampId);
   const collection = collections[collectionKey];
   const stamp = collection.stamps.find((stamp) => stamp.id === selectedStampId) as Stamp;
 

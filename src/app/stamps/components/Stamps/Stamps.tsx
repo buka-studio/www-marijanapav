@@ -201,7 +201,7 @@ function isInsideDismissPad(event: PointerEvent, selected: HTMLElement | null) {
 }
 
 export default function Stamps({ className, ...props }: ComponentProps<typeof motion.div>) {
-  const selectedStampId = useStampStore((s) => s.selectedStampId);
+  const shownStampId = useStampStore((s) => s.shownStampId);
   const collectionKey = useStampStore((s) => s.collection);
   const playLoupeActivationSound = usePlayLoupeActivationSound();
   const primeSounds = usePrimeSounds();
@@ -217,7 +217,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
   const centerScale = isMobile ? 2 : 1.5;
   const sizeScale = isMobileSmall ? 0.6 : isMobile ? 0.8 : 1;
 
-  const selectedStamp = stamps.find((stamp) => stamp.id === selectedStampId);
+  const selectedStamp = stamps.find((stamp) => stamp.id === shownStampId);
 
   useEffect(() => {
     preloadStampAtlases();
@@ -702,14 +702,14 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
   }, []);
 
   const gridCellSize = isMobile ? 16 : 32;
-  const hasSelection = Boolean(selectedStampId);
+  const hasSelection = Boolean(shownStampId);
 
   return (
     <motion.div
       className={cn(
         'group/stamps-container grid h-full grid-cols-[1fr_auto] grid-rows-[auto_auto_1fr] bg-stone-100 lg:grid-cols-[56px_1fr_auto] lg:grid-rows-[1fr_auto] lg:py-5',
         {
-          'touch-none': selectedStampId,
+          'touch-none': hasSelection,
         },
         className,
       )}
@@ -785,7 +785,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
               >
                 <DrawnActionButton
                   onClick={handleOrganize}
-                  disabled={Boolean(selectedStampId)}
+                  disabled={hasSelection}
                   {...stampFadeInProps}
                   key="organize-button"
                 >
@@ -794,7 +794,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
 
                 <DrawnActionButton
                   onClick={() => handleSpreadOut({ stagger: 3 })}
-                  disabled={Boolean(selectedStampId)}
+                  disabled={hasSelection}
                   custom={{ i: 1 }}
                   {...stampFadeInProps}
                   key="shuffle-button"
@@ -826,7 +826,7 @@ export default function Stamps({ className, ...props }: ComponentProps<typeof mo
           className={cn(
             'absolute origin-bottom-left -translate-x-px -translate-y-8 rotate-90 group-[:has(div[data-open][data-slot=dialog-content])]/stamps-container:opacity-40 lg:-translate-y-10',
             {
-              'opacity-40': selectedStampId,
+              'opacity-40': hasSelection,
             },
           )}
           collection={collectionKey}

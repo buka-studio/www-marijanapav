@@ -78,9 +78,9 @@ function StampCard({
   onFocusReturn,
   onNavigate,
 }: Props) {
-  const isSelected = useStampStore((s) => s.selectedStampId === stamp.id);
-  const isZoomed = useStampStore((s) => s.isZoomed && s.selectedStampId === stamp.id);
-  const trapActive = useStampStore((s) => s.selectedStampId === stamp.id && !s.overlayOpen);
+  const isSelected = useStampStore((s) => s.shownStampId === stamp.id);
+  const isZoomed = useStampStore((s) => s.isZoomed && s.shownStampId === stamp.id);
+  const trapActive = useStampStore((s) => s.shownStampId === stamp.id && !s.overlayOpen);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const swipe = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
@@ -240,7 +240,11 @@ function StampCard({
           ) : null}
         </AnimatePresence>
       </FocusLock>
-      <StampSprite stamp={stamp} atlas={atlas} sizeScale={sizeScale} />
+      <div data-slot="stamp-contact-shadow">
+        <div data-slot="stamp-blur-room">
+          <StampSprite stamp={stamp} atlas={atlas} sizeScale={sizeScale} />
+        </div>
+      </div>
     </Draggable>
   );
 }

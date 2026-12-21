@@ -52,6 +52,10 @@ export function supportsHtmlInCanvas() {
   );
 }
 
+export function afterNextPaint(work: () => void) {
+  requestAnimationFrame(() => setTimeout(work));
+}
+
 export function whenIdle(work: () => void) {
   if (typeof requestIdleCallback === 'function') {
     const waited = requestIdleCallback(work, { timeout: 2000 });

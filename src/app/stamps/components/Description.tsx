@@ -96,7 +96,7 @@ const fadeInProps: MotionProps = {
 };
 
 export default function Description({ className }: { className?: string }) {
-  const selectedStampId = useStampStore((s) => s.selectedStampId);
+  const selectedStampId = useStampStore((s) => s.shownStampId);
   const [animate, setAnimate] = useState(false);
   const [animated, setAnimated] = useState(false);
 
